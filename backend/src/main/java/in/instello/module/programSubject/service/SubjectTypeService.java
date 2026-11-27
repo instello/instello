@@ -54,14 +54,12 @@ public class SubjectTypeService {
 
     Institution institution = findInstitution(institutionIdOrSlug);
 
-    requireNameAvailability(institution, createSubjectTypeRequest.name());
+    String name = normalizeName(createSubjectTypeRequest.name());
+    requireNameAvailability(institution, name, null);
 
     SubjectType newSubjectType =
         subjectTypeRepository.save(
-            SubjectType.builder()
-                .institution(institution)
-                .name(createSubjectTypeRequest.name())
-                .build());
+            SubjectType.builder().institution(institution).name(name).build());
     return CreateSubjectTypeResponse.fromSubjectType(newSubjectType);
   }
 
@@ -110,9 +108,10 @@ public class SubjectTypeService {
     Institution institution = findInstitution(institutionIdOrSlug);
     SubjectType subjectType = findOrThrow(institution, subjectTypeIdOrName);
 
-    requireNameAvailability(institution, updateSubjectTypeNameRequest.name());
+    String name = normalizeName(updateSubjectTypeNameRequest.name());
+    requireNameAvailability(institution, name, subjectType.getId());
 
-    subjectType.setName(updateSubjectTypeNameRequest.name());
+    subjectType.setName(name);
     subjectTypeRepository.save(subjectType);
 
     return SubjectTypeResponse.from(
@@ -203,22 +202,35 @@ public class SubjectTypeService {
         .orElseThrow(() -> new ResourceNotFoundException("Institution Id not found"));
   }
 
-  private void requireNameAvailability(Institution institution, String name) {
-    SubjectType subjectType = find(institution, name);
-    if (subjectType != null) throw new ConflictException("Subject Type exists already");
+  private void requireNameAvailability(
+      Institution institution, String name, @Nullable String currentId) {
+    if (subjectTypeRepository.findByNormalizedName(institution, name).stream()
+        .anyMatch(subjectType -> !subjectType.getId().equals(currentId))) {
+      throw new ConflictException("Subject Type exists already");
+    }
   }
 
-  private @Nullable SubjectType find(Institution institution, String subjectIdOrName) {
-    return subjectTypeRepository
-        .findByIdOrNameInInstitution(subjectIdOrName, subjectIdOrName, institution)
-        .orElse(null);
+  private static String normalizeName(String name) {
+    return name.strip().toLowerCase(Locale.ROOT);
   }
 
   public SubjectType findOrThrow(Institution institution, String subjectTypeIdOrName) {
 
     return subjectTypeRepository
         .findByIdOrNameInInstitution(subjectTypeIdOrName, subjectTypeIdOrName, institution)
-        .orElseThrow(() -> new ResourceNotFoundException("Subject Type not found"));
+        .orElseGet(
+            () -> {
+              List<SubjectType> matches =
+                  subjectTypeRepository.findByNormalizedName(
+                      institution, normalizeName(subjectTypeIdOrName));
+              if (matches.size() > 1) {
+                throw new ConflictException(
+                    "Multiple subject types match this name. Use the subject type ID.");
+              }
+              return matches.stream()
+                  .findFirst()
+                  .orElseThrow(() -> new ResourceNotFoundException("Subject Type not found"));
+            });
   }
 
   private static Pageable sanitize(Pageable pageable) {

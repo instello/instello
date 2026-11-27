@@ -2,6 +2,7 @@ package in.instello.module.programSubject.repository;
 
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.programSubject.entity.SubjectType;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -20,4 +21,12 @@ public interface SubjectTypeRepository
       @Param("id") String id,
       @Param("name") String name,
       @Param("institution") Institution institution);
+
+  @Query(
+      """
+      select st from SubjectType st
+      where st.institution = :institution and lower(trim(st.name)) = :name
+      """)
+  List<SubjectType> findByNormalizedName(
+      @Param("institution") Institution institution, @Param("name") String name);
 }

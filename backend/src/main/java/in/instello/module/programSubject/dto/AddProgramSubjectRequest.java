@@ -4,4 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import org.jspecify.annotations.Nullable;
 
 public record AddProgramSubjectRequest(
-    @NotBlank String subject, @NotBlank String subjectType, @Nullable String description) {}
+    @NotBlank String subjectIdOrAlias,
+    @NotBlank String subjectTypeIdOrName,
+    @Nullable String description) {}

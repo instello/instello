@@ -10,15 +10,17 @@ public record SubjectTypeResponse(
     Boolean builtIn,
     Boolean archive,
     Instant createdAt,
-    @Nullable Instant updatedAt) {
+    @Nullable Instant updatedAt,
+    long programSubjectCount) {
 
-  public static SubjectTypeResponse from(SubjectType subjectType) {
+  public static SubjectTypeResponse from(SubjectType subjectType, long programSubjectCount) {
     return new SubjectTypeResponse(
         subjectType.getId(),
         subjectType.getName(),
         subjectType.isBuiltIn(),
         subjectType.isArchive(),
         subjectType.getCreatedAt(),
-        subjectType.getUpdatedAt());
+        subjectType.getUpdatedAt(),
+        programSubjectCount);
   }
 }

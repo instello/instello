@@ -6,6 +6,9 @@ import org.jspecify.annotations.Nullable;
 
 public record ProgramSubjectResponse(
     String id,
+    String subjectName,
+    String subjectCode,
+    String subjectTypeName,
     @Nullable String description,
     Boolean archive,
     Instant createdAt,
@@ -14,6 +17,9 @@ public record ProgramSubjectResponse(
   public static ProgramSubjectResponse from(ProgramSubject programSubject) {
     return new ProgramSubjectResponse(
         programSubject.getId(),
+        programSubject.getSubject().getName(),
+        programSubject.getSubject().getCode(),
+        programSubject.getSubjectType().getName(),
         programSubject.getDescription(),
         programSubject.isArchive(),
         programSubject.getCreatedAt(),

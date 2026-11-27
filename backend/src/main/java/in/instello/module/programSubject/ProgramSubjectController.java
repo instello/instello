@@ -24,7 +24,7 @@ public class ProgramSubjectController {
     this.programSubjectService = programSubjectService;
   }
 
-  @PostMapping("/{program}/{academicStage}")
+  @PostMapping
   @Operation(operationId = "addSubject")
   public ResponseEntity<AddProgramSubjectResponse> add(
       @RequestBody @Valid AddProgramSubjectRequest addProgramSubjectRequest,
@@ -37,63 +37,64 @@ public class ProgramSubjectController {
                 addProgramSubjectRequest, institution, program, academicStage));
   }
 
-  @GetMapping("/subject-types")
-  @Operation(operationId = "listSubjectTypes")
-  public ResponseEntity<PageResponse<SubjectTypeResponse>> list(
+  @GetMapping
+  @Operation(operationId = "listProgramSubjects")
+  public ResponseEntity<PageResponse<ProgramSubjectResponse>> list(
       @PathVariable String institution,
+      @PathVariable String program,
+      @PathVariable String academicStage,
       @RequestParam(required = false) String search,
       @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
           Pageable pageable) {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(null);
-    // return ResponseEntity.ok(programSubjectService.listSubjectTypes(institution, search,
-    // pageable));
+    return ResponseEntity.ok(
+        programSubjectService.listByScope(
+            institution, program, academicStage, false, search, pageable));
   }
 
-  @GetMapping("/subject-types/{subjectType}")
-  @Operation(operationId = "showSubjectType")
-  public ResponseEntity<SubjectTypeResponse> show(
-      @PathVariable String institution, @PathVariable String subjectType) {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(null);
-    // return ResponseEntity.ok(programSubjectService.show(institution, subjectType));
+  @GetMapping("/{id}")
+  @Operation(operationId = "showProgramSubject")
+  public ResponseEntity<ProgramSubjectResponse> show(
+      @PathVariable String institution, @PathVariable("id") String programSubjectId) {
+    return ResponseEntity.ok(programSubjectService.show(institution, programSubjectId));
   }
 
-  @PatchMapping("/subject-types/{subjectType}")
-  @Operation(operationId = "updateName")
-  public ResponseEntity<SubjectTypeResponse> updateName(
-      @RequestBody @Valid UpdateSubjectTypeNameRequest updateSubjectTypeNameRequest,
+  @PatchMapping("/{id}")
+  @Operation(operationId = "updateDescription")
+  public ResponseEntity<ProgramSubjectResponse> updateDescription(
+      @RequestBody @Valid
+          UpdateProgramSubjectDescriptionRequest updateProgramSubjectDescriptionRequest,
       @PathVariable String institution,
-      @PathVariable String subjectType) {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(null);
-    // return ResponseEntity.ok(programSubjectService.updateName(updateSubjectTypeNameRequest,
-    // institution, subjectType));
+      @PathVariable("id") String programSubjectId) {
+    return ResponseEntity.ok(
+        programSubjectService.updateDescription(
+            updateProgramSubjectDescriptionRequest, institution, programSubjectId));
   }
 
-  @PatchMapping("/subject-types/{subjectType}/archive")
-  @Operation(operationId = "archiveSubjectType")
-  public ResponseEntity<SubjectTypeArchiveResponse> archiveSubjectType(
-      @PathVariable String institution, @PathVariable String subjectType) {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(null);
-    // return ResponseEntity.ok(programSubjectService.archiveSubjectType(institution, subjectType));
+  @PatchMapping("/{id}/archive")
+  @Operation(operationId = "archive")
+  public ResponseEntity<ProgramSubjectArchiveResponse> archive(
+      @PathVariable String institution, @PathVariable("id") String programSubjectId) {
+    return ResponseEntity.ok(programSubjectService.archive(institution, programSubjectId));
   }
 
-  @PatchMapping("/subject-types/{subjectType}/unarchive")
-  @Operation(operationId = "unarchiveSubjectType")
-  public ResponseEntity<SubjectTypeArchiveResponse> unarchiveSubjectType(
-      @PathVariable String institution, @PathVariable String subjectType) {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(null);
-    // return ResponseEntity.ok(programSubjectService.unarchiveSubjectType(institution,
-    // subjectType));
+  @PatchMapping("/{id}/unarchive")
+  @Operation(operationId = "unarchive")
+  public ResponseEntity<ProgramSubjectArchiveResponse> unarchive(
+      @PathVariable String institution, @PathVariable("id") String programSubjectId) {
+    return ResponseEntity.ok(programSubjectService.unarchive(institution, programSubjectId));
   }
 
-  @GetMapping("/subject-types/archived")
-  @Operation(operationId = "listArchivedSubjectTypes")
-  public ResponseEntity<PageResponse<SubjectTypeResponse>> listArchivedSubjectTypes(
+  @GetMapping("/list-archived")
+  @Operation(operationId = "listArchived")
+  public ResponseEntity<PageResponse<ProgramSubjectResponse>> listArchived(
       @PathVariable String institution,
+      @PathVariable String program,
+      @PathVariable String academicStage,
       @RequestParam(required = false) String search,
       @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
           Pageable pageable) {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(null);
-    // return ResponseEntity.ok( programSubjectService.listArchivedSubjectTypes(institution, search,
-    // pageable));
+    return ResponseEntity.ok(
+        programSubjectService.listByScope(
+            institution, program, academicStage, true, search, pageable));
   }
 }

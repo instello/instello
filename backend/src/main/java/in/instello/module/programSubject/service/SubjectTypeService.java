@@ -12,12 +12,15 @@ import in.instello.module.programSubject.dto.SubjectTypeArchiveResponse;
 import in.instello.module.programSubject.dto.SubjectTypeResponse;
 import in.instello.module.programSubject.dto.UpdateSubjectTypeNameRequest;
 import in.instello.module.programSubject.entity.SubjectType;
+import in.instello.module.programSubject.repository.ProgramSubjectRepository;
 import in.instello.module.programSubject.repository.SubjectTypeRepository;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,14 +35,18 @@ public class SubjectTypeService {
 
   private final InstitutionRepository institutionRepository;
   private final SubjectTypeRepository subjectTypeRepository;
+  private final ProgramSubjectRepository programSubjectRepository;
 
   private static final Set<String> SORTABLE_FIELDS = Set.of("name", "code", "alias");
   private static final int MAX_PAGE_SIZE = 100;
 
   public SubjectTypeService(
-      InstitutionRepository institutionRepository, SubjectTypeRepository subjectTypeRepository) {
+      InstitutionRepository institutionRepository,
+      SubjectTypeRepository subjectTypeRepository,
+      ProgramSubjectRepository programSubjectRepository) {
     this.institutionRepository = institutionRepository;
     this.subjectTypeRepository = subjectTypeRepository;
+    this.programSubjectRepository = programSubjectRepository;
   }
 
   public CreateSubjectTypeResponse createSubjectType(
@@ -82,19 +89,17 @@ public class SubjectTypeService {
           return cb.and(predicates.toArray(Predicate[]::new));
         };
 
-    Page<SubjectTypeResponse> page =
-        subjectTypeRepository
-            .findAll(specification, sanitize(pageable))
-            .map(SubjectTypeResponse::from);
-
-    return PageResponse.from(page);
+    return withUsageCounts(
+        institution, subjectTypeRepository.findAll(specification, sanitize(pageable)));
   }
 
   public SubjectTypeResponse show(String institutionIdOrSlug, String subjectTypeIdOrName) {
     Institution institution = findInstitution(institutionIdOrSlug);
     SubjectType subjectType = findOrThrow(institution, subjectTypeIdOrName);
 
-    return SubjectTypeResponse.from(subjectType);
+    return SubjectTypeResponse.from(
+        subjectType,
+        programSubjectRepository.countByInstitutionAndSubjectType(institution, subjectType));
   }
 
   public SubjectTypeResponse updateName(
@@ -110,7 +115,9 @@ public class SubjectTypeService {
     subjectType.setName(updateSubjectTypeNameRequest.name());
     subjectTypeRepository.save(subjectType);
 
-    return SubjectTypeResponse.from(subjectType);
+    return SubjectTypeResponse.from(
+        subjectType,
+        programSubjectRepository.countByInstitutionAndSubjectType(institution, subjectType));
   }
 
   public SubjectTypeArchiveResponse archiveSubjectType(
@@ -169,12 +176,23 @@ public class SubjectTypeService {
           return cb.and(predicates.toArray(Predicate[]::new));
         };
 
-    Page<SubjectTypeResponse> page =
-        subjectTypeRepository
-            .findAll(specification, sanitize(pageable))
-            .map(SubjectTypeResponse::from);
+    return withUsageCounts(
+        institution, subjectTypeRepository.findAll(specification, sanitize(pageable)));
+  }
 
-    return PageResponse.from(page);
+  private PageResponse<SubjectTypeResponse> withUsageCounts(
+      Institution institution, Page<SubjectType> page) {
+    List<String> subjectTypeIds = page.getContent().stream().map(SubjectType::getId).toList();
+    Map<String, Long> counts =
+        subjectTypeIds.isEmpty()
+            ? Map.of()
+            : programSubjectRepository.countBySubjectTypeIds(institution, subjectTypeIds).stream()
+                .collect(
+                    Collectors.toMap(
+                        ProgramSubjectRepository.SubjectTypeUsage::getSubjectTypeId,
+                        ProgramSubjectRepository.SubjectTypeUsage::getProgramSubjectCount));
+    return PageResponse.from(
+        page.map(type -> SubjectTypeResponse.from(type, counts.getOrDefault(type.getId(), 0L))));
   }
 
   // Private Methods
@@ -196,7 +214,7 @@ public class SubjectTypeService {
         .orElse(null);
   }
 
-  private SubjectType findOrThrow(Institution institution, String subjectTypeIdOrName) {
+  public SubjectType findOrThrow(Institution institution, String subjectTypeIdOrName) {
 
     return subjectTypeRepository
         .findByIdOrNameInInstitution(subjectTypeIdOrName, subjectTypeIdOrName, institution)

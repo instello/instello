@@ -4,16 +4,18 @@ import in.instello.common.exceptions.BadRequestException;
 import in.instello.common.exceptions.ConflictException;
 import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.common.responses.PageResponse;
-import in.instello.module.academicPattern.AcademicPatternService;
 import in.instello.module.academicPattern.entity.AcademicStage;
+import in.instello.module.academicPattern.service.AcademicStageService;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.institution.repository.InstitutionRepository;
 import in.instello.module.program.Program;
 import in.instello.module.program.ProgramService;
 import in.instello.module.programSubject.dto.*;
 import in.instello.module.programSubject.entity.ProgramSubject;
+import in.instello.module.programSubject.entity.SubjectType;
 import in.instello.module.programSubject.repository.ProgramSubjectRepository;
-import in.instello.module.programSubject.repository.SubjectTypeRepository;
+import in.instello.module.subjectCatalog.Subject;
+import in.instello.module.subjectCatalog.SubjectCatalogService;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,29 +33,36 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProgramSubjectService {
 
-  private ProgramService programService;
-  private final AcademicPatternService academicPatternService;
+  private final ProgramService programService;
+
+  private final AcademicStageService academicStageService;
+  private final SubjectCatalogService subjectCatalogService;
+  private final SubjectTypeService subjectTypeService;
 
   private final InstitutionRepository institutionRepository;
   private final ProgramSubjectRepository programSubjectRepository;
-  private final SubjectTypeRepository subjectTypeRepository;
 
   private static final Set<String> SORTABLE_FIELDS = Set.of("name", "code", "alias");
   private static final int MAX_PAGE_SIZE = 100;
 
   public ProgramSubjectService(
       ProgramService programService,
-      AcademicPatternService academicPatternService,
+      AcademicStageService academicStageService,
+      SubjectCatalogService subjectCatalogService,
+      SubjectTypeService subjectTypeService,
       InstitutionRepository institutionRepository,
-      ProgramSubjectRepository programSubjectRepository,
-      SubjectTypeRepository subjectTypeRepository) {
+      ProgramSubjectRepository programSubjectRepository) {
     this.programService = programService;
-    this.academicPatternService = academicPatternService;
+
+    this.academicStageService = academicStageService;
+    this.subjectCatalogService = subjectCatalogService;
+    this.subjectTypeService = subjectTypeService;
+
     this.institutionRepository = institutionRepository;
     this.programSubjectRepository = programSubjectRepository;
-    this.subjectTypeRepository = subjectTypeRepository;
   }
 
+  @Transactional
   public AddProgramSubjectResponse add(
       AddProgramSubjectRequest addProgramSubjectRequest,
       String institutionIdOrSlug,
@@ -63,7 +72,14 @@ public class ProgramSubjectService {
     Institution institution = findInstitution(institutionIdOrSlug);
     Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
     AcademicStage academicStage =
-        academicPatternService.findOrThrow(institutionIdOrSlug, academicStageIdOrAlias);
+        academicStageService.getInInstitutionOrThrow(institution, academicStageIdOrAlias);
+    Subject subject =
+        subjectCatalogService.findOrThrow(
+            institutionIdOrSlug, addProgramSubjectRequest.subjectIdOrAlias());
+    SubjectType subjectType =
+        subjectTypeService.findOrThrow(institution, addProgramSubjectRequest.subjectTypeIdOrName());
+
+    requireUniqueSubjectWithSubjectType(subject, subjectType);
 
     ProgramSubject newProgramSubject =
         programSubjectRepository.save(
@@ -72,58 +88,39 @@ public class ProgramSubjectService {
                 .program(program)
                 .academicStage(academicStage)
                 .subjectType(subjectType)
+                .subject(subject)
                 .description(addProgramSubjectRequest.description())
                 .build());
-    return AddProgramSubjectResponse.fromSubject(newProgramSubject);
+    return AddProgramSubjectResponse.fromProgramSubject(newProgramSubject);
   }
 
-  @Transactional(readOnly = true)
-  public PageResponse<ProgramSubjectResponse> list(
-      String institutionIdOrSlug, @Nullable String search, Pageable pageable) {
+  public ProgramSubjectResponse show(String institutionIdOrSlug, String programSubjectId) {
     Institution institution = findInstitution(institutionIdOrSlug);
-
-    Specification<ProgramSubject> specification =
-        (root, query, cb) -> {
-          List<Predicate> predicates = new ArrayList<>();
-          predicates.add(
-              cb.and(
-                  cb.equal(root.get("institution"), institution), cb.isFalse(root.get("archive"))));
-
-          String term = trimToNull(search);
-          if (term != null) {
-            String pattern = "%" + term.toLowerCase(Locale.ROOT) + "%";
-            predicates.add(
-                cb.or(
-                    cb.like(cb.lower(root.get("name")), pattern),
-                    cb.like(cb.lower(root.get("code")), pattern),
-                    cb.like(cb.lower(root.get("alias")), pattern)));
-          }
-          return cb.and(predicates.toArray(Predicate[]::new));
-        };
-
-    Page<ProgramSubjectResponse> page =
-        programSubjectRepository
-            .findAll(specification, sanitize(pageable))
-            .map(ProgramSubjectResponse::from);
-
-    return PageResponse.from(page);
-  }
-
-  public ProgramSubjectResponse show(String institutionIdOrSlug, String subjectId) {
-    Institution institution = findInstitution(institutionIdOrSlug);
-    ProgramSubject programSubject = findOrThrow(institution, subjectId);
+    ProgramSubject programSubject = findOrThrow(institution, programSubjectId);
 
     return ProgramSubjectResponse.from(programSubject);
   }
 
-  public ProgramSubjectArchiveResponse archiveSubjectType(
-      String institutionIdOrSlug, String subjectTypeIdOrName) {
+  public ProgramSubjectResponse updateDescription(
+      UpdateProgramSubjectDescriptionRequest updateProgramSubjectDescriptionRequest,
+      String institutionIdOrSlug,
+      String programSubjectId) {
 
     Institution institution = findInstitution(institutionIdOrSlug);
-    ProgramSubject programSubject = findOrThrow(institution, subjectTypeIdOrName);
+    ProgramSubject programSubject = findOrThrow(institution, programSubjectId);
+
+    programSubject.setDescription(updateProgramSubjectDescriptionRequest.description());
+    return ProgramSubjectResponse.from(programSubjectRepository.save(programSubject));
+  }
+
+  public ProgramSubjectArchiveResponse archive(
+      String institutionIdOrSlug, String programSubjectId) {
+
+    Institution institution = findInstitution(institutionIdOrSlug);
+    ProgramSubject programSubject = findOrThrow(institution, programSubjectId);
 
     if (programSubject.isArchive()) {
-      throw new BadRequestException("Subject Type archived already");
+      throw new BadRequestException("Program Subject archived already");
     }
 
     programSubject.setArchive(true);
@@ -132,14 +129,14 @@ public class ProgramSubjectService {
     return ProgramSubjectArchiveResponse.from(programSubject);
   }
 
-  public ProgramSubjectArchiveResponse unarchiveSubjectType(
-      String institutionIdOrSlug, String subjectTypeIdOrName) {
+  public ProgramSubjectArchiveResponse unarchive(
+      String institutionIdOrSlug, String programSubjectId) {
 
     Institution institution = findInstitution(institutionIdOrSlug);
-    ProgramSubject programSubject = findOrThrow(institution, subjectTypeIdOrName);
+    ProgramSubject programSubject = findOrThrow(institution, programSubjectId);
 
     if (!programSubject.isArchive()) {
-      throw new BadRequestException("Subject Type unarchived already");
+      throw new BadRequestException("Program Subject unarchived already");
     }
 
     programSubject.setArchive(false);
@@ -149,25 +146,35 @@ public class ProgramSubjectService {
   }
 
   @Transactional(readOnly = true)
-  public PageResponse<ProgramSubjectResponse> listArchived(
-      String institutionIdOrSlug, @Nullable String search, Pageable pageable) {
+  public PageResponse<ProgramSubjectResponse> listByScope(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String academicStageIdOrAlias,
+      boolean archived,
+      @Nullable String search,
+      Pageable pageable) {
     Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
+    AcademicStage academicStage =
+        academicStageService.getInInstitutionOrThrow(institution, academicStageIdOrAlias);
 
     Specification<ProgramSubject> specification =
         (root, query, cb) -> {
           List<Predicate> predicates = new ArrayList<>();
-          predicates.add(
-              cb.and(
-                  cb.equal(root.get("institution"), institution), cb.isTrue(root.get("archive"))));
+          predicates.add(cb.equal(root.get("institution"), institution));
+          predicates.add(cb.equal(root.get("program"), program));
+          predicates.add(cb.equal(root.get("academicStage"), academicStage));
+          predicates.add(cb.equal(root.get("archive"), archived));
 
           String term = trimToNull(search);
           if (term != null) {
             String pattern = "%" + term.toLowerCase(Locale.ROOT) + "%";
+            var subject = root.<ProgramSubject, Subject>join("subject");
             predicates.add(
                 cb.or(
-                    cb.like(cb.lower(root.get("name")), pattern),
-                    cb.like(cb.lower(root.get("code")), pattern),
-                    cb.like(cb.lower(root.get("alias")), pattern)));
+                    cb.like(cb.lower(subject.get("name")), pattern),
+                    cb.like(cb.lower(subject.get("code")), pattern),
+                    cb.like(cb.lower(subject.get("alias")), pattern)));
           }
           return cb.and(predicates.toArray(Predicate[]::new));
         };
@@ -181,6 +188,12 @@ public class ProgramSubjectService {
   }
 
   // Private Methods
+
+  private void requireUniqueSubjectWithSubjectType(Subject subject, SubjectType subjectType) {
+    if (programSubjectRepository.findBySubjectAndSubjectType(subject, subjectType).isPresent()) {
+      throw new BadRequestException("Subject allocated already with subject type");
+    }
+  }
 
   private Institution findInstitution(String institution) {
     return institutionRepository
@@ -203,7 +216,7 @@ public class ProgramSubjectService {
   private ProgramSubject findOrThrow(Institution institution, String subjectId) {
 
     return programSubjectRepository
-        .findByIdInInstitution(subjectId, subjectId, institution)
+        .findByIdOrNameInInstitution(subjectId, subjectId, institution)
         .orElseThrow(() -> new ResourceNotFoundException("Subject Type not found"));
   }
 
@@ -211,6 +224,7 @@ public class ProgramSubjectService {
     List<Sort.Order> orders =
         pageable.getSort().stream()
             .filter(order -> SORTABLE_FIELDS.contains(order.getProperty()))
+            .map(order -> order.withProperty("subject." + order.getProperty()))
             .toList();
     Sort sort = orders.isEmpty() ? Sort.by(Sort.Direction.DESC, "createdAt") : Sort.by(orders);
 

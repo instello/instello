@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import in.instello.config.web.WebConfiguration;
 import in.instello.module.accessRequest.dto.CreateAccessRequestResponse;
 import in.instello.module.accessRequest.entity.AccessRequestStatus;
+import in.instello.redis.RedisService;
 import in.instello.security.ApiAccessDeniedHandler;
 import in.instello.security.ApiAuthenticationEntryPoint;
 import in.instello.security.ApiErrorWriter;
@@ -24,9 +25,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.Answers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -59,6 +63,19 @@ class AccessRequestControllerTest {
 
   @MockitoBean private AccessRequestService accessRequestService;
   @MockitoBean private UserDetailsService userDetailsService;
+
+  // ---- Redis beans required by `redisConnectionCheck` in InstelloApplication ----
+  // @WebMvcTest does not auto-configure Redis, so we provide mocks.
+  // Deep stubs prevent NPEs if the startup runner calls e.g. factory.getConnection().ping().
+  // Keep only the one(s) matching the parameter type of redisConnectionCheck;
+  // extras are harmless.
+  @MockitoBean(answers = Answers.RETURNS_DEEP_STUBS)
+  private RedisConnectionFactory redisConnectionFactory;
+
+  @MockitoBean(answers = Answers.RETURNS_DEEP_STUBS)
+  private StringRedisTemplate stringRedisTemplate;
+
+  @MockitoBean private RedisService redisService;
 
   static Stream<Arguments> adminEndpoints() {
     return Stream.of(

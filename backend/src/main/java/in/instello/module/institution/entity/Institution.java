@@ -5,6 +5,7 @@ import in.instello.common.address.Address;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.faculty.Faculty;
 import in.instello.module.organization.entity.Organization;
+import in.instello.module.programClass.ProgramClass;
 import in.instello.module.subjectCatalog.Subject;
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -47,15 +48,17 @@ public class Institution {
   @JoinColumn(nullable = false, name = "academic_pattern_id")
   private AcademicPattern academicPattern;
 
-  @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  @JoinColumn(nullable = false, name = "faculty_id")
-  private Faculty faculty;
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<Faculty> faculty;
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<InstitutionMember> institutionMembers;
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<Subject> subjectCatalog;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<ProgramClass> programClasses;
 
   @Embedded private Address address;
 

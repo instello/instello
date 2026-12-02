@@ -12,7 +12,7 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 
 @Service
-class AcademicStageService {
+public class AcademicStageService {
 
   private final AcademicStageRepository repository;
 

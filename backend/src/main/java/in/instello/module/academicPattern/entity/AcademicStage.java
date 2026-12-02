@@ -1,8 +1,10 @@
 package in.instello.module.academicPattern.entity;
 
 import in.instello.annotations.GeneratedCuid;
+import in.instello.module.programClass.ProgramClass;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.Collection;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -30,6 +32,9 @@ public class AcademicStage {
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "academic_pattern_id", nullable = false)
   private AcademicPattern academicPattern;
+
+  @OneToMany(mappedBy = "academicStage", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<ProgramClass> programClasses;
 
   @Column(nullable = false, length = 200)
   private String name;

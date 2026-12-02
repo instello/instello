@@ -209,7 +209,7 @@ public class ProgramService {
     return alias;
   }
 
-  private Program findOrThrow(String institutionIdOrSlug, String programIdOrAlias) {
+  public Program findOrThrow(String institutionIdOrSlug, String programIdOrAlias) {
     Institution institution = findInstitution(institutionIdOrSlug);
     Program program =
         programRepository

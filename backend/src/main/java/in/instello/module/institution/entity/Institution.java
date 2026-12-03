@@ -6,6 +6,7 @@ import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.faculty.Faculty;
 import in.instello.module.organization.entity.Organization;
 import in.instello.module.programClass.ProgramClass;
+import in.instello.module.student.Student;
 import in.instello.module.subjectCatalog.Subject;
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -59,6 +60,9 @@ public class Institution {
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<ProgramClass> programClasses;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<Student> student;
 
   @Embedded private Address address;
 

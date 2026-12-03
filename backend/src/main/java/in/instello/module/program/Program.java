@@ -3,6 +3,7 @@ package in.instello.module.program;
 import in.instello.annotations.GeneratedCuid;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.programClass.ProgramClass;
+import in.instello.module.student.Student;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.Collection;
@@ -36,6 +37,9 @@ public class Program {
 
   @OneToMany(mappedBy = "program", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<ProgramClass> programClasses;
+
+  @OneToMany(mappedBy = "program", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<Student> student;
 
   @Column(nullable = false)
   private String name;

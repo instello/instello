@@ -201,7 +201,7 @@ public class ProgramClassService {
     }
   }
 
-  private ProgramClass findOrThrow(
+  public ProgramClass findOrThrow(
       Institution institution, Program program, String programClassIdOrAlias) {
     return programClassRepository
         .findByIdOrAliasInInstitution(

@@ -4,8 +4,10 @@ import in.instello.annotations.GeneratedCuid;
 import in.instello.module.academicPattern.entity.AcademicStage;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.program.Program;
+import in.instello.module.student.Student;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -54,6 +56,9 @@ public class ProgramClass {
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "academic_stage_id", nullable = false)
   private AcademicStage academicStage;
+
+  @OneToMany(mappedBy = "programClass", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<Student> student;
 
   @Column(nullable = false, length = 30)
   private String name;

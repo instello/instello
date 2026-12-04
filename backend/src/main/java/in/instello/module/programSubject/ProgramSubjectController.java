@@ -83,7 +83,7 @@ public class ProgramSubjectController {
     return ResponseEntity.ok(programSubjectService.unarchive(institution, programSubjectId));
   }
 
-  @GetMapping({"/listByScope-archived", "/list-archived"})
+  @GetMapping({"/listByScope-archived", "/listByScope-archived"})
   @Operation(operationId = "listArchivedProgramSubjects")
   public ResponseEntity<PageResponse<ProgramSubjectResponse>> listArchived(
       @PathVariable String institution,

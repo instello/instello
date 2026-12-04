@@ -1,5 +1,7 @@
 package in.instello.module.program;
 
+import in.instello.annotations.SanitizePageable;
+import in.instello.common.pagination.SortProfile;
 import in.instello.common.responses.PageResponse;
 import in.instello.module.program.dto.CreateProgramRequest;
 import in.instello.module.program.dto.CreateProgramResponse;
@@ -8,12 +10,10 @@ import in.instello.module.program.dto.ProgramAliasAvailabilityResponse;
 import in.instello.module.program.dto.ProgramArchiveResponse;
 import in.instello.module.program.dto.ProgramResponse;
 import in.instello.module.program.dto.UpdateProgramAliasRequest;
-import in.instello.module.program.dto.UpdateProgramRequest;
+import in.instello.module.program.dto.UpdateProgramNameRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -46,10 +46,10 @@ public class ProgramController {
   @PatchMapping("/{program}")
   @Operation(operationId = "updateProgramName")
   public ResponseEntity<ProgramResponse> update(
-      @RequestBody @Valid UpdateProgramRequest updateProgramRequest,
+      @RequestBody @Valid UpdateProgramNameRequest updateProgramNameRequest,
       @PathVariable String institution,
       @PathVariable String program) {
-    return ResponseEntity.ok(programService.update(updateProgramRequest, institution, program));
+    return ResponseEntity.ok(programService.update(updateProgramNameRequest, institution, program));
   }
 
   @GetMapping("/aliases/check")
@@ -90,9 +90,9 @@ public class ProgramController {
   public ResponseEntity<PageResponse<ProgramResponse>> list(
       @PathVariable String institution,
       @RequestParam(required = false) String search,
-      @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
-          Pageable pageable) {
-    return ResponseEntity.ok(programService.list(institution, search, pageable));
+      @SanitizePageable(SortProfile.PROGRAM) Pageable pageable) {
+    return ResponseEntity.ok(
+        programService.listByScope(institution, Boolean.FALSE, search, pageable));
   }
 
   @GetMapping("/archive")
@@ -100,8 +100,8 @@ public class ProgramController {
   public ResponseEntity<PageResponse<ProgramResponse>> listArchives(
       @PathVariable String institution,
       @RequestParam(required = false) String search,
-      @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
-          Pageable pageable) {
-    return ResponseEntity.ok(programService.listArchives(institution, search, pageable));
+      @SanitizePageable(SortProfile.PROGRAM) Pageable pageable) {
+    return ResponseEntity.ok(
+        programService.listByScope(institution, Boolean.TRUE, search, pageable));
   }
 }

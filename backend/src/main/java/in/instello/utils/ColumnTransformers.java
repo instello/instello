@@ -9,4 +9,6 @@ public final class ColumnTransformers {
   public static final String TRIM_TO_NULL = "NULLIF(TRIM(?), '')";
 
   public static final String LOWERCASE = "LOWER(?)";
+
+  public static final String TRIM = "TRIM(?)";
 }

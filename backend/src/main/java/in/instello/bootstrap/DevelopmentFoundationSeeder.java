@@ -36,6 +36,23 @@ public class DevelopmentFoundationSeeder implements ApplicationRunner {
   private static final String PASSWORD_HASH =
       "$2y$10$6MwuaEyRNfOlOrkv8x/F8u9eZoklod/T1dRoQ.T6Ij0TDJuL1SEGK";
 
+  private static final List<Fixture> FIXTURES =
+      List.of(
+          new Fixture(
+              "rajamatha+test@instello.in",
+              "Mahishmathi Samrajyam",
+              "mahishmathi-institute@example.test",
+              List.of(
+                  new InstitutionFixture("mahishmathi-institute", "Engineering"),
+                  new InstitutionFixture("mahishmathi-polytechnic", "Diploma"))),
+          new Fixture(
+              "jesse+test@instello.in",
+              "Cook Empire Buisness",
+              "cook-empire-college@example.test",
+              List.of(
+                  new InstitutionFixture("cook-empire-college", "Engineering"),
+                  new InstitutionFixture("cook-empire-polytechnic", "Diploma"))));
+
   private final UserRepository users;
   private final OrganizationRepository organizations;
   private final AcademicPatternRepository patterns;
@@ -48,24 +65,16 @@ public class DevelopmentFoundationSeeder implements ApplicationRunner {
   @Transactional
   public void run(ApplicationArguments args) {
     Faker faker = new Faker(Locale.forLanguageTag("en-IN"));
-    seed(
-        new Fixture(
-            "rajamatha+test@instello.in",
-            "Mahishmathi Samrajyam",
-            "mahishmathi-institute@example.test",
-            List.of(
-                new InstitutionFixture("mahishmathi-institute", "Engineering"),
-                new InstitutionFixture("mahishmathi-polytechnic", "Diploma"))),
-        faker);
-    seed(
-        new Fixture(
-            "jesse+test@instello.in",
-            "Cook Empire Buisness",
-            "cook-empire-college@example.test",
-            List.of(
-                new InstitutionFixture("cook-empire-college", "Engineering"),
-                new InstitutionFixture("cook-empire-polytechnic", "Diploma"))),
-        faker);
+    for (Fixture fixture : FIXTURES) {
+      seed(fixture, faker);
+    }
+  }
+
+  public static List<String> institutionSlugs() {
+    return FIXTURES.stream()
+        .flatMap(fixture -> fixture.institutions().stream())
+        .map(InstitutionFixture::slug)
+        .toList();
   }
 
   private void seed(Fixture fixture, Faker faker) {

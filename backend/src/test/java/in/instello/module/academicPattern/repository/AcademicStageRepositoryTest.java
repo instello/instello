@@ -12,14 +12,12 @@ import in.instello.support.PostgresJpaTest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 @PostgresJpaTest
 class AcademicStageRepositoryTest {
 
   @Autowired private AcademicStageRepository academicStageRepository;
   @Autowired private EntityManager entityManager;
-  @Autowired private JdbcTemplate jdbc;
 
   @Test
   void findByIdOrAliasInInstitution_ReturnsOnlyStagesInThatInstitution() {
@@ -40,13 +38,10 @@ class AcademicStageRepositoryTest {
 
     AcademicStage stageA = createStage(organization, "Pattern A");
     AcademicStage stageB = createStage(organization, "Pattern B");
-    entityManager.flush();
-
-    createInstitution("test-a", stageA.getAcademicPattern());
+    Institution institutionA = createInstitution("test-a", stageA.getAcademicPattern());
     createInstitution("test-b", stageB.getAcademicPattern());
+    entityManager.flush();
     entityManager.clear();
-
-    Institution institutionA = entityManager.getReference(Institution.class, "test-a");
 
     assertThat(academicStageRepository.findByIdOrAliasInInstitution(institutionA, stageA.getId()))
         .map(AcademicStage::getId)
@@ -83,34 +78,18 @@ class AcademicStageRepositoryTest {
     return stage;
   }
 
-  private void createInstitution(String id, AcademicPattern pattern) {
-    // Insert both sides of the required institution/faculty relationship in one statement.
-    jdbc.update(
-        """
-        WITH institution AS (
-          INSERT INTO institutions
-            (id, name, slug, code, organization_id, academic_pattern_id, faculty_id,
-             line_one, city, state, postal_code, country, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, '1 Main Road', 'Pune', 'MH', '411001', 'India',
-                  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-          RETURNING id, faculty_id
-        )
-
-        INSERT INTO faculty
-          (id, institution_id, first_name, date_of_birth, email, staff_id, designation,
-           primary_phone_number, active, line_one, city, state, postal_code, country,
-           created_at, updated_at)
-        SELECT faculty_id, id, 'Test', DATE '1990-01-01', id || '@example.test', id, 'Principal',
-               '9000000001', true, '1 Main Road', 'Pune', 'MH', '411001', 'India',
-               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-        FROM institution
-        """,
-        id,
-        id,
-        id,
-        id,
-        pattern.getOrganization().getId(),
-        pattern.getId(),
-        id + "-faculty");
+  private Institution createInstitution(String slug, AcademicPattern pattern) {
+    Organization organization = pattern.getOrganization();
+    Institution institution =
+        Institution.builder()
+            .name(slug)
+            .slug(slug)
+            .code(slug)
+            .organization(organization)
+            .academicPattern(pattern)
+            .address(organization.getAddress())
+            .build();
+    entityManager.persist(institution);
+    return institution;
   }
 }

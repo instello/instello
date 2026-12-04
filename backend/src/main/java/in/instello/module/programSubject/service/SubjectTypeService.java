@@ -96,6 +96,7 @@ public class SubjectTypeService {
 
     Institution institution = findInstitution(institutionIdOrSlug);
     SubjectType subjectType = findOrThrow(institution, subjectTypeIdOrName);
+    requireMutable(subjectType);
 
     String name = updateSubjectTypeNameRequest.name();
     requireNameAvailability(institution, name);
@@ -113,6 +114,7 @@ public class SubjectTypeService {
 
     Institution institution = findInstitution(institutionIdOrSlug);
     SubjectType subjectType = findOrThrow(institution, subjectTypeIdOrName);
+    requireMutable(subjectType);
 
     if (subjectType.isArchive()) {
       throw new BadRequestException("Subject Type archived already");
@@ -129,6 +131,7 @@ public class SubjectTypeService {
 
     Institution institution = findInstitution(institutionIdOrSlug);
     SubjectType subjectType = findOrThrow(institution, subjectTypeIdOrName);
+    requireMutable(subjectType);
 
     if (!subjectType.isArchive()) {
       throw new BadRequestException("Subject Type unarchived already");
@@ -161,6 +164,12 @@ public class SubjectTypeService {
     return institutionRepository
         .findByIdOrSlug(institution, institution)
         .orElseThrow(() -> new ResourceNotFoundException("Institution Id not found"));
+  }
+
+  private static void requireMutable(SubjectType subjectType) {
+    if (subjectType.isBuiltIn()) {
+      throw new ConflictException("Built-in subject types cannot be modified");
+    }
   }
 
   private void requireNameAvailability(Institution institution, String name) {

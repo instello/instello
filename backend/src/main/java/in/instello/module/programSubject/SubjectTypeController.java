@@ -1,5 +1,7 @@
 package in.instello.module.programSubject;
 
+import in.instello.annotations.SanitizePageable;
+import in.instello.common.pagination.SortProfile;
 import in.instello.common.responses.PageResponse;
 import in.instello.module.programSubject.dto.CreateSubjectTypeRequest;
 import in.instello.module.programSubject.dto.CreateSubjectTypeResponse;
@@ -11,8 +13,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,17 +41,17 @@ public class SubjectTypeController {
       @RequestBody @Valid CreateSubjectTypeRequest createSubjectTypeRequest,
       @PathVariable String institution) {
     return ResponseEntity.status(HttpStatus.CREATED)
-        .body(subjectTypeService.createSubjectType(createSubjectTypeRequest, institution));
+        .body(subjectTypeService.create(createSubjectTypeRequest, institution));
   }
 
   @GetMapping("/subject-types")
   @Operation(operationId = "listSubjectTypes")
-  public ResponseEntity<PageResponse<SubjectTypeResponse>> listSubjectTypes(
+  public ResponseEntity<PageResponse<SubjectTypeResponse>> list(
       @PathVariable String institution,
       @RequestParam(required = false) String search,
-      @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
-          Pageable pageable) {
-    return ResponseEntity.ok(subjectTypeService.listSubjectTypes(institution, search, pageable));
+      @SanitizePageable(SortProfile.SUBJECT_TYPE) Pageable pageable) {
+    return ResponseEntity.ok(
+        subjectTypeService.listByScope(institution, Boolean.FALSE, search, pageable));
   }
 
   @GetMapping("/subject-types/{subjectType}")
@@ -73,26 +73,25 @@ public class SubjectTypeController {
 
   @PatchMapping("/subject-types/{subjectType}/archive")
   @Operation(operationId = "archiveSubjectType")
-  public ResponseEntity<SubjectTypeArchiveResponse> archiveSubjectType(
+  public ResponseEntity<SubjectTypeArchiveResponse> archive(
       @PathVariable String institution, @PathVariable String subjectType) {
-    return ResponseEntity.ok(subjectTypeService.archiveSubjectType(institution, subjectType));
+    return ResponseEntity.ok(subjectTypeService.archive(institution, subjectType));
   }
 
   @PatchMapping("/subject-types/{subjectType}/unarchive")
   @Operation(operationId = "unarchiveSubjectType")
-  public ResponseEntity<SubjectTypeArchiveResponse> unarchiveSubjectType(
+  public ResponseEntity<SubjectTypeArchiveResponse> unarchive(
       @PathVariable String institution, @PathVariable String subjectType) {
-    return ResponseEntity.ok(subjectTypeService.unarchiveSubjectType(institution, subjectType));
+    return ResponseEntity.ok(subjectTypeService.unarchive(institution, subjectType));
   }
 
   @GetMapping("/subject-types/archived")
   @Operation(operationId = "listArchivedSubjectTypes")
-  public ResponseEntity<PageResponse<SubjectTypeResponse>> listArchivedSubjectTypes(
+  public ResponseEntity<PageResponse<SubjectTypeResponse>> listArchived(
       @PathVariable String institution,
       @RequestParam(required = false) String search,
-      @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
-          Pageable pageable) {
+      @SanitizePageable(SortProfile.SUBJECT_TYPE) Pageable pageable) {
     return ResponseEntity.ok(
-        subjectTypeService.listArchivedSubjectTypes(institution, search, pageable));
+        subjectTypeService.listByScope(institution, Boolean.TRUE, search, pageable));
   }
 }

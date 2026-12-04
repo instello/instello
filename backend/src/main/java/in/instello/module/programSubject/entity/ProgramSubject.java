@@ -5,6 +5,7 @@ import in.instello.module.academicPattern.entity.AcademicStage;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.program.Program;
 import in.instello.module.subjectCatalog.Subject;
+import in.instello.utils.ColumnTransformers;
 import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.AllArgsConstructor;
@@ -12,6 +13,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnTransformer;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.jspecify.annotations.Nullable;
@@ -56,7 +58,9 @@ public class ProgramSubject {
   @JoinColumn(name = "subject_type_id", nullable = false)
   private SubjectType subjectType;
 
-  @Nullable private String description;
+  @Nullable
+  @ColumnTransformer(write = ColumnTransformers.TRIM_TO_NULL)
+  private String description;
 
   @Column(nullable = false)
   @Builder.Default

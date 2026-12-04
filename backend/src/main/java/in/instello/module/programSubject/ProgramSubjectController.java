@@ -1,5 +1,7 @@
 package in.instello.module.programSubject;
 
+import in.instello.annotations.SanitizePageable;
+import in.instello.common.pagination.SortProfile;
 import in.instello.common.responses.PageResponse;
 import in.instello.module.programSubject.dto.*;
 import in.instello.module.programSubject.service.ProgramSubjectService;
@@ -7,8 +9,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +25,7 @@ public class ProgramSubjectController {
   }
 
   @PostMapping
-  @Operation(operationId = "addSubject")
+  @Operation(operationId = "addProgramSubject")
   public ResponseEntity<AddProgramSubjectResponse> add(
       @RequestBody @Valid AddProgramSubjectRequest addProgramSubjectRequest,
       @PathVariable String institution,
@@ -44,8 +44,7 @@ public class ProgramSubjectController {
       @PathVariable String program,
       @PathVariable String academicStage,
       @RequestParam(required = false) String search,
-      @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
-          Pageable pageable) {
+      @SanitizePageable(SortProfile.PROGRAM_SUBJECT) Pageable pageable) {
     return ResponseEntity.ok(
         programSubjectService.listByScope(
             institution, program, academicStage, false, search, pageable));
@@ -71,28 +70,27 @@ public class ProgramSubjectController {
   }
 
   @PatchMapping("/{id}/archive")
-  @Operation(operationId = "archive")
+  @Operation(operationId = "archiveProgramSubject")
   public ResponseEntity<ProgramSubjectArchiveResponse> archive(
       @PathVariable String institution, @PathVariable("id") String programSubjectId) {
     return ResponseEntity.ok(programSubjectService.archive(institution, programSubjectId));
   }
 
   @PatchMapping("/{id}/unarchive")
-  @Operation(operationId = "unarchive")
+  @Operation(operationId = "unarchiveProgramSubject")
   public ResponseEntity<ProgramSubjectArchiveResponse> unarchive(
       @PathVariable String institution, @PathVariable("id") String programSubjectId) {
     return ResponseEntity.ok(programSubjectService.unarchive(institution, programSubjectId));
   }
 
-  @GetMapping("/list-archived")
-  @Operation(operationId = "listArchived")
+  @GetMapping({"/listByScope-archived", "/list-archived"})
+  @Operation(operationId = "listArchivedProgramSubjects")
   public ResponseEntity<PageResponse<ProgramSubjectResponse>> listArchived(
       @PathVariable String institution,
       @PathVariable String program,
       @PathVariable String academicStage,
       @RequestParam(required = false) String search,
-      @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
-          Pageable pageable) {
+      @SanitizePageable(SortProfile.PROGRAM_SUBJECT) Pageable pageable) {
     return ResponseEntity.ok(
         programSubjectService.listByScope(
             institution, program, academicStage, true, search, pageable));

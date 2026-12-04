@@ -1,7 +1,6 @@
 package in.instello.module.programSubject.service;
 
 import in.instello.common.exceptions.BadRequestException;
-import in.instello.common.exceptions.ConflictException;
 import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.common.responses.PageResponse;
 import in.instello.module.academicPattern.entity.AcademicStage;
@@ -20,12 +19,10 @@ import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,9 +39,6 @@ public class ProgramSubjectService {
   private final InstitutionRepository institutionRepository;
   private final ProgramSubjectRepository programSubjectRepository;
 
-  private static final Set<String> SORTABLE_FIELDS = Set.of("name", "code", "alias");
-  private static final int MAX_PAGE_SIZE = 100;
-
   public ProgramSubjectService(
       ProgramService programService,
       AcademicStageService academicStageService,
@@ -53,11 +47,9 @@ public class ProgramSubjectService {
       InstitutionRepository institutionRepository,
       ProgramSubjectRepository programSubjectRepository) {
     this.programService = programService;
-
     this.academicStageService = academicStageService;
     this.subjectCatalogService = subjectCatalogService;
     this.subjectTypeService = subjectTypeService;
-
     this.institutionRepository = institutionRepository;
     this.programSubjectRepository = programSubjectRepository;
   }
@@ -159,14 +151,14 @@ public class ProgramSubjectService {
         academicStageService.getInInstitutionOrThrow(institution, academicStageIdOrAlias);
 
     Specification<ProgramSubject> specification =
-        (root, query, cb) -> {
+        (root, _, cb) -> {
           List<Predicate> predicates = new ArrayList<>();
           predicates.add(cb.equal(root.get("institution"), institution));
           predicates.add(cb.equal(root.get("program"), program));
           predicates.add(cb.equal(root.get("academicStage"), academicStage));
           predicates.add(cb.equal(root.get("archive"), archived));
 
-          String term = trimToNull(search);
+          String term = StringUtils.trimToNull(search);
           if (term != null) {
             String pattern = "%" + term.toLowerCase(Locale.ROOT) + "%";
             var subject = root.<ProgramSubject, Subject>join("subject");
@@ -180,9 +172,7 @@ public class ProgramSubjectService {
         };
 
     Page<ProgramSubjectResponse> page =
-        programSubjectRepository
-            .findAll(specification, sanitize(pageable))
-            .map(ProgramSubjectResponse::from);
+        programSubjectRepository.findAll(specification, pageable).map(ProgramSubjectResponse::from);
 
     return PageResponse.from(page);
   }
@@ -190,7 +180,7 @@ public class ProgramSubjectService {
   // Private Methods
 
   private void requireUniqueSubjectWithSubjectType(Subject subject, SubjectType subjectType) {
-    if (programSubjectRepository.findBySubjectAndSubjectType(subject, subjectType).isPresent()) {
+    if (programSubjectRepository.existsBySubjectAndSubjectType(subject, subjectType)) {
       throw new BadRequestException("Subject allocated already with subject type");
     }
   }
@@ -201,42 +191,9 @@ public class ProgramSubjectService {
         .orElseThrow(() -> new ResourceNotFoundException("Institution Id not found"));
   }
 
-  private String findSubjectAvailabilityOrThrow(Institution institution, String subjectIdorAlias) {
-    ProgramSubject programSubject = find(institution, subjectIdorAlias);
-    if (programSubject != null) throw new ConflictException("Subject Added exists already");
-    return subjectIdorAlias;
-  }
-
-  private @Nullable ProgramSubject find(Institution institution, String subjectIdOrName) {
-    return programSubjectRepository
-        .findByIdOrNameInInstitution(subjectIdOrName, subjectIdOrName, institution)
-        .orElse(null);
-  }
-
   private ProgramSubject findOrThrow(Institution institution, String subjectId) {
-
     return programSubjectRepository
         .findByIdOrNameInInstitution(subjectId, subjectId, institution)
         .orElseThrow(() -> new ResourceNotFoundException("Subject Type not found"));
-  }
-
-  private static Pageable sanitize(Pageable pageable) {
-    List<Sort.Order> orders =
-        pageable.getSort().stream()
-            .filter(order -> SORTABLE_FIELDS.contains(order.getProperty()))
-            .map(order -> order.withProperty("subject." + order.getProperty()))
-            .toList();
-    Sort sort = orders.isEmpty() ? Sort.by(Sort.Direction.DESC, "createdAt") : Sort.by(orders);
-
-    return PageRequest.of(
-        pageable.getPageNumber(), Math.min(pageable.getPageSize(), MAX_PAGE_SIZE), sort);
-  }
-
-  private static @Nullable String trimToNull(@Nullable String value) {
-    if (value == null) {
-      return null;
-    }
-    String trimmed = value.trim();
-    return trimmed.isEmpty() ? null : trimmed;
   }
 }

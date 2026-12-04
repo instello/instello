@@ -44,14 +44,16 @@ public interface ProgramSubjectRepository
   @EntityGraph(attributePaths = {"subject", "subjectType"})
   @Query(
       """
-            SELECT st FROM ProgramSubject st
-            WHERE (st.id = :id)
-            AND st.institution = :institution
-        """)
+       SELECT st FROM ProgramSubject st
+       WHERE st.institution = :institution
+       AND (
+       st.id = :id
+       OR st.subject.name = TRIM(LOWER(:name)))
+      """)
   Optional<ProgramSubject> findByIdOrNameInInstitution(
       @Param("id") String id,
       @Param("name") String name,
       @Param("institution") Institution institution);
 
-  Optional<ProgramSubject> findBySubjectAndSubjectType(Subject subject, SubjectType subjectType);
+  boolean existsBySubjectAndSubjectType(Subject subject, SubjectType subjectType);
 }

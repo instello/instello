@@ -13,19 +13,17 @@ public interface SubjectTypeRepository
     extends JpaRepository<SubjectType, String>, JpaSpecificationExecutor<SubjectType> {
   @Query(
       """
-        SELECT st FROM SubjectType st
-        WHERE (st.id = :id OR st.name = :name)
-        AND st.institution = :institution
-    """)
+          SELECT st FROM SubjectType st
+          WHERE (st.id = :identifier OR lower(trim(st.name)) = :identifier)
+          AND st.institution = :institution
+      """)
   Optional<SubjectType> findByIdOrNameInInstitution(
-      @Param("id") String id,
-      @Param("name") String name,
-      @Param("institution") Institution institution);
+      @Param("identifier") String identifier, @Param("institution") Institution institution);
 
   @Query(
       """
       select st from SubjectType st
-      where st.institution = :institution and lower(trim(st.name)) = :name
+      where st.institution = :institution and lower(trim(st.name)) = lower(trim(:name))
       """)
   List<SubjectType> findByNormalizedName(
       @Param("institution") Institution institution, @Param("name") String name);

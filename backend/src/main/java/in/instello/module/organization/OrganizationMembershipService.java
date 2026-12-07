@@ -63,7 +63,7 @@ public class OrganizationMembershipService {
     requireMember(organizationId, email);
     if (!memberRepository.existsByUser_EmailIgnoreCaseAndOrganization_IdAndRole(
         email, organizationId, AppAuthority.ROLE_OWNER)) {
-      throw new ForbiddenException("Only organization owners can manage academic patterns");
+      throw new ForbiddenException("Only organization owners can perform this action");
     }
   }
 

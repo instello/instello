@@ -156,7 +156,7 @@ public class AcademicPatternService {
   }
 
   private boolean isLocked(String patternId) {
-    return institutionRepository.existsByAcademicPattern_Id(patternId);
+    return institutionRepository.existsByAcademicPatternId(patternId);
   }
 
   private static AcademicPatternResponse response(

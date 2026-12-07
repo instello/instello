@@ -1,21 +1,21 @@
 package in.instello.module.institution;
 
-import in.instello.common.address.dto.Patch;
 import in.instello.module.institution.dto.CreateInstitutionRequest;
 import in.instello.module.institution.dto.CreateInstitutionResponse;
 import in.instello.module.institution.dto.InstitutionResponse;
 import in.instello.module.institution.dto.UpdateInstitutionDetailsRequest;
+import in.instello.module.institution.dto.UpdateInstitutionSlugRequest;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.Map;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/organizations/{organizationId}/institutions")
-@Tag(name = "organizations/institutions", description = "Institution management")
+@Tag(name = "institutions", description = "Institution management")
+@RequestMapping("/institutions")
 public class InstitutionController {
 
   private final InstitutionService institutionService;
@@ -24,39 +24,42 @@ public class InstitutionController {
     this.institutionService = institutionService;
   }
 
-  @PostMapping
-  @Operation(operationId = "createInstitution")
+  @PostMapping("/{organizationId}")
+  @Operation(operationId = "createInstitution", summary = "Create an institution in organization")
   public ResponseEntity<CreateInstitutionResponse> create(
-      @PathVariable String organizationId,
-      @RequestBody CreateInstitutionRequest createInstitutionRequest) {
+      @Parameter(description = "Organization `id`") @PathVariable String organizationId,
+      @RequestBody @Valid CreateInstitutionRequest createInstitutionRequest) {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(institutionService.create(createInstitutionRequest, organizationId));
   }
 
-  @GetMapping("{institutionId}")
-  @Operation(operationId = "getInstitution")
+  @GetMapping("/{institution}")
+  @Operation(operationId = "getInstitution", summary = "Get an institution.")
   public ResponseEntity<InstitutionResponse> get(
-      @PathVariable String organizationId, @PathVariable String institutionId) {
-    return ResponseEntity.ok(institutionService.get(organizationId, institutionId));
+      @Parameter(
+              description = "Institution's `id` or `slug` or `code`",
+              example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution) {
+    return ResponseEntity.ok(institutionService.get(institution));
   }
 
-  @PatchMapping("{institutionId}")
-  @Operation(operationId = "updateInstitutionDetails")
-  public ResponseEntity<Map<String, String>> update(
-      @RequestBody @Validated(Patch.class) UpdateInstitutionDetailsRequest updateInstitutionDetails,
-      @PathVariable String organizationId,
-      @PathVariable String institutionId) {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
-        .body(Map.of("message", "Not implemented"));
+  @PatchMapping("/{institution}")
+  @Operation(operationId = "updateInstitutionDetails", summary = "Update institution basic details")
+  public ResponseEntity<InstitutionResponse> update(
+      @RequestBody @Valid UpdateInstitutionDetailsRequest request,
+      @Parameter(
+              description = "Institution's `id` or `slug` or `code`",
+              example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution) {
+    return ResponseEntity.ok(institutionService.updateDetails(request, institution));
   }
 
-  @PatchMapping("{institutionId}/slug")
-  @Operation(operationId = "updateInstitutionDetails")
-  public ResponseEntity<Map<String, String>> updateSlug(
-      @RequestBody @Validated UpdateInstitutionDetailsRequest updateInstitutionDetails,
-      @PathVariable String organizationId,
-      @PathVariable String institutionId) {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
-        .body(Map.of("message", "Not implemented"));
+  @PatchMapping("/{institution}/slug")
+  @Operation(operationId = "updateInstitutionSlug", summary = "Update institution's slug")
+  public ResponseEntity<InstitutionResponse> updateSlug(
+      @RequestBody @Valid UpdateInstitutionSlugRequest request, @PathVariable String institution) {
+    return ResponseEntity.ok(institutionService.updateSlug(request, institution));
   }
 }

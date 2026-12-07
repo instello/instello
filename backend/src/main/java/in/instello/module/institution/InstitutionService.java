@@ -1,5 +1,6 @@
 package in.instello.module.institution;
 
+import in.instello.common.exceptions.ConflictException;
 import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.academicPattern.service.AcademicPatternService;
@@ -7,13 +8,18 @@ import in.instello.module.institution.dto.CreateInstitutionRequest;
 import in.instello.module.institution.dto.CreateInstitutionResponse;
 import in.instello.module.institution.dto.InstitutionResponse;
 import in.instello.module.institution.dto.UpdateInstitutionDetailsRequest;
+import in.instello.module.institution.dto.UpdateInstitutionSlugRequest;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.institution.repository.InstitutionRepository;
 import in.instello.module.organization.entity.Organization;
 import in.instello.module.organization.repository.OrganizationRepository;
 import in.instello.module.programSubject.entity.SubjectType;
 import java.util.List;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class InstitutionService {
@@ -53,34 +59,58 @@ public class InstitutionService {
             builtInSubjectType(newInstitution, "theory"),
             builtInSubjectType(newInstitution, "practical")));
 
-    return CreateInstitutionResponse.fromInstitution(institutionRepository.save(newInstitution));
+    return CreateInstitutionResponse.fromInstitution(save(newInstitution));
   }
 
-  public InstitutionResponse get(String organizationId, String institutionId) {
-    Organization organization = findOrganization(organizationId);
-    Institution institution =
-        institutionRepository
-            .findInstitutionByOrganizationAndId(organization, institutionId)
-            .orElseThrow(() -> new ResourceNotFoundException("Institution not found"));
+  public InstitutionResponse get(String identifier) {
+    return InstitutionResponse.from(findInstitution(identifier));
+  }
 
+  @Transactional
+  public InstitutionResponse updateDetails(
+      UpdateInstitutionDetailsRequest request, String institutionIdentifier) {
+    Institution institution = findInstitution(institutionIdentifier);
+    request.applyTo(institution);
     return InstitutionResponse.from(institution);
   }
 
-  public InstitutionResponse updateDetails(
-      UpdateInstitutionDetailsRequest updateInstitutionDetails,
-      String organizationId,
-      String institutionId) {
-    Organization organization = findOrganization(organizationId);
-    Institution institution =
-        institutionRepository
-            .findInstitutionByOrganizationAndId(organization, institutionId)
-            .orElseThrow(() -> new ResourceNotFoundException("Institution not found"));
+  @Transactional
+  public InstitutionResponse updateSlug(UpdateInstitutionSlugRequest request, String identifier) {
+    Institution institution = findInstitution(identifier);
+    String slug = request.slug();
 
-    if (updateInstitutionDetails.name() != null) {
-      institution.setName(updateInstitutionDetails.name());
+    if (slug.equals(institution.getSlug())) {
+      return InstitutionResponse.from(institution);
     }
 
-    return InstitutionResponse.from(institution);
+    institution.setSlug(slug);
+    return InstitutionResponse.from(save(institution));
+  }
+
+  private Institution save(Institution institution) {
+    try {
+      return institutionRepository.saveAndFlush(institution);
+    } catch (DataIntegrityViolationException exception) {
+      if (exception.getCause() instanceof ConstraintViolationException violation) {
+        if (Institution.UNIQUE_SLUG.equals(violation.getConstraintName())) {
+          throw new ConflictException("Institution slug is already in use");
+        }
+        if (Institution.UNIQUE_CODE.equals(violation.getConstraintName())) {
+          throw new ConflictException("Institution code is already in use");
+        }
+      }
+      throw exception;
+    }
+  }
+
+  private Institution findInstitution(String identifier) {
+    try {
+      return institutionRepository
+          .findByIdentifier(identifier.strip())
+          .orElseThrow(() -> new ResourceNotFoundException("Institution not found"));
+    } catch (IncorrectResultSizeDataAccessException exception) {
+      throw new ConflictException("Institution identifier matches more than one institution");
+    }
   }
 
   private static SubjectType builtInSubjectType(Institution institution, String name) {

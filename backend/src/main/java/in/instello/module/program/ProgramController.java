@@ -31,7 +31,8 @@ public class ProgramController {
   @PostMapping
   @Operation(operationId = "createProgram")
   public ResponseEntity<CreateProgramResponse> create(
-      @RequestBody CreateProgramRequest createProgramRequest, @PathVariable String institution) {
+      @RequestBody @Valid CreateProgramRequest createProgramRequest,
+      @PathVariable String institution) {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(programService.create(createProgramRequest, institution));
   }
@@ -64,7 +65,7 @@ public class ProgramController {
   @PatchMapping("/{program}/alias")
   @Operation(operationId = "updateProgramAlias")
   public ResponseEntity<ProgramResponse> updateAlias(
-      @RequestBody UpdateProgramAliasRequest updateProgramAliasRequest,
+      @RequestBody @Valid UpdateProgramAliasRequest updateProgramAliasRequest,
       @PathVariable String institution,
       @PathVariable String program) {
     return ResponseEntity.ok(

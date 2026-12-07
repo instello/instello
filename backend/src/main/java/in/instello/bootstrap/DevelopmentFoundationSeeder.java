@@ -110,7 +110,7 @@ public class DevelopmentFoundationSeeder implements ApplicationRunner {
   }
 
   private void seedInstitution(Organization organization, InstitutionFixture fixture, Faker faker) {
-    var institution = institutions.findByIdOrSlug(fixture.slug(), fixture.slug());
+    var institution = institutions.findByIdentifier(fixture.slug());
     if (institution.isPresent()) {
       if (!institution.orElseThrow().getOrganization().getId().equals(organization.getId())) {
         throw new IllegalStateException(

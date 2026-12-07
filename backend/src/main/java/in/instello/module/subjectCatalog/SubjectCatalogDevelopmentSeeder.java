@@ -36,7 +36,7 @@ public class SubjectCatalogDevelopmentSeeder implements ApplicationRunner {
     for (String slug : DevelopmentFoundationSeeder.institutionSlugs()) {
       var institution =
           institutionRepository
-              .findByIdOrSlug(slug, slug)
+              .findByIdentifier(slug)
               .orElseThrow(
                   () ->
                       new IllegalStateException("Development institution was not seeded: " + slug));

@@ -1,5 +1,6 @@
 package in.instello.module.program.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import in.instello.annotations.validations.IdentifierFormat;
+import jakarta.validation.constraints.NotNull;
 
-public record UpdateProgramAliasRequest(@NotBlank String alias) {}
+public record UpdateProgramAliasRequest(@NotNull @IdentifierFormat String alias) {}

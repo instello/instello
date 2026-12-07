@@ -1,17 +1,29 @@
 package in.instello.common.address.dto;
 
 import in.instello.common.address.Address;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 
 public record AddressRequest(
-    @NotBlank(groups = Create.class) @Size(max = 255) String lineOne,
-    @Nullable @Size(max = 255) String lineTwo,
-    @NotBlank(groups = Create.class) @Size(max = 100) String city,
-    @NotBlank(groups = Create.class) @Size(max = 100) String state,
-    @NotBlank(groups = Create.class)
+    @Schema(description = "Address line number one")
+        @NotNull
+        @Valid
+        @NotBlank(groups = Create.class)
+        @Size(max = 255)
+        String lineOne,
+    @Schema(description = "(optional) Address line number two if any") @Nullable @Size(max = 255)
+        String lineTwo,
+    @Schema(description = "City name") @NotBlank(groups = Create.class) @Size(max = 100)
+        String city,
+    @Schema(description = "State name") @NotBlank(groups = Create.class) @Size(max = 100)
+        String state,
+    @Schema(description = "Six digits postal/zip code")
+        @NotBlank(groups = Create.class)
         @Pattern(regexp = "^[0-9]{6}$", message = "Postal code must contain exactly 6 digits")
         String postalCode) {
   public Address toAddress() {

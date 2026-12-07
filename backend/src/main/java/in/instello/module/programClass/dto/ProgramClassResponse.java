@@ -2,6 +2,7 @@ package in.instello.module.programClass.dto;
 
 import in.instello.module.academicPattern.dto.AcademicStageResponse;
 import in.instello.module.programClass.ProgramClass;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 public record ProgramClassResponse(
@@ -10,7 +11,8 @@ public record ProgramClassResponse(
     String programId,
     String name,
     String alias,
-    AcademicStageResponse academicStage,
+    @Schema(description = "Academic stage assigned to this class")
+        AcademicStageResponse academicStage,
     Instant createdAt,
     Instant updatedAt) {
 

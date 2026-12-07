@@ -3,8 +3,12 @@ package in.instello.module.programClass;
 import in.instello.common.responses.PageResponse;
 import in.instello.module.programClass.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.jspecify.annotations.Nullable;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -13,7 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@Tag(name = "programClass")
+@Tag(name = "programClasses", description = "Program class management")
 @RequestMapping("/classes/{institution}/{program}")
 public class ProgramClassController {
 
@@ -24,11 +28,19 @@ public class ProgramClassController {
   }
 
   @PostMapping
-  @Operation(operationId = "CreateProgramClass")
+  @Operation(operationId = "createProgramClass", description = "Create a class in a program")
+  @ApiResponse(
+      responseCode = "201",
+      useReturnTypeSchema = true,
+      description = "Program class created")
   public ResponseEntity<CreateProgramClassResponse> createProgramClass(
       @RequestBody @Valid CreateProgramClassRequest createProgramClassRequest,
-      @PathVariable String institution,
-      @PathVariable String program) {
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable
+          String program) {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(
             programClassService.createProgramClass(
@@ -36,30 +48,46 @@ public class ProgramClassController {
   }
 
   @GetMapping
-  @Operation(operationId = "listProgramClasses")
+  @Operation(operationId = "listProgramClasses", description = "List classes in a program")
   public ResponseEntity<PageResponse<ProgramClassResponse>> list(
-      @PathVariable String institution,
-      @PathVariable String program,
-      @RequestParam(required = false) String search,
-      @PageableDefault(size = 10, sort = "name", direction = Sort.Direction.ASC)
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable
+          String program,
+      @Parameter(description = "Case-insensitive search by name or alias", example = "section")
+          @RequestParam(required = false)
+          @Nullable String search,
+      @ParameterObject @PageableDefault(size = 10, sort = "name", direction = Sort.Direction.ASC)
           Pageable pageable) {
     return ResponseEntity.ok(programClassService.list(institution, program, search, pageable));
   }
 
   @GetMapping("/{class}")
-  @Operation(operationId = "showProgramClass")
+  @Operation(operationId = "showProgramClass", description = "Get a program class")
   public ResponseEntity<ProgramClassResponse> show(
-      @PathVariable String institution,
-      @PathVariable String program,
-      @PathVariable("class") String programClass) {
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable
+          String program,
+      @Parameter(description = "Program class ID or alias", example = "section-a")
+          @PathVariable("class")
+          String programClass) {
     return ResponseEntity.ok(programClassService.show(institution, program, programClass));
   }
 
   @GetMapping("/aliases/check")
-  @Operation(operationId = "checkAlias")
+  @Operation(operationId = "checkAlias", description = "Check program class alias availability")
   public ResponseEntity<ProgramClassAliasAvailabilityResponse> checkAlias(
-      @PathVariable String institution,
-      @PathVariable String program,
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable
+          String program,
       @Valid @RequestBody
           ProgramClassAliasAvailabilityRequest programClassAliasAvailabilityRequest) {
     return ResponseEntity.ok(
@@ -67,24 +95,36 @@ public class ProgramClassController {
   }
 
   @PatchMapping("/{class}")
-  @Operation(operationId = "updateProgramClassName")
+  @Operation(operationId = "updateProgramClassName", description = "Update a program class name")
   public ResponseEntity<UpdateProgramClassNameResponse> updateName(
       @RequestBody @Valid UpdateProgramClassNameRequest updateProgramClassNameRequest,
-      @PathVariable String institution,
-      @PathVariable String program,
-      @PathVariable("class") String programClass) {
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable
+          String program,
+      @Parameter(description = "Program class ID or alias", example = "section-a")
+          @PathVariable("class")
+          String programClass) {
     return ResponseEntity.ok(
         programClassService.updateName(
             updateProgramClassNameRequest, institution, program, programClass));
   }
 
   @PatchMapping("/{class}/alias")
-  @Operation(operationId = "updateProgramClassAlias")
+  @Operation(operationId = "updateProgramClassAlias", description = "Update a program class alias")
   public ResponseEntity<UpdateProgramClassAliasResponse> updateAlias(
       @RequestBody @Valid UpdateProgramClassAliasRequest updateProgramClassAliasRequest,
-      @PathVariable String institution,
-      @PathVariable String program,
-      @PathVariable("class") String programClass) {
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable
+          String program,
+      @Parameter(description = "Program class ID or alias", example = "section-a")
+          @PathVariable("class")
+          String programClass) {
     return ResponseEntity.ok(
         programClassService.updateAlias(
             updateProgramClassAliasRequest, institution, program, programClass));

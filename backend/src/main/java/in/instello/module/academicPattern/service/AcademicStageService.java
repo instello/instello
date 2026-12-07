@@ -26,14 +26,15 @@ public class AcademicStageService {
     int stagesPerYear = systemType == AcademicSystemType.SEMESTER ? 2 : 1;
     List<AcademicStage> stages =
         IntStream.rangeClosed(1, pattern.getDurationInYears() * stagesPerYear)
-            .mapToObj(sequence ->
-                AcademicStage.builder()
-                    .academicPattern(pattern)
-                    .name(name(systemType, sequence))
-                    .alias(alias(systemType, sequence))
-                    .sequenceNumber(sequence)
-                    .yearNumber((sequence - 1) / stagesPerYear + 1)
-                    .build())
+            .mapToObj(
+                sequence ->
+                    AcademicStage.builder()
+                        .academicPattern(pattern)
+                        .name(name(systemType, sequence))
+                        .alias(alias(systemType, sequence))
+                        .sequenceNumber(sequence)
+                        .yearNumber((sequence - 1) / stagesPerYear + 1)
+                        .build())
             .toList();
     return repository.saveAllAndFlush(stages);
   }
@@ -46,16 +47,17 @@ public class AcademicStageService {
   List<AcademicStageResponse> responses(AcademicPattern pattern, List<AcademicStage> stages) {
     AcademicSystemType systemType = pattern.getSystemType();
     return stages.stream()
-        .map(stage ->
-            new AcademicStageResponse(
-                stage.getId(),
-                name(systemType, stage.getSequenceNumber()),
-                alias(systemType, stage.getSequenceNumber()),
-                stage.getDescription(),
-                stage.getSequenceNumber(),
-                stage.getYearNumber(),
-                stage.getCreatedAt(),
-                stage.getUpdatedAt()))
+        .map(
+            stage ->
+                new AcademicStageResponse(
+                    stage.getId(),
+                    name(systemType, stage.getSequenceNumber()),
+                    alias(systemType, stage.getSequenceNumber()),
+                    stage.getDescription(),
+                    stage.getSequenceNumber(),
+                    stage.getYearNumber(),
+                    stage.getCreatedAt(),
+                    stage.getUpdatedAt()))
         .toList();
   }
 

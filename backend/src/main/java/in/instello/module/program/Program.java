@@ -2,6 +2,7 @@ package in.instello.module.program;
 
 import in.instello.annotations.GeneratedCuid;
 import in.instello.module.institution.entity.Institution;
+import in.instello.module.programClass.ProgramClass;
 import in.instello.module.programSubject.entity.ProgramSubject;
 import in.instello.utils.ColumnTransformers;
 import jakarta.persistence.*;
@@ -41,6 +42,10 @@ public class Program {
 
   @Column(nullable = false, length = 60)
   @ColumnTransformer(write = ColumnTransformers.TRIM)
+  @OneToMany(mappedBy = "program", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<ProgramClass> programClasses;
+
+  @Column(nullable = false)
   private String name;
 
   @Column(nullable = false)

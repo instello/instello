@@ -13,6 +13,7 @@ import in.instello.module.program.dto.UpdateProgramAliasRequest;
 import in.instello.module.program.dto.UpdateProgramNameRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -90,19 +91,10 @@ public class ProgramController {
   @Operation(operationId = "listPrograms")
   public ResponseEntity<PageResponse<ProgramResponse>> list(
       @PathVariable String institution,
-      @RequestParam(required = false) String search,
+      @RequestParam(required = false) @Nullable String search,
+      @RequestParam(required = false) @Nullable Boolean archived,
       @SanitizePageable(SortProfile.PROGRAM) Pageable pageable) {
     return ResponseEntity.ok(
-        programService.listByScope(institution, Boolean.FALSE, search, pageable));
-  }
-
-  @GetMapping("/archive")
-  @Operation(operationId = "listArchivedPrograms")
-  public ResponseEntity<PageResponse<ProgramResponse>> listArchives(
-      @PathVariable String institution,
-      @RequestParam(required = false) String search,
-      @SanitizePageable(SortProfile.PROGRAM) Pageable pageable) {
-    return ResponseEntity.ok(
-        programService.listByScope(institution, Boolean.TRUE, search, pageable));
+        programService.listByScope(institution, Boolean.TRUE.equals(archived), search, pageable));
   }
 }

@@ -34,7 +34,7 @@ public class StudentController {
     this.studentService = studentService;
   }
 
-  @PostMapping("/usn/check")
+  @GetMapping("/usn/check")
   @Operation(operationId = "checkUsn")
   public ResponseEntity<CheckUsnResponse> checkUsn(
       @RequestBody @Valid CheckUsnRequest checkUsnRequest, @PathVariable String institution) {

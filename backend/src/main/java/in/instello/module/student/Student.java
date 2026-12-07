@@ -5,6 +5,7 @@ import in.instello.common.address.Address;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.program.Program;
 import in.instello.module.programClass.ProgramClass;
+import in.instello.module.subjectBatch.StudentBatch;
 import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.*;
@@ -19,7 +20,8 @@ import org.jspecify.annotations.Nullable;
         @CheckConstraint(
             name = "ck_students_parent_primary_phone",
             constraint =
-                "father_primary_phone_number IS NOT NULL OR mother_primary_phone_number IS NOT NULL"),
+                "father_primary_phone_number IS NOT NULL OR mother_primary_phone_number IS NOT"
+                    + " NULL"),
     uniqueConstraints = {
       @UniqueConstraint(
           name = "uk_students_institution_usn",
@@ -52,8 +54,12 @@ public class Student {
   private Program program;
 
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  @JoinColumn(name = "program_class_id", nullable = false, updatable = false)
+  @JoinColumn(name = "program_class_id", nullable = false)
   private ProgramClass programClass;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "batch_id")
+  private @Nullable StudentBatch batch;
 
   @Column(nullable = false, length = 30)
   private String usn;
@@ -104,4 +110,20 @@ public class Student {
   private Instant createdAt;
 
   @UpdateTimestamp private Instant updatedAt;
+
+  @PrePersist
+  @PreUpdate
+  private void validateBatchAssignment() {
+    if (batch == null) {
+      return;
+    }
+
+    ProgramClass assignedClass = programClass;
+    ProgramClass batchClass = batch.getProgramClass();
+    @Nullable String batchClassId = batchClass.getId();
+    if (assignedClass != batchClass
+        && (batchClassId == null || !batchClassId.equals(assignedClass.getId()))) {
+      throw new IllegalStateException("Student batch must belong to the student's assigned class");
+    }
+  }
 }

@@ -8,10 +8,10 @@ import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.common.responses.PageResponse;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.institution.repository.InstitutionRepository;
-import in.instello.module.organization.repository.OrganizationMemberRepository;
 import in.instello.module.program.Program;
 import in.instello.module.program.ProgramService;
 import in.instello.module.programClass.ProgramClass;
+import in.instello.module.programClass.ProgramClassRepository;
 import in.instello.module.programClass.ProgramClassService;
 import in.instello.module.student.dto.*;
 import java.util.Locale;
@@ -31,21 +31,21 @@ public class StudentService {
 
   private final ProgramService programService;
   private final ProgramClassService programClassService;
+  private final ProgramClassRepository programClassRepository;
   private final StudentRepository studentRepository;
   private final InstitutionRepository institutionRepository;
-  private final OrganizationMemberRepository organizationMemberRepository;
 
   public StudentService(
       ProgramService programService,
       ProgramClassService programClassService,
+      ProgramClassRepository programClassRepository,
       StudentRepository studentRepository,
-      InstitutionRepository institutionRepository,
-      OrganizationMemberRepository organizationMemberRepository) {
+      InstitutionRepository institutionRepository) {
     this.programService = programService;
     this.programClassService = programClassService;
+    this.programClassRepository = programClassRepository;
     this.studentRepository = studentRepository;
     this.institutionRepository = institutionRepository;
-    this.organizationMemberRepository = organizationMemberRepository;
   }
 
   @Transactional(readOnly = true)
@@ -75,9 +75,9 @@ public class StudentService {
     ProgramClass programClass =
         programClassService.findOrThrow(institution, program, programClassIdOrAlias);
 
+    lockClassRoster(programClass);
     String usn = createStudentRequest.usn().toLowerCase(Locale.ROOT);
 
-    // Becaue it is throwing the error we can remove this part
     if (studentRepository.existsByUsnInInstitution(usn, institution)) {
       throw new ConflictException("USN already exists in this institution");
     }
@@ -110,7 +110,6 @@ public class StudentService {
             .secondaryPhoneNumber(createStudentRequest.secondaryPhoneNumber())
             .build();
 
-    // is this try block useful
     try {
       Student saved = studentRepository.saveAndFlush(student);
       return new CreateStudentResponse(
@@ -229,6 +228,7 @@ public class StudentService {
     ProgramClass programClass =
         programClassService.findOrThrow(institution, program, programClassIdOrAlias);
 
+    lockClassRoster(programClass);
     Student student = findOrThrow(studentIdOrUsn, institution, program, programClass);
 
     if (student.isActive()) {
@@ -252,6 +252,7 @@ public class StudentService {
     ProgramClass programClass =
         programClassService.findOrThrow(institution, program, programClassIdOrAlias);
 
+    lockClassRoster(programClass);
     Student student = findOrThrow(studentIdOrUsn, institution, program, programClass);
 
     if (!student.isActive()) {
@@ -281,7 +282,6 @@ public class StudentService {
       return new UpdateUsnResponse(student.getId(), student.getUsn());
     }
 
-    // Checking the USn conflict twice here, we can remove one
     if (studentRepository.existsByUsnIgnoreCaseAndIdNotAndInstitution(
         usn, student.getId(), institution)) {
       throw new ConflictException("USN already exists in this institution");
@@ -332,6 +332,12 @@ public class StudentService {
     return institutionRepository
         .findByIdOrSlug(institution, institution)
         .orElseThrow(() -> new ResourceNotFoundException("Institution Id not found"));
+  }
+
+  private void lockClassRoster(ProgramClass programClass) {
+    programClassRepository
+        .findForBatchUpdate(programClass.getId())
+        .orElseThrow(() -> new ResourceNotFoundException("Class not found"));
   }
 
   public Student findOrThrowInInstitution(String institutionIdOrSlug, String studentIdOrUsn) {

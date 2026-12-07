@@ -82,8 +82,12 @@ public class ProgramClassService {
 
   @Transactional(readOnly = true)
   public PageResponse<ProgramClassResponse> list(
-      String institutionIdOrSlug, String program, @Nullable String search, Pageable pageable) {
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      @Nullable String search,
+      Pageable pageable) {
     Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
 
     Specification<ProgramClass> specification =
         (root, query, cb) -> {
@@ -213,7 +217,6 @@ public class ProgramClassService {
     List<Sort.Order> orders =
         pageable.getSort().stream()
             .filter(order -> SORTABLE_FIELDS.contains(order.getProperty()))
-            .map(order -> order.withProperty("subject." + order.getProperty()))
             .toList();
     Sort sort = orders.isEmpty() ? Sort.by(Sort.Direction.DESC, "createdAt") : Sort.by(orders);
 

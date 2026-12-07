@@ -9,6 +9,7 @@ import in.instello.module.institution.repository.InstitutionRepository;
 import in.instello.module.program.Program;
 import in.instello.module.program.ProgramService;
 import in.instello.module.programClass.ProgramClass;
+import in.instello.module.programClass.ProgramClassRepository;
 import in.instello.module.programClass.ProgramClassService;
 import in.instello.module.student.dto.*;
 import java.util.Locale;
@@ -25,16 +26,19 @@ public class StudentService {
 
   private final ProgramService programService;
   private final ProgramClassService programClassService;
+  private final ProgramClassRepository programClassRepository;
   private final StudentRepository studentRepository;
   private final InstitutionRepository institutionRepository;
 
   public StudentService(
       ProgramService programService,
       ProgramClassService programClassService,
+      ProgramClassRepository programClassRepository,
       StudentRepository studentRepository,
       InstitutionRepository institutionRepository) {
     this.programService = programService;
     this.programClassService = programClassService;
+    this.programClassRepository = programClassRepository;
     this.studentRepository = studentRepository;
     this.institutionRepository = institutionRepository;
   }
@@ -62,6 +66,7 @@ public class StudentService {
     ProgramClass programClass =
         programClassService.findOrThrow(institution, program, programClassIdOrAlias);
 
+    lockClassRoster(programClass);
     String usn = createStudentRequest.usn().toLowerCase(Locale.ROOT);
 
     Student student =
@@ -205,7 +210,7 @@ public class StudentService {
 
     Student student =
         findForUpdateOrThrow(
-            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn, true);
 
     if (student.isActive()) {
       throw new BadRequestException("Student is active already");
@@ -224,7 +229,7 @@ public class StudentService {
 
     Student student =
         findForUpdateOrThrow(
-            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn, true);
 
     if (!student.isActive()) {
       throw new BadRequestException("Student is not active");
@@ -293,6 +298,12 @@ public class StudentService {
         .orElseThrow(() -> new ResourceNotFoundException("Institution Id not found"));
   }
 
+  private void lockClassRoster(ProgramClass programClass) {
+    programClassRepository
+        .findForBatchUpdate(programClass.getId())
+        .orElseThrow(() -> new ResourceNotFoundException("Class not found"));
+  }
+
   public Student findOrThrow(
       String studentIdOrUsn, Institution institution, Program program, ProgramClass programClass) {
     return studentRepository
@@ -305,10 +316,24 @@ public class StudentService {
       String programIdOrAlias,
       String programClassIdOrAlias,
       String studentIdOrUsn) {
+    return findForUpdateOrThrow(
+        institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn, false);
+  }
+
+  private Student findForUpdateOrThrow(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn,
+      boolean lockRoster) {
     Institution institution = findInstitution(institutionIdOrSlug);
     Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
     ProgramClass programClass =
         programClassService.findOrThrow(institution, program, programClassIdOrAlias);
+    if (lockRoster) {
+      lockClassRoster(programClass);
+    }
+
     return studentRepository
         .findByIdentifierForUpdate(institution, program, programClass, studentIdOrUsn)
         .orElseThrow(() -> new ResourceNotFoundException("Student record not found in class"));

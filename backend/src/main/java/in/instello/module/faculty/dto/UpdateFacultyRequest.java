@@ -1,6 +1,7 @@
 package in.instello.module.faculty.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import in.instello.annotations.validations.IndianMobileNumber;
 import in.instello.common.address.dto.AddressRequest;
 import in.instello.module.faculty.Faculty;
 import jakarta.validation.Valid;
@@ -19,12 +20,7 @@ public record UpdateFacultyRequest(
     @Nullable String qualification,
     @Nullable String specialization,
     @Nullable @JsonFormat(pattern = "dd-MM-yyyy") LocalDate joinedDate,
-    @Nullable
-        @Size(max = 15)
-        @Pattern(
-            regexp = "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$",
-            message = "Enter a valid Indian mobile number")
-        String secondaryPhoneNumber,
+    @Nullable @Size(max = 15) @IndianMobileNumber String secondaryPhoneNumber,
     @Nullable @Valid AddressRequest address) {
 
   public void applyTo(Faculty faculty) {

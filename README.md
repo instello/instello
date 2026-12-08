@@ -24,14 +24,7 @@ The backend provides organization and institution management, membership, invita
 
 ### Backend
 
-The backend requires Java 25, PostgreSQL, and Redis. Docker Compose also starts Mailpit for local email testing.
-
-```bash
-cd backend
-cp .env.example .env
-docker compose up -d
-./mvnw spring-boot:run
-```
+See the [backend README](backend/README.md) for local setup, the development profile, seeded accounts, and API tools.
 
 ### Backend database tests
 
@@ -131,7 +124,7 @@ bun install
 bun run dev
 ```
 
-See the [frontend guide](frontend/README.md) for workspace commands and app details, and [backend getting-started notes](backend/HELP.md) for backend references. Backend email template development is documented in [backend/emails/README.md](backend/emails/README.md).
+See the [frontend guide](frontend/README.md) for workspace commands and app details. Backend email template development is documented in [backend/emails/README.md](backend/emails/README.md).
 
 ## License and notices
 

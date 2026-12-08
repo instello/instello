@@ -18,15 +18,19 @@ import org.hibernate.annotations.UpdateTimestamp;
     name = "programs",
     uniqueConstraints = {
       @UniqueConstraint(
-          name = "uk_program_institution_alias",
-          columnNames = {"institution_id", "alias"})
-    })
+          name = Program.UNIQUE_PROGRAM_ALIAS,
+          columnNames = {"institution_id", "alias"}),
+    },
+    check =
+        @CheckConstraint(name = "ck_program_alias_lower_case", constraint = "alias = lower(alias)"))
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Program {
+
+  public static final String UNIQUE_PROGRAM_ALIAS = "uk_program_institution_alias";
 
   @Id
   @GeneratedCuid

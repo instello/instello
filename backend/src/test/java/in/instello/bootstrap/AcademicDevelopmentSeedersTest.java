@@ -1,6 +1,7 @@
 package in.instello.bootstrap;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import in.instello.module.academicPattern.service.AcademicPatternSeedService;
@@ -12,7 +13,10 @@ import in.instello.module.organization.OrganizationService;
 import in.instello.module.program.ProgramDevelopmentSeeder;
 import in.instello.module.program.ProgramRepository;
 import in.instello.module.program.ProgramService;
+import in.instello.module.programClass.ProgramClass;
+import in.instello.module.programClass.ProgramClassRepository;
 import in.instello.module.programSubject.ProgramSubjectDevelopmentSeeder;
+import in.instello.module.programSubject.entity.ProgramSubject;
 import in.instello.module.programSubject.repository.ProgramSubjectRepository;
 import in.instello.module.programSubject.service.ProgramSubjectService;
 import in.instello.module.programSubject.service.SubjectTypeService;
@@ -25,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 
 @PostgresJpaTest
@@ -48,12 +53,44 @@ import org.springframework.test.context.ActiveProfiles;
 class AcademicDevelopmentSeedersTest {
 
   @Autowired private ProgramRepository programs;
+  @Autowired private ProgramClassRepository classes;
   @Autowired private SubjectRepository subjects;
   @Autowired private ProgramSubjectRepository allocations;
   @Autowired private ProgramDevelopmentSeeder programSeeder;
   @Autowired private SubjectCatalogDevelopmentSeeder catalogSeeder;
   @Autowired private ProgramSubjectDevelopmentSeeder allocationSeeder;
   @Autowired private EntityManager entityManager;
+
+  @Test
+  void classAliasesAreUniqueWithinAProgramAcrossStages() {
+    var fixtures = allocations.findAll();
+    ProgramSubject first = fixtures.getFirst();
+    ProgramSubject otherProgram =
+        fixtures.stream()
+            .filter(row -> row.getInstitution().getId().equals(first.getInstitution().getId()))
+            .filter(row -> !row.getProgram().getId().equals(first.getProgram().getId()))
+            .findFirst()
+            .orElseThrow();
+
+    classes.saveAndFlush(classFor(first, first));
+    assertThat(classes.existsByProgramAndAlias(first.getProgram(), "section-a")).isTrue();
+    assertThat(classes.existsByProgramAndAlias(otherProgram.getProgram(), "section-a")).isFalse();
+    classes.saveAndFlush(classFor(otherProgram, otherProgram));
+
+    assertThatThrownBy(() -> classes.saveAndFlush(classFor(first, otherProgram)))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining(ProgramClass.UNIQUE_PROGRAM_CLASS_PROGRAM_ALIAS);
+  }
+
+  private static ProgramClass classFor(ProgramSubject programFixture, ProgramSubject stageFixture) {
+    return ProgramClass.builder()
+        .institution(programFixture.getInstitution())
+        .program(programFixture.getProgram())
+        .academicStage(stageFixture.getAcademicStage())
+        .name("Section A")
+        .alias("section-a")
+        .build();
+  }
 
   @Test
   void seedsTwoProgramsUnderEachDevelopmentInstitution() {

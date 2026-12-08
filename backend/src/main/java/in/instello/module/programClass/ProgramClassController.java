@@ -80,7 +80,9 @@ public class ProgramClassController {
   }
 
   @GetMapping("/aliases/check")
-  @Operation(operationId = "checkAlias", description = "Check program class alias availability")
+  @Operation(
+      operationId = "checkAlias",
+      description = "Check whether a class alias is available in the program")
   public ResponseEntity<ProgramClassAliasAvailabilityResponse> checkAlias(
       @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-polytechnic")
           @PathVariable

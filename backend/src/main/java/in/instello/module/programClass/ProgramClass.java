@@ -22,15 +22,21 @@ import org.hibernate.annotations.UpdateTimestamp;
           name = "uk_program_class_and_program_name",
           columnNames = {"program_id", "academic_stage_id", "name"}),
       @UniqueConstraint(
-          name = "uk_program_class_and_program_alias",
-          columnNames = {"program_id", "academic_stage_id", "alias"})
-    })
+          name = ProgramClass.UNIQUE_PROGRAM_CLASS_PROGRAM_ALIAS,
+          columnNames = {"program_id", "alias"})
+    },
+    check =
+        @CheckConstraint(
+            name = "ck_program_class_alias_lowercase",
+            constraint = "alias = lower(alias)"))
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProgramClass {
+
+  public static final String UNIQUE_PROGRAM_CLASS_PROGRAM_ALIAS = "uk_program_class_program_alias";
 
   @Id
   @GeneratedCuid

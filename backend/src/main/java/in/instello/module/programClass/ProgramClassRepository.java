@@ -36,15 +36,5 @@ public interface ProgramClassRepository
       @Param("program") Program program,
       @Param("institution") Institution institution);
 
-  @Query(
-      """
-          SELECT CASE WHEN COUNT(pc) > 0 THEN true ELSE false END FROM ProgramClass pc
-          WHERE lower(pc.alias) = :alias
-            AND pc.institution = :institution
-            AND pc.program = :program
-      """)
-  boolean existsByAliasInProgramAndInstitution(
-      @Param("alias") String alias,
-      @Param("program") Program program,
-      @Param("institution") Institution institution);
+  boolean existsByProgramAndAlias(Program program, String alias);
 }

@@ -4,10 +4,18 @@ import in.instello.module.institution.entity.Institution;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ProgramRepository
     extends JpaRepository<Program, String>, JpaSpecificationExecutor<Program> {
-  Optional<Program> findByIdOrAliasAndInstitution(String id, String alias, Institution institution);
+  @Query(
+      """
+      SELECT p FROM Program p
+      WHERE p.institution = :institution AND (p.id = :identifier OR lower(p.alias) = lower(:identifier))
+      """)
+  Optional<Program> findByIdentifierInInstitution(
+      @Param("identifier") String identifier, @Param("institution") Institution institution);
 
-  boolean existsByAlias(String alias);
+  boolean existsByInstitutionAndAliasIgnoreCase(Institution institution, String alias);
 }

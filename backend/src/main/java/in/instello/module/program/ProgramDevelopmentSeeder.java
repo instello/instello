@@ -39,7 +39,7 @@ public class ProgramDevelopmentSeeder implements ApplicationRunner {
                   () ->
                       new IllegalStateException("Development institution was not seeded: " + slug));
       for (String alias : List.of(FIRST_PROGRAM, SECOND_PROGRAM)) {
-        if (programs.findByIdOrAliasAndInstitution(alias, alias, institution).isEmpty()) {
+        if (programs.findByIdentifierInInstitution(alias, institution).isEmpty()) {
           programService.create(new CreateProgramRequest(faker.educator().course(), alias), slug);
         }
       }

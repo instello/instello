@@ -13,7 +13,7 @@ public record CreateProgramClassRequest(
         String name,
     @Schema(
             description =
-                "Class alias. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+                "Class alias, unique within the program. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
             example = "section-a")
         @NotNull
         @Size(max = 30)

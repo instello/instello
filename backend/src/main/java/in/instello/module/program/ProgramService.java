@@ -18,7 +18,9 @@ import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.hibernate.exception.ConstraintViolationException;
 import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -42,10 +44,12 @@ public class ProgramService {
 
     Institution institution = findInstitution(institutionIdOrSlug);
 
-    String alias = findAliasAvailabilityOrThrow(institutionIdOrSlug, createProgramRequest.alias());
+    String alias = normalizeAlias(createProgramRequest.alias());
+
+    requireAliasAvailability(institution, alias);
 
     Program newProgram =
-        programRepository.save(
+        save(
             Program.builder()
                 .institution(institution)
                 .name(createProgramRequest.name())
@@ -86,10 +90,10 @@ public class ProgramService {
 
   public ProgramAliasAvailabilityResponse checkAlias(
       String institution, ProgramAliasAvailabilityRequest programAliasAvailabilityRequest) {
-    findOrThrow(institution, programAliasAvailabilityRequest.alias());
-
+    Institution scope = findInstitution(institution);
+    String alias = normalizeAlias(programAliasAvailabilityRequest.alias());
     return new ProgramAliasAvailabilityResponse(
-        !programRepository.existsByAlias(programAliasAvailabilityRequest.alias().strip()));
+        !programRepository.existsByInstitutionAndAliasIgnoreCase(scope, alias));
   }
 
   public ProgramResponse show(String institutionIdOrSlug, String programIdOrAlias) {
@@ -106,7 +110,7 @@ public class ProgramService {
     Program program = findOrThrow(institutionIdOrSlug, programIdOrAlias);
 
     program.setName(updateProgramNameRequest.name().strip());
-    programRepository.save(program);
+    save(program);
 
     return ProgramResponse.from(program);
   }
@@ -118,12 +122,13 @@ public class ProgramService {
 
     Program program = findOrThrow(institutionIdOrSlug, programIdOrAlias);
 
-    String alias =
-        findAliasAvailabilityOrThrow(institutionIdOrSlug, updateProgramAliasRequest.alias());
+    String alias = normalizeAlias(updateProgramAliasRequest.alias());
+    if (!alias.equalsIgnoreCase(program.getAlias())) {
+      requireAliasAvailability(program.getInstitution(), alias);
+    }
 
     program.setAlias(alias);
-
-    programRepository.save(program);
+    save(program);
 
     return ProgramResponse.from(program);
   }
@@ -156,11 +161,11 @@ public class ProgramService {
     return ProgramArchiveResponse.from(program);
   }
 
-  public Program findOrThrow(String institutionIdOrSlug, String programIdOrAlias) {
+  public Program findOrThrow(String institutionIdOrSlug, String identifier) {
     Institution institution = findInstitution(institutionIdOrSlug);
 
     return programRepository
-        .findByIdOrAliasAndInstitution(programIdOrAlias, programIdOrAlias, institution)
+        .findByIdentifierInInstitution(identifier, institution)
         .orElseThrow(() -> new ResourceNotFoundException("Program not found"));
   }
 
@@ -172,17 +177,27 @@ public class ProgramService {
         .orElseThrow(() -> new ResourceNotFoundException("InstitutionId not found"));
   }
 
-  private @Nullable Program find(String institutionIdOrSlug, String programIdOrAlias) {
-    Institution institution = findInstitution(institutionIdOrSlug);
-    return programRepository
-        .findByIdOrAliasAndInstitution(programIdOrAlias, programIdOrAlias, institution)
-        .orElse(null);
+  private static String normalizeAlias(String alias) {
+    return alias.strip().toLowerCase(Locale.ROOT);
   }
 
-  private String findAliasAvailabilityOrThrow(String institution, String alias) {
-    Program program = find(institution, alias);
-    if (program != null) throw new ConflictException("Alias exists already");
-    return alias;
+  private void requireAliasAvailability(Institution institution, String alias) {
+    if (programRepository.existsByInstitutionAndAliasIgnoreCase(institution, alias)) {
+      throw new ConflictException("Program alias is already in use in this institution");
+    }
+  }
+
+  private Program save(Program program) {
+    try {
+      return programRepository.saveAndFlush(program);
+    } catch (DataIntegrityViolationException exception) {
+      if (exception.getCause() instanceof ConstraintViolationException violation) {
+        if (Program.UNIQUE_PROGRAM_ALIAS.equals(violation.getConstraintName())) {
+          throw new ConflictException("Program alias is already in use in this institution");
+        }
+      }
+      throw exception;
+    }
   }
 
   private static @Nullable String trimToNull(@Nullable String value) {

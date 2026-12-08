@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record UpdateProgramClassAliasRequest(
     @Schema(
             description =
-                "New class alias. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+                "New class alias, unique within the program. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
             example = "section-a")
         @NotNull
         @Size(max = 30)

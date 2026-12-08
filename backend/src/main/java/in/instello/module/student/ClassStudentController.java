@@ -7,11 +7,13 @@ import in.instello.module.student.dto.CreateStudentRequest;
 import in.instello.module.student.dto.CreateStudentResponse;
 import in.instello.module.student.dto.StudentActivationResponse;
 import in.instello.module.student.dto.StudentResponse;
+import in.instello.module.student.dto.UpdateStudentPhoneRequest;
 import in.instello.module.student.dto.UpdateStudentRequest;
 import in.instello.module.student.dto.UpdateUsnRequest;
 import in.instello.module.student.dto.UpdateUsnResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -121,6 +123,40 @@ public class ClassStudentController {
       @Valid @RequestBody UpdateStudentRequest updateStudentRequest) {
     return ResponseEntity.ok(
         studentService.update(institution, program, programClass, usn, updateStudentRequest));
+  }
+
+  @PatchMapping("/{usn}/phones/{field}")
+  @Operation(
+      operationId = "updateStudentPhone",
+      description = "Update one phone field. Send null to clear an optional number.")
+  public ResponseEntity<StudentResponse> update(
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-polytechnic")
+          @PathVariable
+          String institution,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable
+          String program,
+      @Parameter(description = "Program class ID or alias", example = "section-a")
+          @PathVariable("class")
+          String programClass,
+      @Parameter(description = "Student ID or USN", example = "1AB26CS001") @PathVariable
+          String usn,
+      @Parameter(
+              description = "Phone field to update",
+              example = "fatherPrimaryPhoneNumber",
+              schema =
+                  @Schema(
+                      allowableValues = {
+                        "primaryPhoneNumber", "secondaryPhoneNumber", "fatherPrimaryPhoneNumber",
+                        "fatherSecondaryPhoneNumber", "motherPrimaryPhoneNumber",
+                            "motherSecondaryPhoneNumber"
+                      }))
+          @PathVariable
+          String field,
+      @Valid @RequestBody UpdateStudentPhoneRequest request) {
+    return ResponseEntity.ok(
+        studentService.updatePhone(
+            institution, program, programClass, usn, field, request.phoneNumber()));
   }
 
   @PatchMapping("/{usn}/usn")

@@ -158,23 +158,41 @@ public class StudentService {
       String programClassIdOrAlias,
       String studentIdOrUsn,
       UpdateStudentRequest request) {
-    Institution institution = findInstitution(institutionIdOrSlug);
-    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
-    ProgramClass programClass =
-        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
-
-    Student student = findForUpdateOrThrow(studentIdOrUsn, institution, program, programClass);
-
-    String primaryPhone = request.primaryPhoneNumberOr(student.getPrimaryPhoneNumber());
-
-    if (!primaryPhone.equals(student.getPrimaryPhoneNumber())
-        && studentRepository.existsByInstitutionAndPrimaryPhoneNumberAndIdNot(
-            institution, primaryPhone, student.getId())) {
-      throw new ConflictException("Primary phone number already exists in this institution");
-    }
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
 
     request.applyTo(student);
 
+    return StudentResponse.from(save(student));
+  }
+
+  @Transactional
+  public StudentResponse updatePhone(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn,
+      String field,
+      @Nullable String phoneNumber) {
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+
+    switch (field) {
+      case "primaryPhoneNumber" -> {
+        if (phoneNumber == null) {
+          throw new BadRequestException("Student primary phone number is required");
+        }
+        setPrimaryPhone(student, phoneNumber);
+      }
+      case "secondaryPhoneNumber" -> student.setSecondaryPhoneNumber(phoneNumber);
+      case "fatherPrimaryPhoneNumber" -> student.setFatherPrimaryPhoneNumber(phoneNumber);
+      case "fatherSecondaryPhoneNumber" -> student.setFatherSecondaryPhoneNumber(phoneNumber);
+      case "motherPrimaryPhoneNumber" -> student.setMotherPrimaryPhoneNumber(phoneNumber);
+      case "motherSecondaryPhoneNumber" -> student.setMotherSecondaryPhoneNumber(phoneNumber);
+      default -> throw new BadRequestException("Unknown student phone field");
+    }
     return StudentResponse.from(save(student));
   }
 
@@ -185,13 +203,9 @@ public class StudentService {
       String programClassIdOrAlias,
       String studentIdOrUsn) {
 
-    Institution institution = findInstitution(institutionIdOrSlug);
-
-    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
-    ProgramClass programClass =
-        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
-
-    Student student = findForUpdateOrThrow(studentIdOrUsn, institution, program, programClass);
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
 
     if (student.isActive()) {
       throw new BadRequestException("Student is active already");
@@ -208,13 +222,9 @@ public class StudentService {
       String programClassIdOrAlias,
       String studentIdOrUsn) {
 
-    Institution institution = findInstitution(institutionIdOrSlug);
-
-    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
-    ProgramClass programClass =
-        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
-
-    Student student = findForUpdateOrThrow(studentIdOrUsn, institution, program, programClass);
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
 
     if (!student.isActive()) {
       throw new BadRequestException("Student is not active");
@@ -231,12 +241,9 @@ public class StudentService {
       String programClassIdOrAlias,
       String studentIdOrUsn,
       UpdateUsnRequest request) {
-    Institution institution = findInstitution(institutionIdOrSlug);
-    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
-    ProgramClass programClass =
-        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
-
-    Student student = findForUpdateOrThrow(studentIdOrUsn, institution, program, programClass);
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
 
     String usn = request.usn().toLowerCase(Locale.ROOT);
     if (usn.equals(student.getUsn())) {
@@ -246,6 +253,15 @@ public class StudentService {
     student.setUsn(usn);
     Student saved = save(student);
     return new UpdateUsnResponse(saved.getId(), saved.getUsn());
+  }
+
+  private void setPrimaryPhone(Student student, String phoneNumber) {
+    if (!phoneNumber.equals(student.getPrimaryPhoneNumber())
+        && studentRepository.existsByInstitutionAndPrimaryPhoneNumberAndIdNot(
+            student.getInstitution(), phoneNumber, student.getId())) {
+      throw new ConflictException("Primary phone number already exists in this institution");
+    }
+    student.setPrimaryPhoneNumber(phoneNumber);
   }
 
   private Student save(Student student) {
@@ -285,7 +301,14 @@ public class StudentService {
   }
 
   private Student findForUpdateOrThrow(
-      String studentIdOrUsn, Institution institution, Program program, ProgramClass programClass) {
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn) {
+    Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
+    ProgramClass programClass =
+        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
     return studentRepository
         .findByIdentifierForUpdate(institution, program, programClass, studentIdOrUsn)
         .orElseThrow(() -> new ResourceNotFoundException("Student record not found in class"));

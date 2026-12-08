@@ -41,6 +41,7 @@ import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -324,8 +325,7 @@ class AccessRequestServiceTest {
             new PageImpl<>(
                 List.of(request(AccessRequestStatus.PENDING)), PageRequest.of(0, 20), 1));
 
-    PageResponse<AccessRequestSummary> result =
-        service.list(null, null, PageRequest.of(0, 20));
+    PageResponse<AccessRequestSummary> result = service.list(null, null, PageRequest.of(0, 20));
 
     assertThat(result.totalElements()).isEqualTo(1);
     assertThat(result.totalPages()).isEqualTo(1);
@@ -366,7 +366,7 @@ class AccessRequestServiceTest {
     assertThat(detail.email()).isEqualTo(OWNER_EMAIL);
     assertThat(detail.status()).isEqualTo(AccessRequestStatus.PENDING);
     assertThat(detail.address()).isNotNull();
-    assertThat(detail.address().city()).isEqualTo("Chennai");
+    assertThat(Objects.requireNonNull(detail.address()).city()).isEqualTo("Chennai");
     assertThat(detail.reviewedBy()).isNull();
     assertThat(detail.organization()).isNull();
     assertThat(detail.invitation()).isNull();
@@ -385,9 +385,9 @@ class AccessRequestServiceTest {
 
     assertThat(detail.reviewedBy()).isEqualTo(ADMIN_EMAIL);
     assertThat(detail.reviewedAt()).isNotNull();
-    assertThat(detail.organization().id()).isEqualTo("org1");
+    assertThat(Objects.requireNonNull(detail.organization()).id()).isEqualTo("org1");
     assertThat(detail.organization().name()).isEqualTo("Acme");
-    assertThat(detail.invitation().id()).isEqualTo("inv1");
+    assertThat(Objects.requireNonNull(detail.invitation()).id()).isEqualTo("inv1");
     assertThat(detail.invitation().status()).isEqualTo(InvitationStatus.PENDING);
   }
 
@@ -421,7 +421,8 @@ class AccessRequestServiceTest {
     AccessRequest request = givenRequest(AccessRequestStatus.CONTACTED);
     givenAdmin();
 
-    service.update("ar1", new UpdateAccessRequestRequest(AccessRequestStatus.PENDING, null), ADMIN_EMAIL);
+    service.update(
+        "ar1", new UpdateAccessRequestRequest(AccessRequestStatus.PENDING, null), ADMIN_EMAIL);
 
     assertThat(request.getStatus()).isEqualTo(AccessRequestStatus.PENDING);
   }
@@ -443,7 +444,8 @@ class AccessRequestServiceTest {
     request.setAdminNotes("old note");
     givenAdmin();
 
-    service.update("ar1", new UpdateAccessRequestRequest(AccessRequestStatus.CONTACTED, null), ADMIN_EMAIL);
+    service.update(
+        "ar1", new UpdateAccessRequestRequest(AccessRequestStatus.CONTACTED, null), ADMIN_EMAIL);
 
     assertThat(request.getAdminNotes()).isEqualTo("old note");
   }
@@ -503,9 +505,7 @@ class AccessRequestServiceTest {
     givenRequest(AccessRequestStatus.PENDING);
 
     assertThatThrownBy(
-            () ->
-                service.update(
-                    "ar1", new UpdateAccessRequestRequest(null, "note"), ADMIN_EMAIL))
+            () -> service.update("ar1", new UpdateAccessRequestRequest(null, "note"), ADMIN_EMAIL))
         .isInstanceOf(UnauthorizedException.class);
   }
 
@@ -569,7 +569,7 @@ class AccessRequestServiceTest {
     assertThat(request.getReviewedBy()).isSameAs(admin);
     assertThat(request.getReviewedAt()).isNotNull();
     assertThat(detail.status()).isEqualTo(AccessRequestStatus.APPROVED);
-    assertThat(detail.organization().id()).isEqualTo("org1");
+    assertThat(Objects.requireNonNull(detail.organization()).id()).isEqualTo("org1");
     verify(invitationService)
         .createOwnerInvitation(organization, OWNER_EMAIL, "Olivia", request, admin);
   }
@@ -590,14 +590,16 @@ class AccessRequestServiceTest {
   void approveUsesTheTrimmedOverridesForTheOrganization() {
     givenRequest(AccessRequestStatus.PENDING);
     givenAdmin();
-    AddressRequest newAddress = new AddressRequest("9 Hill Rd", null, "Mumbai", "Maharashtra", "400001");
+    AddressRequest newAddress =
+        new AddressRequest("9 Hill Rd", null, "Mumbai", "Maharashtra", "400001");
     when(organizationService.create(
             eq("New Name"), eq("new@example.com"), eq("9123456780"), any(Address.class), eq(admin)))
         .thenReturn(organization());
 
     service.approve(
         "ar1",
-        new ApproveAccessRequestRequest(" New Name ", " NEW@Example.com ", " 9123456780 ", newAddress),
+        new ApproveAccessRequestRequest(
+            " New Name ", " NEW@Example.com ", " 9123456780 ", newAddress),
         ADMIN_EMAIL);
 
     ArgumentCaptor<Address> captor = ArgumentCaptor.forClass(Address.class);

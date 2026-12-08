@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@SuppressWarnings("NullAway") // passes null on purpose
 class AccessRequestValidationTest {
 
   private static final Validator VALIDATOR =
@@ -145,7 +146,15 @@ class AccessRequestValidationTest {
 
   @ParameterizedTest
   @ValueSource(
-      strings = {"", " ", "123456", "111111111111111111111", "abcdefghij", "98765@43210", "98+7654321"})
+      strings = {
+        "",
+        " ",
+        "123456",
+        "111111111111111111111",
+        "abcdefghij",
+        "98765@43210",
+        "98+7654321"
+      })
   void phoneRejectsOtherFormatsAndLengths(String value) {
     assertThat(violatedFields(createWithPhone(value))).contains("phone");
   }
@@ -169,13 +178,21 @@ class AccessRequestValidationTest {
             violatedFields(
                 createWithAddress(
                     new AddressRequest(
-                        "a".repeat(255), "b".repeat(255), "c".repeat(100), "d".repeat(100), "600001"))))
+                        "a".repeat(255),
+                        "b".repeat(255),
+                        "c".repeat(100),
+                        "d".repeat(100),
+                        "600001"))))
         .isEmpty();
     assertThat(
             violatedFields(
                 createWithAddress(
                     new AddressRequest(
-                        "a".repeat(256), "b".repeat(256), "c".repeat(101), "d".repeat(101), "600001"))))
+                        "a".repeat(256),
+                        "b".repeat(256),
+                        "c".repeat(101),
+                        "d".repeat(101),
+                        "600001"))))
         .containsExactlyInAnyOrder(
             "address.lineOne", "address.lineTwo", "address.city", "address.state");
   }

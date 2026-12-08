@@ -14,6 +14,7 @@ import in.instello.support.PostgresJpaTest;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -141,7 +142,7 @@ class AccessRequestRepositoryTest {
     AccessRequest found = repository.findById(saved.getId()).orElseThrow();
 
     assertThat(found.getAddress()).isNotNull();
-    assertThat(found.getAddress().getLineOne()).isEqualTo("1 Main St");
+    assertThat(Objects.requireNonNull(found.getAddress()).getLineOne()).isEqualTo("1 Main St");
     assertThat(found.getAddress().getCity()).isEqualTo("Chennai");
     assertThat(found.getAddress().getState()).isEqualTo("Tamil Nadu");
     assertThat(found.getAddress().getPostalCode()).isEqualTo("600001");
@@ -171,16 +172,14 @@ class AccessRequestRepositoryTest {
     User admin = userRepository.saveAndFlush(User.builder().email("admin@example.com").build());
     AccessRequest saved =
         repository.saveAndFlush(
-            builder("owner@example.com")
-                .reviewedBy(admin)
-                .reviewedAt(Instant.now())
-                .build());
+            builder("owner@example.com").reviewedBy(admin).reviewedAt(Instant.now()).build());
     entityManager.clear();
 
     AccessRequest found = repository.findById(saved.getId()).orElseThrow();
 
     assertThat(found.getReviewedBy()).isNotNull();
-    assertThat(found.getReviewedBy().getEmail()).isEqualTo("admin@example.com");
+    assertThat(Objects.requireNonNull(found.getReviewedBy()).getEmail())
+        .isEqualTo("admin@example.com");
     assertThat(found.getReviewedAt()).isNotNull();
   }
 
@@ -200,7 +199,8 @@ class AccessRequestRepositoryTest {
     AccessRequest found = repository.findById(saved.getId()).orElseThrow();
 
     assertThat(found.getOrganization()).isNotNull();
-    assertThat(found.getOrganization().getId()).isEqualTo(organization.getId());
+    assertThat(Objects.requireNonNull(found.getOrganization()).getId())
+        .isEqualTo(organization.getId());
   }
 
   @Test

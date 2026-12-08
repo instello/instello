@@ -16,6 +16,7 @@ import in.instello.module.user.repository.UserRepository;
 import in.instello.redis.RedisService;
 import in.instello.support.PostgresJpaTest;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -75,7 +76,8 @@ class AccessRequestSearchTest {
     save("Delta Institute", "Arun", "Iyer", "arun@delta.test", AccessRequestStatus.REJECTED);
   }
 
-  private PageResponse<AccessRequestSummary> list(AccessRequestStatus status, String search) {
+  private PageResponse<AccessRequestSummary> list(
+      @Nullable AccessRequestStatus status, @Nullable String search) {
     return service.list(status, search, PageRequest.of(0, 20));
   }
 
@@ -165,7 +167,8 @@ class AccessRequestSearchTest {
     saveSampleRequests();
     save("Acme Day School", "Sara", "Shah", "sara@acme.test", AccessRequestStatus.REJECTED);
 
-    assertThat(emails(list(AccessRequestStatus.REJECTED, "acme"))).containsExactly("sara@acme.test");
+    assertThat(emails(list(AccessRequestStatus.REJECTED, "acme")))
+        .containsExactly("sara@acme.test");
     assertThat(emails(list(AccessRequestStatus.APPROVED, "acme"))).isEmpty();
   }
 

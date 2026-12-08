@@ -11,5 +11,7 @@ public interface AcademicPatternRepository extends JpaRepository<AcademicPattern
 
   boolean existsByOrganization_IdAndName(String organizationId, String name);
 
+  Optional<AcademicPattern> findByOrganization_IdAndName(String organizationId, String name);
+
   Optional<AcademicPattern> findByIdAndOrganization_Id(String id, String organizationId);
 }

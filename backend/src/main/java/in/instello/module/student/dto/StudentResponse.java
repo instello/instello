@@ -3,7 +3,8 @@ package in.instello.module.student.dto;
 import in.instello.common.address.dto.AddressResponse;
 import in.instello.module.programClass.ProgramClass;
 import in.instello.module.student.Student;
-import in.instello.module.subjectBatch.StudentBatch;
+import in.instello.module.studentBatch.StudentBatch;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -14,7 +15,8 @@ public record StudentResponse(
     InstitutionDetails institution,
     ProgramDetails program,
     ClassDetails programClass,
-    @Nullable BatchDetails batch,
+    @Schema(description = "Assigned batch. Null when the student is unassigned.")
+        @Nullable BatchDetails batch,
     String firstName,
     String lastName,
     String email,

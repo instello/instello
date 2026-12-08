@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 public record InstitutionResponse(
     String id,
     String name,
+    String slug,
     @Nullable String logo,
     String code,
     Instant createdAt,
@@ -19,6 +20,7 @@ public record InstitutionResponse(
     return new InstitutionResponse(
         institution.getId(),
         institution.getName(),
+        institution.getSlug(),
         institution.getLogo(),
         institution.getCode(),
         institution.getCreatedAt(),

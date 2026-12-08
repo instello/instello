@@ -70,7 +70,7 @@ public class AcademicPatternService {
   @Transactional(readOnly = true)
   public AcademicPatternResponse get(String organizationId, String patternId, String email) {
     organizationMembershipService.requireMember(organizationId, email);
-    AcademicPattern pattern = findPattern(organizationId, patternId);
+    AcademicPattern pattern = find(organizationId, patternId);
     return response(pattern, isLocked(patternId), academicStageService.list(pattern));
   }
 
@@ -101,7 +101,7 @@ public class AcademicPatternService {
   public AcademicPatternResponse update(
       String organizationId, String patternId, UpdateAcademicPatternRequest request, String email) {
     organizationMembershipService.requireOwner(organizationId, email);
-    AcademicPattern pattern = findPattern(organizationId, patternId);
+    AcademicPattern pattern = find(organizationId, patternId);
     if (request.name() != null) {
       String name = requiredName(request.name());
       if (!name.equals(pattern.getName())
@@ -120,7 +120,7 @@ public class AcademicPatternService {
   @Transactional
   public void delete(String organizationId, String patternId, String email) {
     organizationMembershipService.requireOwner(organizationId, email);
-    AcademicPattern pattern = findPattern(organizationId, patternId);
+    AcademicPattern pattern = find(organizationId, patternId);
     if (isLocked(patternId)) {
       throw new ConflictException(LOCKED_MESSAGE);
     }
@@ -138,6 +138,12 @@ public class AcademicPatternService {
     }
   }
 
+  public AcademicPattern find(String organizationId, String patternId) {
+    return academicPatternRepository
+        .findByIdAndOrganization_Id(patternId, organizationId)
+        .orElseThrow(() -> new ResourceNotFoundException("Academic pattern not found"));
+  }
+
   private AcademicPattern save(AcademicPattern pattern) {
     try {
       return academicPatternRepository.saveAndFlush(pattern);
@@ -150,13 +156,7 @@ public class AcademicPatternService {
   }
 
   private boolean isLocked(String patternId) {
-    return institutionRepository.existsByAcademicPattern_Id(patternId);
-  }
-
-  private AcademicPattern findPattern(String organizationId, String patternId) {
-    return academicPatternRepository
-        .findByIdAndOrganization_Id(patternId, organizationId)
-        .orElseThrow(() -> new ResourceNotFoundException("Academic pattern not found"));
+    return institutionRepository.existsByAcademicPatternId(patternId);
   }
 
   private static AcademicPatternResponse response(

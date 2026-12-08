@@ -181,7 +181,7 @@ public class SubjectCatalogService {
 
   private Institution findInstitution(String institution) {
     return institutionRepository
-        .findByIdOrSlug(institution, institution)
+        .findByIdentifier(institution)
         .orElseThrow(() -> new ResourceNotFoundException("InstitutionId not found"));
   }
 
@@ -192,7 +192,7 @@ public class SubjectCatalogService {
         .orElse(null);
   }
 
-  private Subject findOrThrow(String institutionIdOrSlug, String subjectIdOrAlias) {
+  public Subject findOrThrow(String institutionIdOrSlug, String subjectIdOrAlias) {
     Institution institution = findInstitution(institutionIdOrSlug);
     Subject subject =
         subjectRepository

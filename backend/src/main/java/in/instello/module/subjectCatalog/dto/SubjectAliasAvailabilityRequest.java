@@ -1,5 +1,6 @@
 package in.instello.module.subjectCatalog.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import in.instello.annotations.validations.IdentifierFormat;
+import jakarta.validation.constraints.NotNull;
 
-public record SubjectAliasAvailabilityRequest(@NotBlank String alias) {}
+public record SubjectAliasAvailabilityRequest(@NotNull @IdentifierFormat String alias) {}

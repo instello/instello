@@ -174,7 +174,7 @@ class AcademicPatternServiceTest {
     AcademicPatternResponse response = service.list(ORGANIZATION_ID, EMAIL).getFirst();
 
     verify(membership).requireMember(ORGANIZATION_ID, EMAIL);
-    verify(institutions, never()).existsByAcademicPattern_Id(any());
+    verify(institutions, never()).existsByAcademicPatternId(any());
     assertThat(response.locked()).isTrue();
     assertThat(response.canBeEdited()).isFalse();
     assertThat(response.stages())
@@ -194,7 +194,7 @@ class AcademicPatternServiceTest {
   @Test
   void ownerCanUpdateLockedPatternDescriptionAndLockTracksCurrentReferences() {
     AcademicPattern pattern = stubPattern();
-    when(institutions.existsByAcademicPattern_Id(PATTERN_ID)).thenReturn(true, false);
+    when(institutions.existsByAcademicPatternId(PATTERN_ID)).thenReturn(true, false);
 
     AcademicPatternResponse updated =
         service.update(
@@ -215,7 +215,7 @@ class AcademicPatternServiceTest {
   @Test
   void lockedPatternCannotBeDeletedAndUnlockedPatternDeletesItsStagesFirst() {
     AcademicPattern pattern = stubPattern();
-    when(institutions.existsByAcademicPattern_Id(PATTERN_ID)).thenReturn(true, false);
+    when(institutions.existsByAcademicPatternId(PATTERN_ID)).thenReturn(true, false);
 
     assertThatThrownBy(() -> service.delete(ORGANIZATION_ID, PATTERN_ID, EMAIL))
         .isInstanceOf(ConflictException.class);

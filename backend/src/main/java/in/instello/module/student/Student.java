@@ -5,7 +5,7 @@ import in.instello.common.address.Address;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.program.Program;
 import in.instello.module.programClass.ProgramClass;
-import in.instello.module.subjectBatch.StudentBatch;
+import in.instello.module.studentBatch.StudentBatch;
 import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.*;
@@ -18,19 +18,19 @@ import org.jspecify.annotations.Nullable;
     name = "students",
     check =
         @CheckConstraint(
-            name = "ck_students_parent_primary_phone",
+            name = Student.CK_PARENT_PRIMARY_PHONE,
             constraint =
                 "father_primary_phone_number IS NOT NULL OR mother_primary_phone_number IS NOT"
                     + " NULL"),
     uniqueConstraints = {
       @UniqueConstraint(
-          name = "uk_students_institution_usn",
+          name = Student.UK_USN,
           columnNames = {"institution_id", "usn"}),
       @UniqueConstraint(
-          name = "uk_students_institution_email",
+          name = Student.UK_EMAIL,
           columnNames = {"institution_id", "email"}),
       @UniqueConstraint(
-          name = "uk_students_institution_primary_phone",
+          name = Student.UK_PRIMARY_PHONE,
           columnNames = {"institution_id", "primary_phone_number"})
     })
 @Getter
@@ -39,6 +39,13 @@ import org.jspecify.annotations.Nullable;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Student {
+
+  /** Checks at-least one parent primary number must be saved to the entity */
+  public static final String CK_PARENT_PRIMARY_PHONE = "ck_students_parent_primary_phone";
+
+  public static final String UK_USN = "uk_students_institution_usn";
+  public static final String UK_EMAIL = "uk_students_institution_email";
+  public static final String UK_PRIMARY_PHONE = "uk_students_institution_primary_phone";
 
   @Id
   @GeneratedCuid

@@ -5,6 +5,7 @@ import in.instello.common.address.Address;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.faculty.Faculty;
 import in.instello.module.organization.entity.Organization;
+import in.instello.module.programClass.ProgramClass;
 import in.instello.module.programSubject.entity.ProgramSubject;
 import in.instello.module.programSubject.entity.SubjectType;
 import in.instello.module.subjectCatalog.Subject;
@@ -72,6 +73,9 @@ public class Institution {
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<Subject> subjectCatalog;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<ProgramClass> programClasses;
 
   @Embedded private Address address;
 

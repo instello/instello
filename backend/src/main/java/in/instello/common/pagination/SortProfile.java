@@ -12,6 +12,8 @@ public enum SortProfile {
 
   STUDENT(Map.of("usn", "usn"), Sort.by("usn")),
 
+  ACADEMIC_YEAR(Map.of("createdAt", "createdAt"), Sort.by("createdAt")),
+
   PROGRAM_SUBJECT(
       Map.of(
           "name", "subject.name",

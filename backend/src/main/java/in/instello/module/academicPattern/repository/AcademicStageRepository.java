@@ -19,10 +19,10 @@ public interface AcademicStageRepository extends JpaRepository<AcademicStage, St
       join institution.academicPattern pattern
       join pattern.academicStages stage
       where institution = :institution
-        and (stage.id = :idOrAlias or stage.alias = :idOrAlias)
+        and (stage.id = :identifier or stage.alias = :identifier)
       """)
   Optional<AcademicStage> findByIdOrAliasInInstitution(
-      @Param("institution") Institution institution, @Param("idOrAlias") String idOrAlias);
+      @Param("institution") Institution institution, @Param("identifier") String identifier);
 
   @Modifying
   @Query("delete from AcademicStage stage where stage.academicPattern.id = :patternId")

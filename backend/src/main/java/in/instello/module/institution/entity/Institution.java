@@ -5,10 +5,15 @@ import in.instello.common.address.Address;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.faculty.Faculty;
 import in.instello.module.organization.entity.Organization;
+import in.instello.module.programClass.ProgramClass;
+import in.instello.module.programSubject.entity.ProgramSubject;
+import in.instello.module.programSubject.entity.SubjectType;
+import in.instello.module.student.Student;
 import in.instello.module.subjectCatalog.Subject;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Locale;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -20,8 +25,22 @@ import org.jspecify.annotations.Nullable;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "institutions")
+@Table(
+    name = "institutions",
+    uniqueConstraints = {
+      @UniqueConstraint(name = Institution.UNIQUE_SLUG, columnNames = "slug"),
+      @UniqueConstraint(name = Institution.UNIQUE_CODE, columnNames = "code")
+    },
+    check =
+        @CheckConstraint(name = "ck_institution_slug_lowercase", constraint = "slug = lower(slug)"))
 public class Institution {
+
+  public static final String UNIQUE_SLUG = "uk_institution_slug";
+  public static final String UNIQUE_CODE = "uk_institution_code";
+
+  public static String normalizeSlug(String slug) {
+    return slug.strip().toLowerCase(Locale.ROOT);
+  }
 
   @Id
   @GeneratedCuid
@@ -31,12 +50,12 @@ public class Institution {
   @Column(nullable = false)
   private String name;
 
-  @Column(nullable = false, unique = true)
+  @Column(nullable = false)
   private String slug;
 
   private @Nullable String logo;
 
-  @Column(nullable = false, unique = true)
+  @Column(nullable = false)
   private String code;
 
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
@@ -47,9 +66,8 @@ public class Institution {
   @JoinColumn(nullable = false, name = "academic_pattern_id")
   private AcademicPattern academicPattern;
 
-  @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  @JoinColumn(nullable = false, name = "faculty_id")
-  private Faculty faculty;
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<Faculty> faculty;
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<InstitutionMember> institutionMembers;
@@ -57,7 +75,19 @@ public class Institution {
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<Subject> subjectCatalog;
 
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<ProgramClass> programClasses;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<Student> student;
+
   @Embedded private Address address;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<ProgramSubject> programSubjects;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<SubjectType> subjectTypes;
 
   @CreationTimestamp
   @Column(nullable = false, updatable = false)

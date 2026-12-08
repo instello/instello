@@ -1,5 +1,6 @@
 package in.instello.module.academicPattern.service;
 
+import in.instello.common.exceptions.BadRequestException;
 import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.module.academicPattern.dto.AcademicStageResponse;
 import in.instello.module.academicPattern.entity.AcademicPattern;
@@ -12,7 +13,7 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 
 @Service
-class AcademicStageService {
+public class AcademicStageService {
 
   private final AcademicStageRepository repository;
 
@@ -69,16 +70,20 @@ class AcademicStageService {
    *
    * @param institution {@link Institution} object
    * @param academicStageIdOrAlias {@link String} id or alias of academic stage
+   * @throws BadRequestException Academic stage ID or alias is blank
    * @throws ResourceNotFoundException Academic stage not found
    */
   public AcademicStage getInInstitutionOrThrow(
       Institution institution, String academicStageIdOrAlias) {
+    String identifier = academicStageIdOrAlias.strip();
+    if (identifier.isEmpty()) {
+      throw new BadRequestException("Academic stage ID or alias must not be blank");
+    }
+
     return repository
-        .findByIdOrAliasInInstitution(institution, academicStageIdOrAlias)
+        .findByIdOrAliasInInstitution(institution, identifier)
         .orElseThrow(
-            () ->
-                new ResourceNotFoundException(
-                    "Academic stage not found: " + academicStageIdOrAlias));
+            () -> new ResourceNotFoundException("Academic stage not found: " + identifier));
   }
 
   private static String name(AcademicSystemType type, int sequence) {

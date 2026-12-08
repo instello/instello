@@ -1,5 +1,6 @@
 package in.instello.annotations;
 
+import in.instello.annotations.resolvers.CuidGenerator;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

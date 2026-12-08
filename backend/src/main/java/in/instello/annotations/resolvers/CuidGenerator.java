@@ -1,4 +1,4 @@
-package in.instello.annotations;
+package in.instello.annotations.resolvers;
 
 import io.github.thibaultmeyer.cuid.CUID;
 import java.io.Serializable;

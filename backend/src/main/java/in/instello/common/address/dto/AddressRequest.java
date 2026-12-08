@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.groups.Default;
 import org.jspecify.annotations.Nullable;
 
 public record AddressRequest(
@@ -14,17 +15,46 @@ public record AddressRequest(
         @NotNull
         @Valid
         @NotBlank(groups = Create.class)
-        @Size(max = 255)
+        @Size(
+            max = 255,
+            groups = {Default.class, Patch.class})
+        @Pattern(
+            regexp = "(?s).*\\S.*",
+            groups = {Default.class, Patch.class},
+            message = "Address line one must not be blank")
         String lineOne,
-    @Schema(description = "(optional) Address line number two if any") @Nullable @Size(max = 255)
+    @Schema(description = "(optional) Address line number two if any")
+        @Nullable
+        @Size(
+            max = 255,
+            groups = {Default.class, Patch.class})
         String lineTwo,
-    @Schema(description = "City name") @NotBlank(groups = Create.class) @Size(max = 100)
+    @Schema(description = "City name")
+        @NotBlank(groups = Create.class)
+        @Size(
+            max = 100,
+            groups = {Default.class, Patch.class})
+        @Pattern(
+            regexp = "(?s).*\\S.*",
+            groups = {Default.class, Patch.class},
+            message = "City must not be blank")
         String city,
-    @Schema(description = "State name") @NotBlank(groups = Create.class) @Size(max = 100)
+    @Schema(description = "State name")
+        @NotBlank(groups = Create.class)
+        @Size(
+            max = 100,
+            groups = {Default.class, Patch.class})
+        @Pattern(
+            regexp = "(?s).*\\S.*",
+            groups = {Default.class, Patch.class},
+            message = "State must not be blank")
         String state,
     @Schema(description = "Six digits postal/zip code")
         @NotBlank(groups = Create.class)
-        @Pattern(regexp = "^[0-9]{6}$", message = "Postal code must contain exactly 6 digits")
+        @Pattern(
+            regexp = "^[0-9]{6}$",
+            groups = {Default.class, Patch.class},
+            message = "Postal code must contain exactly 6 digits")
         String postalCode) {
   public Address toAddress() {
     return Address.builder()

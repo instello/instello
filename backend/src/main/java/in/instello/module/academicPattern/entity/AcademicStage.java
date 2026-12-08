@@ -1,6 +1,7 @@
 package in.instello.module.academicPattern.entity;
 
 import in.instello.annotations.GeneratedCuid;
+import in.instello.module.programClass.ProgramClass;
 import in.instello.module.programSubject.entity.ProgramSubject;
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -51,6 +52,9 @@ public class AcademicStage {
 
   @OneToMany(mappedBy = "academicStage", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<ProgramSubject> programSubjects;
+
+  @OneToMany(mappedBy = "academicStage", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<ProgramClass> programClasses;
 
   @CreationTimestamp
   @Column(nullable = false, updatable = false)

@@ -10,6 +10,8 @@ import org.springframework.data.domain.Sort;
 public enum SortProfile {
   PROGRAM(Map.of("name", "name", "alias", "alias"), Sort.by("name")),
 
+  STUDENT(Map.of("usn", "usn"), Sort.by("usn")),
+
   PROGRAM_SUBJECT(
       Map.of(
           "name", "subject.name",

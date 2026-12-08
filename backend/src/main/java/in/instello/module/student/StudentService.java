@@ -1,0 +1,316 @@
+package in.instello.module.student;
+
+import in.instello.common.exceptions.BadRequestException;
+import in.instello.common.exceptions.ConflictException;
+import in.instello.common.exceptions.ResourceNotFoundException;
+import in.instello.common.responses.PageResponse;
+import in.instello.module.institution.entity.Institution;
+import in.instello.module.institution.repository.InstitutionRepository;
+import in.instello.module.program.Program;
+import in.instello.module.program.ProgramService;
+import in.instello.module.programClass.ProgramClass;
+import in.instello.module.programClass.ProgramClassService;
+import in.instello.module.student.dto.*;
+import java.util.Locale;
+import org.hibernate.exception.ConstraintViolationException;
+import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class StudentService {
+
+  private final ProgramService programService;
+  private final ProgramClassService programClassService;
+  private final StudentRepository studentRepository;
+  private final InstitutionRepository institutionRepository;
+
+  public StudentService(
+      ProgramService programService,
+      ProgramClassService programClassService,
+      StudentRepository studentRepository,
+      InstitutionRepository institutionRepository) {
+    this.programService = programService;
+    this.programClassService = programClassService;
+    this.studentRepository = studentRepository;
+    this.institutionRepository = institutionRepository;
+  }
+
+  @Transactional(readOnly = true)
+  public CheckUsnResponse checkUsn(String institutionIdOrSlug, CheckUsnRequest checkUsnRequest) {
+    Institution institution = findInstitution(institutionIdOrSlug);
+
+    String usn = checkUsnRequest.usn().toLowerCase(Locale.ROOT);
+
+    return new CheckUsnResponse(
+        !studentRepository.existsByUsnIgnoreCaseAndInstitution(usn, institution));
+  }
+
+  @Transactional
+  public CreateStudentResponse create(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      CreateStudentRequest createStudentRequest) {
+
+    Institution institution = findInstitution(institutionIdOrSlug);
+
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
+    ProgramClass programClass =
+        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
+
+    String usn = createStudentRequest.usn().toLowerCase(Locale.ROOT);
+
+    Student student =
+        Student.builder()
+            .institution(institution)
+            .program(program)
+            .programClass(programClass)
+            .usn(usn)
+            .firstName(createStudentRequest.firstName())
+            .lastName(createStudentRequest.lastName())
+            .email(createStudentRequest.email())
+            .address(createStudentRequest.address().toAddress())
+            .fatherName(createStudentRequest.fatherName())
+            .fatherPrimaryPhoneNumber(createStudentRequest.fatherPrimaryPhoneNumber())
+            .fatherSecondaryPhoneNumber(createStudentRequest.fatherSecondaryPhoneNumber())
+            .motherName(createStudentRequest.motherName())
+            .motherPrimaryPhoneNumber(createStudentRequest.motherPrimaryPhoneNumber())
+            .motherSecondaryPhoneNumber(createStudentRequest.motherSecondaryPhoneNumber())
+            .primaryPhoneNumber(createStudentRequest.primaryPhoneNumber())
+            .secondaryPhoneNumber(createStudentRequest.secondaryPhoneNumber())
+            .build();
+
+    Student saved = save(student);
+    return new CreateStudentResponse(
+        saved.getId(), saved.getUsn(), saved.getFirstName(), saved.getLastName(), saved.isActive());
+  }
+
+  @Transactional(readOnly = true)
+  public PageResponse<StudentResponse> listByScope(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      boolean active,
+      @Nullable String search,
+      Pageable pageable) {
+    Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
+    ProgramClass programClass =
+        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
+
+    Specification<Student> specification =
+        (root, query, cb) ->
+            cb.and(
+                cb.equal(root.get("institution"), institution),
+                cb.equal(root.get("program"), program),
+                cb.equal(root.get("programClass"), programClass),
+                cb.equal(root.get("active"), active));
+
+    if (search != null && !search.isBlank()) {
+      String term =
+          search
+              .strip()
+              .toLowerCase(Locale.ROOT)
+              .replace("!", "!!")
+              .replace("%", "!%")
+              .replace("_", "!_");
+      String pattern = "%" + term + "%";
+      specification =
+          specification.and(
+              (root, query, cb) -> {
+                var firstName = cb.lower(root.get("firstName"));
+                var lastName = cb.lower(root.get("lastName"));
+                var fullName = cb.concat(cb.concat(firstName, " "), lastName);
+                return cb.or(
+                    cb.like(cb.lower(root.get("usn")), pattern, '!'),
+                    cb.like(firstName, pattern, '!'),
+                    cb.like(lastName, pattern, '!'),
+                    cb.like(fullName, pattern, '!'),
+                    cb.like(cb.lower(root.get("email")), pattern, '!'));
+              });
+    }
+
+    return PageResponse.from(
+        studentRepository.findAll(specification, pageable).map(StudentResponse::from));
+  }
+
+  @Transactional(readOnly = true)
+  public StudentResponse show(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn) {
+    Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
+    ProgramClass programClass =
+        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
+    return StudentResponse.from(findOrThrow(studentIdOrUsn, institution, program, programClass));
+  }
+
+  @Transactional
+  public StudentResponse update(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn,
+      UpdateStudentRequest request) {
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+
+    request.applyTo(student);
+
+    return StudentResponse.from(save(student));
+  }
+
+  @Transactional
+  public StudentResponse updatePhone(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn,
+      String field,
+      @Nullable String phoneNumber) {
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+
+    switch (field) {
+      case "primaryPhoneNumber" -> {
+        if (phoneNumber == null) {
+          throw new BadRequestException("Student primary phone number is required");
+        }
+        setPrimaryPhone(student, phoneNumber);
+      }
+      case "secondaryPhoneNumber" -> student.setSecondaryPhoneNumber(phoneNumber);
+      case "fatherPrimaryPhoneNumber" -> student.setFatherPrimaryPhoneNumber(phoneNumber);
+      case "fatherSecondaryPhoneNumber" -> student.setFatherSecondaryPhoneNumber(phoneNumber);
+      case "motherPrimaryPhoneNumber" -> student.setMotherPrimaryPhoneNumber(phoneNumber);
+      case "motherSecondaryPhoneNumber" -> student.setMotherSecondaryPhoneNumber(phoneNumber);
+      default -> throw new BadRequestException("Unknown student phone field");
+    }
+    return StudentResponse.from(save(student));
+  }
+
+  @Transactional
+  public StudentActivationResponse activate(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn) {
+
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+
+    if (student.isActive()) {
+      throw new BadRequestException("Student is active already");
+    }
+
+    student.setActive(true);
+    return StudentActivationResponse.from(save(student));
+  }
+
+  @Transactional
+  public StudentActivationResponse deactivate(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn) {
+
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+
+    if (!student.isActive()) {
+      throw new BadRequestException("Student is not active");
+    }
+
+    student.setActive(false);
+    return StudentActivationResponse.from(save(student));
+  }
+
+  @Transactional
+  public UpdateUsnResponse updateUsn(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn,
+      UpdateUsnRequest request) {
+    Student student =
+        findForUpdateOrThrow(
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+
+    String usn = request.usn().toLowerCase(Locale.ROOT);
+    if (usn.equals(student.getUsn())) {
+      return new UpdateUsnResponse(student.getId(), student.getUsn());
+    }
+
+    student.setUsn(usn);
+    Student saved = save(student);
+    return new UpdateUsnResponse(saved.getId(), saved.getUsn());
+  }
+
+  private void setPrimaryPhone(Student student, String phoneNumber) {
+    if (!phoneNumber.equals(student.getPrimaryPhoneNumber())
+        && studentRepository.existsByInstitutionAndPrimaryPhoneNumberAndIdNot(
+            student.getInstitution(), phoneNumber, student.getId())) {
+      throw new ConflictException("Primary phone number already exists in this institution");
+    }
+    student.setPrimaryPhoneNumber(phoneNumber);
+  }
+
+  private Student save(Student student) {
+    try {
+      return studentRepository.saveAndFlush(student);
+    } catch (DataIntegrityViolationException exception) {
+      if (exception.getCause() instanceof ConstraintViolationException violation) {
+        String constraint = violation.getConstraintName();
+        if (Student.UK_USN.equals(constraint)) {
+          throw new ConflictException("USN already exists in this institution");
+        }
+        if (Student.UK_EMAIL.equals(constraint)) {
+          throw new ConflictException("Email already exists in this institution");
+        }
+        if (Student.UK_PRIMARY_PHONE.equals(constraint)) {
+          throw new ConflictException("Primary phone number already exists in this institution");
+        }
+        if (Student.CK_PARENT_PRIMARY_PHONE.equals(constraint)) {
+          throw new BadRequestException("Provide the primary phone number of at least one parent");
+        }
+      }
+      throw exception;
+    }
+  }
+
+  private Institution findInstitution(String institution) {
+    return institutionRepository
+        .findByIdentifier(institution)
+        .orElseThrow(() -> new ResourceNotFoundException("Institution Id not found"));
+  }
+
+  public Student findOrThrow(
+      String studentIdOrUsn, Institution institution, Program program, ProgramClass programClass) {
+    return studentRepository
+        .findByIdentifier(institution, program, programClass, studentIdOrUsn)
+        .orElseThrow(() -> new ResourceNotFoundException("Student record not found in class"));
+  }
+
+  private Student findForUpdateOrThrow(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn) {
+    Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
+    ProgramClass programClass =
+        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
+    return studentRepository
+        .findByIdentifierForUpdate(institution, program, programClass, studentIdOrUsn)
+        .orElseThrow(() -> new ResourceNotFoundException("Student record not found in class"));
+  }
+}

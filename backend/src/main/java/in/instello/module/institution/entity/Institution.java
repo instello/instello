@@ -5,6 +5,8 @@ import in.instello.common.address.Address;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.academicYear.AcademicYear;
 import in.instello.module.faculty.Faculty;
+import in.instello.module.intakeAndCategories.entity.AdmissionCategory;
+import in.instello.module.intakeAndCategories.entity.Intake;
 import in.instello.module.organization.entity.Organization;
 import in.instello.module.programClass.ProgramClass;
 import in.instello.module.programSubject.entity.ProgramSubject;
@@ -67,6 +69,9 @@ public class Institution {
   @JoinColumn(nullable = false, name = "academic_pattern_id")
   private AcademicPattern academicPattern;
 
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
+  private Collection<Intake> intakes;
+
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<Faculty> faculty;
 
@@ -92,6 +97,9 @@ public class Institution {
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<AcademicYear> academicYear;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<AdmissionCategory> admissionCategory;
 
   @CreationTimestamp
   @Column(nullable = false, updatable = false)

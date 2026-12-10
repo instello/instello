@@ -6,13 +6,6 @@ labels:
   - specification
 
 body:
-  - type: markdown
-    attributes:
-      value: |
-        ## Feature Specification
-
-        Describe the feature from the user's perspective. Keep requirements focused on this feature. Use clear bullets and numbered endpoint entries. Leave Dependencies and Unresolved Decisions empty when they do not apply.
-
   - type: textarea
     id: goal_scope
     attributes:

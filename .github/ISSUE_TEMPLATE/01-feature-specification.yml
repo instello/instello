@@ -1,6 +1,5 @@
 name: Feature Specification
 description: Define a feature's goal, user-facing behavior, endpoints, and acceptance criteria.
-title: "[FEATURE] "
 type: Feature
 labels:
   - specification

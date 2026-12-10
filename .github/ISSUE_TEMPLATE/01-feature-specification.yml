@@ -1,6 +1,5 @@
-
 name: Feature Specification
-description: Define business requirements, functional behavior, and acceptance criteria for a feature.
+description: Define a feature's goal, user-facing behavior, endpoints, and acceptance criteria.
 title: "[FEATURE] "
 type: Feature
 labels:
@@ -12,306 +11,134 @@ body:
       value: |
         ## Feature Specification
 
-        Use this form to define the authoritative business requirements for a feature.
-        Complete the specification before creating implementation sub-issues.
-
-  - type: input
-    id: module
-    attributes:
-      label: Module
-      description: Parent module to which this feature belongs.
-      placeholder: "e.g. Academic Management"
-    validations:
-      required: true
+        Describe the feature from the user's perspective. Keep requirements focused on this feature. Use clear bullets and numbered endpoint entries. Leave Dependencies and Unresolved Decisions empty when they do not apply.
 
   - type: textarea
-    id: description
+    id: goal_scope
     attributes:
-      label: Feature Description
-      description: Explain what this feature does.
-      placeholder: Describe the feature and its purpose.
-    validations:
-      required: true
-
-  - type: textarea
-    id: problem_statement
-    attributes:
-      label: Problem Statement
-      description: What business problem does this feature solve?
-      placeholder: Explain the existing problem and why this feature is needed.
-    validations:
-      required: true
-
-  - type: textarea
-    id: business_objectives
-    attributes:
-      label: Business Objectives
-      description: Define the expected business outcomes.
-      placeholder: |
-        - Objective 1
-        - Objective 2
-    validations:
-      required: true
-
-  - type: textarea
-    id: scope
-    attributes:
-      label: Scope
-      description: Clearly define what is included and excluded.
+      label: Goal and Scope
+      description: State the goal, what is included, and what is explicitly out of scope.
       value: |
+        ### Goal
+        -
+
         ### In Scope
         -
 
         ### Out of Scope
         -
-
-        ### Dependencies
-        -
     validations:
       required: true
 
   - type: textarea
-    id: actors_permissions
+    id: roles_rules
     attributes:
-      label: Actors and Permissions
-      description: Define the actors, roles, and access permissions.
+      label: Roles and Key Rules
+      description: Identify who uses the feature, what they can do, and the rules that must always hold.
       value: |
-        | Actor / Role | Permissions | Description |
-        |---|---|---|
-        | | | |
+        ### Roles
+        -
 
-        ### Access Control Rules
-
+        ### Key Rules
         -
     validations:
       required: true
 
   - type: textarea
-    id: functional_requirements
+    id: user_stories_requirements
     attributes:
-      label: Functional Requirements
-      description: Define each expected system behavior with a unique requirement ID.
+      label: User Stories or Functional Requirements
+      description: Describe the end-to-end experience from the frontend user's point of view, including important UI actions, system responses, validation, and outcomes. Use user stories or numbered functional requirements.
       placeholder: |
-        ### FR-001: Requirement Name
+        ### US-001: [Short title]
+        As a [role], I want to [action] so that [outcome].
 
-        **Description:**
+        **End-to-end behavior**
+        1. The user opens...
+        2. The user enters or selects...
+        3. The system validates and responds...
+        4. The user sees the result...
 
-        **Preconditions:**
+        **Validation and failure behavior**
         -
 
-        **Expected Behavior:**
-        1.
-
-        **Postconditions:**
-        -
-
-        **Priority:** Must Have / Should Have / Could Have
-
-        ---
-
-        ### FR-002: Requirement Name
+        ### US-002: [Short title]
         ...
-    validations:
-      required: true
-
-  - type: textarea
-    id: business_rules
-    attributes:
-      label: Business Rules
-      description: Define authoritative business rules that all developers must follow.
-      value: |
-        | Rule ID | Business Rule | Example / Explanation |
-        |---|---|---|
-        | BR-001 | | |
-        | BR-002 | | |
     validations:
       required: true
 
   - type: textarea
     id: workflow
     attributes:
-      label: Business Workflow
-      description: Explain the complete business process and state transitions.
-      value: |
-        ### Workflow Steps
-        1.
-        2.
-        3.
+      label: Workflow
+      description: Show the process steps and any meaningful state transitions.
+      placeholder: |
+        1. ...
+        2. ...
 
-        ### State Transitions
-
-        | Current State | Action | Next State | Conditions |
-        |---|---|---|---|
-        | | | | |
-
-        ### Exceptional Workflows
-        -
+        State transitions, if applicable:
+        - [Current state] + [action] → [next state]
     validations:
       required: true
 
   - type: textarea
-    id: data_requirements
+    id: endpoints
     attributes:
-      label: Data Requirements
-      description: Describe required business data, relationships and integrity constraints.
-      value: |
-        ### Fields
+      label: Endpoints
+      description: List endpoints as numbered entries. For each, describe authorization, inputs, success response, and relevant errors. Include examples when they clarify the contract.
+      placeholder: |
+        1. `GET /v1/...`
+           - Purpose:
+           - Authorization:
+           - Inputs: path parameters, query parameters, and request body (or “No request body”).
+           - Success response: status and response shape/example.
+           - Error responses: status and condition.
 
-        | Field | Description | Required | Constraints |
-        |---|---|---|---|
-        | | | | |
-
-        ### Relationships
-        -
-
-        ### Data Integrity Rules
-        -
+        2. `POST /v1/...`
+           - Purpose:
+           - Authorization:
+           - Inputs:
+           - Success response:
+           - Error responses:
     validations:
       required: true
 
   - type: textarea
-    id: tenancy
+    id: data_validation
     attributes:
-      label: Multi-Tenancy and Data Isolation
-      description: Define tenant ownership, context, visibility and isolation requirements.
-      value: |
-        ### Tenant Context
-        -
-
-        ### Isolation Rules
-        -
-
-        ### Ownership and Visibility
-        -
+      label: Data and Validation Rules
+      description: List feature-specific fields, formats, required/optional rules, uniqueness, relationships, and data-retention constraints.
+      placeholder: |
+        - Field:
+          - Type/format:
+          - Required:
+          - Validation:
+        - Relationships and uniqueness rules:
+        - Data retention or history rules:
     validations:
       required: true
-
-  - type: textarea
-    id: api_requirements
-    attributes:
-      label: API Requirements
-      description: Define required API capabilities. Detailed contracts may be maintained separately in OpenAPI.
-      value: |
-        | Method | Endpoint | Description | Authorization |
-        |---|---|---|---|
-        | | | | |
-
-        ### Request Requirements
-        -
-
-        ### Response Requirements
-        -
-
-        ### Validation Requirements
-        -
-
-        ### Error Scenarios
-
-        | Scenario | Expected HTTP Status | Expected Behavior |
-        |---|---|---|
-        | | | |
-
-        ### OpenAPI Reference
-        -
-    validations:
-      required: true
-
-  - type: textarea
-    id: nfr
-    attributes:
-      label: Non-Functional Requirements
-      description: Specify applicable security, performance and reliability requirements.
-      value: |
-        ### Security
-        -
-
-        ### Performance
-        -
-
-        ### Reliability
-        -
-
-        ### Auditability
-        -
-
-        ### Accessibility
-        -
-
-  - type: textarea
-    id: edge_cases
-    attributes:
-      label: Edge Cases and Exceptional Scenarios
-      description: Document scenarios that could affect expected system behavior.
-      value: |
-        | Scenario | Expected System Behavior |
-        |---|---|
-        | | |
 
   - type: textarea
     id: acceptance_criteria
     attributes:
       label: Acceptance Criteria
-      description: Define objectively verifiable conditions for feature completion.
-      value: |
-        ### Functional
-        - [ ]
-
-        ### Business Rules
-        - [ ]
-
-        ### Security and Authorization
-        - [ ]
-
-        ### Data Integrity
-        - [ ]
-
-        ### Testing
-        - [ ] Unit tests cover applicable business logic.
-        - [ ] Integration tests cover relevant workflows.
-        - [ ] Validation and error scenarios are tested.
-        - [ ] Tenant isolation is verified.
+      description: List observable conditions that demonstrate the feature is complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
     validations:
       required: true
 
   - type: textarea
-    id: open_questions
+    id: dependencies_decisions
     attributes:
-      label: Open Questions and Assumptions
-      description: Record unresolved business decisions. Do not silently assume missing requirements.
-      value: |
-        | ID | Question / Assumption | Owner | Status | Resolution |
-        |---|---|---|---|---|
-        | Q-001 | | | Open | |
-
-  - type: textarea
-    id: dependencies
-    attributes:
-      label: Dependencies and References
-      description: Link related features, existing issues, documentation and external dependencies.
+      label: Dependencies and Unresolved Decisions (if applicable)
+      description: Link related issues or systems and record decisions that still need an answer. Leave blank when none apply.
       placeholder: |
-        - Related feature:
-        - Related issue:
-        - External documentation:
+        ### Dependencies
+        -
 
-  - type: checkboxes
-    id: specification_review
-    attributes:
-      label: Specification Review Checklist
-      description: The feature owner should complete this review before implementation starts.
-      options:
-        - label: Business requirements reviewed.
-          required: true
-        - label: Functional requirements approved.
-          required: true
-        - label: Business rules approved.
-          required: true
-        - label: Permissions and tenant isolation reviewed.
-          required: true
-        - label: API requirements reviewed.
-          required: true
-        - label: Acceptance criteria finalized.
-          required: true
-        - label: Dependencies identified.
-          required: true
-        - label: Open questions resolved or explicitly deferred.
-          required: true
+        ### Unresolved Decisions
+        - Question:
+          - Owner:
+          - Needed by:

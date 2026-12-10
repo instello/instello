@@ -77,21 +77,37 @@ body:
     id: endpoints
     attributes:
       label: Endpoints
-      description: List endpoints as numbered entries. For each, describe authorization, inputs, success response, and relevant errors. Include examples when they clarify the contract.
+      description: Follow this exact structure for each endpoint: numbered method and route, Inputs — line, Success responses, and Error responses. Include JSON request examples when there is a body and JSON success examples.
       placeholder: |
         1. `GET /v1/...`
-           - Purpose:
-           - Authorization:
-           - Inputs: path parameters, query parameters, and request body (or “No request body”).
-           - Success response: status and response shape/example.
-           - Error responses: status and condition.
+           - Inputs — Auth: ...; Path: ...; Query: ...; no request body.
+           - Success responses
+             - `200 OK` — ... Example:
+               ```json
+               { "items": [], "page": 0, "size": 20, "total": 0 }
+               ```
+           - Error responses
+             - `400 Bad Request` — ...
+             - `401 Unauthorized` — ...
+             - `403 Forbidden` — ...
+             - `404 Not Found` — ...
 
         2. `POST /v1/...`
-           - Purpose:
-           - Authorization:
-           - Inputs:
-           - Success response:
-           - Error responses:
+           - Inputs — Auth: ...; Path: ...; JSON body:
+             ```json
+             { "exampleField": "value" }
+             ```
+           - Success responses
+             - `201 Created` — ... Example:
+               ```json
+               { "id": "example-id", "status": "CREATED" }
+               ```
+           - Error responses
+             - `400 Bad Request` — ...
+             - `401 Unauthorized` — ...
+             - `403 Forbidden` — ...
+             - `404 Not Found` — ...
+             - `409 Conflict` — ...
     validations:
       required: true
 

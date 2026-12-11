@@ -4,6 +4,7 @@ import in.instello.common.exceptions.ConflictException;
 import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.academicPattern.service.AcademicPatternService;
+import in.instello.module.academicYear.AcademicYearService;
 import in.instello.module.institution.dto.CreateInstitutionRequest;
 import in.instello.module.institution.dto.CreateInstitutionResponse;
 import in.instello.module.institution.dto.InstitutionResponse;
@@ -27,14 +28,17 @@ public class InstitutionService {
   private final InstitutionRepository institutionRepository;
   private final OrganizationRepository organizationRepository;
   private final AcademicPatternService academicPatternService;
+  private final AcademicYearService academicYearService;
 
   public InstitutionService(
       InstitutionRepository institutionRepository,
       OrganizationRepository organizationRepository,
-      AcademicPatternService academicPatternService) {
+      AcademicPatternService academicPatternService,
+      AcademicYearService academicYearService) {
     this.institutionRepository = institutionRepository;
     this.organizationRepository = organizationRepository;
     this.academicPatternService = academicPatternService;
+    this.academicYearService = academicYearService;
   }
 
   public CreateInstitutionResponse create(
@@ -59,6 +63,7 @@ public class InstitutionService {
             builtInSubjectType(newInstitution, "theory"),
             builtInSubjectType(newInstitution, "practical")));
 
+    academicYearService.initialize(newInstitution);
     return CreateInstitutionResponse.fromInstitution(save(newInstitution));
   }
 

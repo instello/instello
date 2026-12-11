@@ -2,6 +2,7 @@ package in.instello.module.program;
 
 import in.instello.annotations.GeneratedCuid;
 import in.instello.module.institution.entity.Institution;
+import in.instello.module.intakeAndCategories.entity.Intake;
 import in.instello.module.programClass.ProgramClass;
 import in.instello.module.programSubject.entity.ProgramSubject;
 import in.instello.module.student.Student;
@@ -41,6 +42,9 @@ public class Program {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "institution_id", nullable = false)
   private Institution institution;
+
+  @OneToMany(mappedBy = "program", fetch = FetchType.LAZY)
+  private Collection<Intake> intakes;
 
   @OneToMany(mappedBy = "program", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<ProgramSubject> programSubjects;

@@ -44,7 +44,8 @@ class SubjectCatalogControllerTest {
 
   @Test
   void createReturns201() throws Exception {
-    when(service.create(any(), eq("inst-1"))).thenReturn(new CreateSubjectResponse("sub-1", "Maths"));
+    when(service.create(any(), eq("inst-1")))
+        .thenReturn(new CreateSubjectResponse("sub-1", "Maths"));
 
     mvc.perform(
             post(BASE)
@@ -70,9 +71,11 @@ class SubjectCatalogControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Applied Maths\"}"))
         .andExpect(status().isOk());
-    verify(service).update(new UpdateSubjectRequest("Applied Maths", null, null, null), "inst-1", "math");
+    verify(service)
+        .update(new UpdateSubjectRequest("Applied Maths", null, null, null), "inst-1", "math");
 
-    when(service.archive("inst-1", "math")).thenReturn(new SubjectArchiveResponse("sub-1", "Maths", true));
+    when(service.archive("inst-1", "math"))
+        .thenReturn(new SubjectArchiveResponse("sub-1", "Maths", true));
     mvc.perform(patch(BASE + "/math/archive"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.archive").value(true));
@@ -86,10 +89,12 @@ class SubjectCatalogControllerTest {
 
   @Test
   void serviceExceptionsMapTo404And400() throws Exception {
-    when(service.show("inst-1", "missing")).thenThrow(new ResourceNotFoundException("Subject not found"));
+    when(service.show("inst-1", "missing"))
+        .thenThrow(new ResourceNotFoundException("Subject not found"));
     mvc.perform(get(BASE + "/missing")).andExpect(status().isNotFound());
 
-    when(service.archive("inst-1", "math")).thenThrow(new BadRequestException("Subject archived already"));
+    when(service.archive("inst-1", "math"))
+        .thenThrow(new BadRequestException("Subject archived already"));
     mvc.perform(patch(BASE + "/math/archive")).andExpect(status().isBadRequest());
   }
 

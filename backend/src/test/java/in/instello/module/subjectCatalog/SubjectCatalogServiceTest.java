@@ -3,7 +3,6 @@ package in.instello.module.subjectCatalog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -111,10 +110,14 @@ class SubjectCatalogServiceTest {
         .thenReturn(Optional.empty());
 
     assertThat(
-            service.checkAlias(INSTITUTION_ID, new SubjectAliasAvailabilityRequest("math")).available())
+            service
+                .checkAlias(INSTITUTION_ID, new SubjectAliasAvailabilityRequest("math"))
+                .available())
         .isFalse();
     assertThat(
-            service.checkAlias(INSTITUTION_ID, new SubjectAliasAvailabilityRequest("new")).available())
+            service
+                .checkAlias(INSTITUTION_ID, new SubjectAliasAvailabilityRequest("new"))
+                .available())
         .isTrue();
   }
 

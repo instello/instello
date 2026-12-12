@@ -11,6 +11,9 @@ import in.instello.module.institution.repository.InstitutionRepository;
 import in.instello.module.program.Program;
 import in.instello.module.program.ProgramService;
 import in.instello.module.programClass.dto.*;
+import in.instello.module.studentBatch.StudentBatch;
+import in.instello.module.studentBatch.StudentBatchRepository;
+import in.instello.module.studentBatch.StudentBatchService;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +38,8 @@ public class ProgramClassService {
 
   private final InstitutionRepository institutionRepository;
   private final ProgramClassRepository programClassRepository;
+  private final StudentBatchService studentBatchService;
+  private final StudentBatchRepository studentBatchRepository;
 
   private static final Set<String> SORTABLE_FIELDS = Set.of("name", "alias");
   private static final int MAX_PAGE_SIZE = 100;
@@ -43,11 +48,15 @@ public class ProgramClassService {
       ProgramService programService,
       AcademicStageService academicStageService,
       InstitutionRepository institutionRepository,
-      ProgramClassRepository programClassRepository) {
+      ProgramClassRepository programClassRepository,
+      StudentBatchService studentBatchService,
+      StudentBatchRepository studentBatchRepository) {
     this.programService = programService;
     this.academicStageService = academicStageService;
     this.institutionRepository = institutionRepository;
     this.programClassRepository = programClassRepository;
+    this.studentBatchService = studentBatchService;
+    this.studentBatchRepository = studentBatchRepository;
   }
 
   @Transactional
@@ -82,8 +91,12 @@ public class ProgramClassService {
 
   @Transactional(readOnly = true)
   public PageResponse<ProgramClassResponse> list(
-      String institutionIdOrSlug, String program, @Nullable String search, Pageable pageable) {
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      @Nullable String search,
+      Pageable pageable) {
     Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
 
     Specification<ProgramClass> specification =
         (root, query, cb) -> {
@@ -209,11 +222,42 @@ public class ProgramClassService {
         .orElseThrow(() -> new ResourceNotFoundException("Class not found"));
   }
 
+  @Transactional
+  public UpdateStartingBatchIndexResponse updateStartingBatchIndex(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      UpdateStartingBatchIndexRequest updateStartingBatchIndexRequest) {
+    int firstBatchNumIdx = updateStartingBatchIndexRequest.firstBatchNumIdx();
+    ProgramClass programClass =
+        studentBatchService.lockProgramClass(
+            findProgramClass(institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias).getId());
+    if (!programClass.isBatchesEnabled()) {
+      throw new ConflictException("Batches are not enabled for this class");
+    }
+
+    List<StudentBatch> batches =
+        studentBatchRepository.findCurrentBatches(programClass, StudentBatch.Status.TOMBSTONE);
+    long lastIndex = (long) firstBatchNumIdx + Math.max(0, batches.size() - 1);
+    studentBatchService.validateBatchIndex(lastIndex, programClass.getBatchDisplaySequence());
+
+    int renumberedCount = studentBatchService.renumberBatches(batches, firstBatchNumIdx);
+    programClass.setFirstBatchNumIdx(firstBatchNumIdx);
+    return new UpdateStartingBatchIndexResponse(
+        programClass.getId(), firstBatchNumIdx, renumberedCount);
+  }
+
+  private ProgramClass findProgramClass(
+      String institutionIdOrSlug, String programIdOrAlias, String programClassIdOrAlias) {
+    Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
+    return findOrThrow(institution, program, programClassIdOrAlias);
+  }
+
   private static Pageable sanitize(Pageable pageable) {
     List<Sort.Order> orders =
         pageable.getSort().stream()
             .filter(order -> SORTABLE_FIELDS.contains(order.getProperty()))
-            .map(order -> order.withProperty("subject." + order.getProperty()))
             .toList();
     Sort sort = orders.isEmpty() ? Sort.by(Sort.Direction.DESC, "createdAt") : Sort.by(orders);
 

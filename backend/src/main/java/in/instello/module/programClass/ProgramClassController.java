@@ -131,4 +131,31 @@ public class ProgramClassController {
         programClassService.updateAlias(
             updateProgramClassAliasRequest, institution, program, programClass));
   }
+
+  @PatchMapping("/{class}/starting-batch-index")
+  @Operation(
+      operationId = "updateStartingBatchIndex",
+      description = "Set the first batch index and renumber the class's current batches")
+  @ApiResponse(
+      responseCode = "200",
+      useReturnTypeSchema = true,
+      description = "Batch indexes updated")
+  public ResponseEntity<UpdateStartingBatchIndexResponse> updateStartingBatchIndex(
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-institute")
+          @PathVariable("institution")
+          String institutionIdOrSlug,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable("program")
+          String programIdOrAlias,
+      @Parameter(description = "Program class ID or alias", example = "section-a")
+          @PathVariable("class")
+          String programClassIdOrAlias,
+      @Valid @RequestBody UpdateStartingBatchIndexRequest updateStartingBatchIndexRequest) {
+    return ResponseEntity.ok(
+        programClassService.updateStartingBatchIndex(
+            institutionIdOrSlug,
+            programIdOrAlias,
+            programClassIdOrAlias,
+            updateStartingBatchIndexRequest));
+  }
 }

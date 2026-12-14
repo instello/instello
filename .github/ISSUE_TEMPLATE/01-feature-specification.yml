@@ -26,13 +26,35 @@ body:
     id: roles_rules
     attributes:
       label: Roles and Key Rules
-      description: Identify who uses the feature, what they can do, and the rules that must always hold.
+      description: Identify the actors and summarize the rules that always apply across the feature.
       value: |
         ### Roles
         -
 
         ### Key Rules
         -
+    validations:
+      required: true
+
+  - type: textarea
+    id: business_rules
+    attributes:
+      label: Business Rules
+      description: Required. Describe the decision logic for each user action or endpoint, including preconditions, effects, validation, state changes, limits, and edge cases. Link each rule to the relevant user story or operation so implementation behavior is unambiguous.
+      placeholder: |
+        ### [Action or operation]
+        - Preconditions:
+        - On success:
+        - Validation and limits:
+        - State/data changes:
+        - Rejection and edge cases:
+
+        ### [Next action or operation]
+        - Preconditions:
+        - On success:
+        - Validation and limits:
+        - State/data changes:
+        - Rejection and edge cases:
     validations:
       required: true
 

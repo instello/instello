@@ -106,7 +106,7 @@ public class AccessRequestService {
 
   @Transactional(readOnly = true)
   public PageResponse<AccessRequestSummary> list(
-      AccessRequestStatus status, String search, Pageable pageable) {
+      @Nullable AccessRequestStatus status, @Nullable String search, Pageable pageable) {
     Specification<AccessRequest> specification =
         (root, query, cb) -> {
           List<Predicate> predicates = new ArrayList<>();

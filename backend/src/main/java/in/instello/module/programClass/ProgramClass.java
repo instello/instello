@@ -66,9 +66,28 @@ public class ProgramClass {
   @Column(nullable = false, length = 30)
   private String alias;
 
+  @Builder.Default
+  @Column(nullable = false, options = "DEFAULT false")
+  private boolean batchesEnabled = false;
+
+  @Builder.Default
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, options = "DEFAULT 'NUMBERING'")
+  private BatchDisplaySequence batchDisplaySequence = BatchDisplaySequence.NUMBERING;
+
+  @Builder.Default
+  @Column(nullable = false, options = "DEFAULT 1")
+  private int firstBatchNumIdx = 1;
+
   @CreationTimestamp
   @Column(nullable = false, updatable = false)
   private Instant createdAt;
 
   @UpdateTimestamp private Instant updatedAt;
+
+  public enum BatchDisplaySequence {
+    NUMBERING,
+    ALPHABETICAL,
+    ROMAN
+  }
 }

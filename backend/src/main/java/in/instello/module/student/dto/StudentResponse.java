@@ -1,7 +1,10 @@
 package in.instello.module.student.dto;
 
 import in.instello.common.address.dto.AddressResponse;
+import in.instello.module.programClass.ProgramClass;
 import in.instello.module.student.Student;
+import in.instello.module.studentBatch.StudentBatch;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -9,14 +12,11 @@ import org.jspecify.annotations.Nullable;
 public record StudentResponse(
     String id,
     String usn,
-    String institutionId,
-    String institutionName,
-    String programId,
-    String programName,
-    String programAlias,
-    String programClassId,
-    String className,
-    String classAlias,
+    InstitutionDetails institution,
+    ProgramDetails program,
+    ClassDetails programClass,
+    @Schema(description = "Assigned batch. Null when the student is unassigned.")
+        @Nullable BatchDetails batch,
     String firstName,
     String lastName,
     String email,
@@ -35,17 +35,24 @@ public record StudentResponse(
     @Nullable Instant updatedAt) {
 
   public static StudentResponse from(Student student) {
+    var institution = student.getInstitution();
+    var program = student.getProgram();
+    ProgramClass programClass = student.getProgramClass();
+    StudentBatch batch = student.getBatch();
+
     return new StudentResponse(
         student.getId(),
         student.getUsn(),
-        student.getInstitution().getId(),
-        student.getInstitution().getName(),
-        student.getProgram().getId(),
-        student.getProgram().getName(),
-        student.getProgram().getAlias(),
-        student.getProgramClass().getId(),
-        student.getProgramClass().getName(),
-        student.getProgramClass().getAlias(),
+        new InstitutionDetails(institution.getId(), institution.getName()),
+        new ProgramDetails(program.getId(), program.getName(), program.getAlias()),
+        new ClassDetails(programClass.getId(), programClass.getName(), programClass.getAlias()),
+        batch == null
+            ? null
+            : new BatchDetails(
+                Objects.requireNonNull(batch.getId()),
+                batch.getNumIdx(),
+                "Batch-" + batch.getDisplayName(),
+                batch.getStatus()),
         student.getFirstName(),
         student.getLastName(),
         student.getEmail(),
@@ -63,4 +70,12 @@ public record StudentResponse(
         student.getCreatedAt(),
         student.getUpdatedAt());
   }
+
+  public record InstitutionDetails(String id, String name) {}
+
+  public record ProgramDetails(String id, String name, String alias) {}
+
+  public record ClassDetails(String id, String name, String alias) {}
+
+  public record BatchDetails(String id, int numIdx, String batchName, StudentBatch.Status status) {}
 }

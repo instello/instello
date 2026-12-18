@@ -35,12 +35,15 @@ public class EmailVerificationService {
         .findByEmailIgnoreCase(normalizedEmail)
         .filter(user -> user.getEmailVerifiedAt() == null)
         .filter(user -> normalize(user.getEmail()).equals(normalizedEmail))
-        .flatMap(user -> invitationRepository
-            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(
-                normalizedEmail))
+        .flatMap(
+            user ->
+                invitationRepository
+                    .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(
+                        normalizedEmail))
         .filter(invitation -> invitation.getExpiresAt().isAfter(Instant.now()))
-        .ifPresent(invitation ->
-            otpService.requestEmailVerificationOtp(invitation.getEmail(), invitation.getId()));
+        .ifPresent(
+            invitation ->
+                otpService.requestEmailVerificationOtp(invitation.getEmail(), invitation.getId()));
   }
 
   /**
@@ -61,8 +64,7 @@ public class EmailVerificationService {
 
     Invitation invitation =
         invitationRepository
-            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull(
-                invitationId, normalizedEmail)
+            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull(invitationId, normalizedEmail)
             .filter(pending -> pending.getExpiresAt().isAfter(Instant.now()))
             .orElseThrow(() -> new ConflictException("Invitation is no longer valid"));
 

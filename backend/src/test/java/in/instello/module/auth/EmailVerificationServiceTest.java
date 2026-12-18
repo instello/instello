@@ -62,8 +62,8 @@ class EmailVerificationServiceTest {
     invitation.setOrganization(organization);
     when(otpService.verifyEmailVerificationOtp(EMAIL, "123456")).thenReturn("invite-1");
     when(userRepository.findWithAuthoritiesByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
-    when(invitationRepository
-            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull("invite-1", EMAIL))
+    when(invitationRepository.findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull(
+            "invite-1", EMAIL))
         .thenReturn(Optional.of(invitation));
 
     service.verify(" Owner@Example.com ", "123456");
@@ -91,8 +91,8 @@ class EmailVerificationServiceTest {
     User user = unverifiedUser();
     when(otpService.verifyEmailVerificationOtp(EMAIL, "123456")).thenReturn("invite-1");
     when(userRepository.findWithAuthoritiesByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
-    when(invitationRepository
-            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull("invite-1", EMAIL))
+    when(invitationRepository.findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull(
+            "invite-1", EMAIL))
         .thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> service.verify(EMAIL, "123456")).isInstanceOf(ConflictException.class);
@@ -107,8 +107,8 @@ class EmailVerificationServiceTest {
     invitation.setExpiresAt(Instant.now().minusSeconds(1));
     when(otpService.verifyEmailVerificationOtp(EMAIL, "123456")).thenReturn("invite-1");
     when(userRepository.findWithAuthoritiesByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
-    when(invitationRepository
-            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull("invite-1", EMAIL))
+    when(invitationRepository.findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull(
+            "invite-1", EMAIL))
         .thenReturn(Optional.of(invitation));
     assertThatThrownBy(() -> service.verify(EMAIL, "123456")).isInstanceOf(ConflictException.class);
     assertThat(user.getEmailVerifiedAt()).isNull();

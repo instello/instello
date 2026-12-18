@@ -194,8 +194,7 @@ class OtpLoginSecurityTest {
   @Test
   void replacementAccountCannotUsePreviousAccountsCode() {
     issue(AppAuthority.ROLE_ADMIN);
-    var replacement =
-        User.builder().id("new").email(email).emailVerifiedAt(Instant.now()).build();
+    var replacement = User.builder().id("new").email(email).emailVerifiedAt(Instant.now()).build();
     when(users.findWithAuthoritiesByEmailIgnoreCase(email)).thenReturn(Optional.of(replacement));
     assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
         .isInstanceOf(InvalidOtpException.class);
@@ -205,10 +204,11 @@ class OtpLoginSecurityTest {
   void publicLoginRequestsRunOnTheOtpExecutor() throws Exception {
     var worker = new CompletableFuture<String>();
     when(users.findWithAuthoritiesByEmailIgnoreCase(email))
-        .thenAnswer(invocation -> {
-          worker.complete(Thread.currentThread().getName());
-          return Optional.empty();
-        });
+        .thenAnswer(
+            invocation -> {
+              worker.complete(Thread.currentThread().getName());
+              return Optional.empty();
+            });
     try (var context = new AnnotationConfigApplicationContext()) {
       context.register(OtpConfiguration.class);
       context.registerBean(OtpService.class, () -> service);

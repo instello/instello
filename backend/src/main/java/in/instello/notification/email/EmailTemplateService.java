@@ -1,26 +1,22 @@
 package in.instello.notification.email;
 
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 @Service
+@RequiredArgsConstructor
 public class EmailTemplateService {
 
   static final String LOGO_URL = "https://instello.in/instello.svg";
-  static final int OTP_EXPIRES_IN_MINUTES = 10;
 
   private static final String OTP_TEMPLATE = "email/otp";
   private static final String INVITATION_TEMPLATE = "email/invitation";
 
   private final TemplateEngine templateEngine;
   private final EmailService emailService;
-
-  public EmailTemplateService(TemplateEngine templateEngine, EmailService emailService) {
-    this.templateEngine = templateEngine;
-    this.emailService = emailService;
-  }
 
   public void sendOtp(String to, String code, int expiresInMinutes) {
     if (to == null || to.isBlank()) {

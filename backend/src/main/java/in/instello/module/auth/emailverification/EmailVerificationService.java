@@ -13,10 +13,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class EmailVerificationService {
 
   private final OtpService otpService;
@@ -24,21 +26,7 @@ public class EmailVerificationService {
   private final InvitationRepository invitationRepository;
   private final OrganizationMembershipService membershipService;
 
-  public EmailVerificationService(
-      OtpService otpService,
-      UserRepository userRepository,
-      InvitationRepository invitationRepository,
-      OrganizationMembershipService membershipService) {
-    this.otpService = otpService;
-    this.userRepository = userRepository;
-    this.invitationRepository = invitationRepository;
-    this.membershipService = membershipService;
-  }
-
-  /**
-   * Sends a fresh code only to an unverified account that still has an open invitation. Rate limits
-   * apply regardless, and the response never reveals whether the account exists.
-   */
+  /** Sends a fresh code only to an unverified account that still has an open invitation. */
   public void resendOtp(String email) {
     String normalizedEmail = normalize(email);
     otpService.requestEmailVerificationOtp(
@@ -47,10 +35,10 @@ public class EmailVerificationService {
 
   /**
    * Marks the email as verified, accepts the open invitation and grants the invited authority. The
-   * user is not logged in; they sign in afterwards with email and password.
+   * controller signs in the user after this transaction commits.
    */
   @Transactional
-  public void verify(String email, String code) {
+  public User verify(String email, String code) {
     String normalizedEmail = normalize(email);
     otpService.verifyEmailVerificationOtp(normalizedEmail, code);
 
@@ -64,6 +52,7 @@ public class EmailVerificationService {
         invitationRepository
             .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(
                 normalizedEmail)
+            .filter(pending -> pending.getExpiresAt().isAfter(Instant.now()))
             .orElseThrow(() -> new ConflictException("Invitation is no longer valid"));
 
     Instant now = Instant.now();
@@ -82,6 +71,7 @@ public class EmailVerificationService {
       authorities.add(Authority.builder().authority(invitation.getRole()).user(user).build());
     }
     membershipService.ensureMember(user, invitation.getOrganization(), invitation.getRole());
+    return user;
   }
 
   private boolean isAwaitingVerification(String normalizedEmail) {

@@ -2,14 +2,12 @@ package in.instello.module.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 import in.instello.common.exceptions.ConflictException;
 import in.instello.module.auth.emailverification.EmailVerificationService;
 import in.instello.module.auth.otp.InvalidOtpException;
-import in.instello.module.auth.otp.OtpRateLimitException;
 import in.instello.module.auth.otp.OtpService;
 import in.instello.module.invitation.entity.Invitation;
 import in.instello.module.invitation.repository.InvitationRepository;
@@ -48,7 +46,11 @@ class EmailVerificationServiceTest {
   }
 
   private Invitation openInvitation() {
-    return Invitation.builder().email(EMAIL).role(AppAuthority.ROLE_OWNER).build();
+    return Invitation.builder()
+        .expiresAt(Instant.now().plusSeconds(3600))
+        .email(EMAIL)
+        .role(AppAuthority.ROLE_OWNER)
+        .build();
   }
 
   @Test
@@ -98,6 +100,20 @@ class EmailVerificationServiceTest {
   }
 
   @Test
+  void expiredInvitationCannotBeActivatedWithAValidCode() {
+    var user = unverifiedUser();
+    var invitation = openInvitation();
+    invitation.setExpiresAt(Instant.now().minusSeconds(1));
+    when(userRepository.findWithAuthoritiesByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
+    when(invitationRepository
+            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(EMAIL))
+        .thenReturn(Optional.of(invitation));
+    assertThatThrownBy(() -> service.verify(EMAIL, "123456")).isInstanceOf(ConflictException.class);
+    assertThat(user.getEmailVerifiedAt()).isNull();
+    Mockito.verifyNoInteractions(membershipService);
+  }
+
+  @Test
   void alreadyVerifiedUserIsRejected() {
     User user = unverifiedUser();
     user.setEmailVerifiedAt(Instant.now());
@@ -105,15 +121,6 @@ class EmailVerificationServiceTest {
 
     assertThatThrownBy(() -> service.verify(EMAIL, "123456"))
         .isInstanceOf(InvalidOtpException.class);
-  }
-
-  @Test
-  void resendPropagatesRateLimit() {
-    doThrow(new OtpRateLimitException(30))
-        .when(otpService)
-        .requestEmailVerificationOtp(any(), any());
-
-    assertThatThrownBy(() -> service.resendOtp(EMAIL)).isInstanceOf(OtpRateLimitException.class);
   }
 
   @Test

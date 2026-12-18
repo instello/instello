@@ -1,0 +1,175 @@
+package in.instello.security;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import in.instello.module.auth.otp.*;
+import in.instello.module.user.entity.*;
+import in.instello.module.user.repository.UserRepository;
+import in.instello.notification.email.EmailTemplateService;
+import in.instello.redis.RedisConfiguration;
+import in.instello.redis.RedisService;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.testcontainers.containers.GenericContainer;
+
+class OtpLoginSecurityTest {
+  private static final GenericContainer<?> redis =
+      new GenericContainer<>("redis:7").withExposedPorts(6379);
+  private static LettuceConnectionFactory connection;
+  private final UserRepository users = mock(UserRepository.class);
+  private final EmailTemplateService mail = mock(EmailTemplateService.class);
+  private final String email = UUID.randomUUID() + "@example.com";
+  private OtpService service;
+
+  @BeforeAll
+  static void startRedis() {
+    redis.start();
+    connection = new LettuceConnectionFactory(redis.getHost(), redis.getMappedPort(6379));
+    connection.afterPropertiesSet();
+    connection.start();
+  }
+
+  @AfterAll
+  static void stopRedis() {
+    if (connection != null) connection.destroy();
+    redis.stop();
+  }
+
+  @BeforeEach
+  void setUp() {
+    var template = new StringRedisTemplate(connection);
+    var config = new OtpProperties(Duration.ofMinutes(5), 5);
+    var generator = mock(OtpGenerator.class);
+    when(generator.generate()).thenReturn("001234", "005678");
+    try (var context = new AnnotationConfigApplicationContext()) {
+      context.registerBean(StringRedisTemplate.class, () -> template);
+      context.registerBean(OtpProperties.class, () -> config);
+      context.register(
+          RedisConfiguration.class, RedisService.class, OtpConfiguration.class, OtpStore.class);
+      context.refresh();
+      service = new OtpService(generator, context.getBean(OtpStore.class), users, mail, config);
+    }
+  }
+
+  @AfterEach
+  void clearContext() {
+    SecurityContextHolder.clearContext();
+  }
+
+  private void issue(AppAuthority role) {
+    var user =
+        User.builder()
+            .email(email)
+            .emailVerifiedAt(Instant.now())
+            .authorities(List.of(Authority.builder().authority(role).build()))
+            .build();
+    when(users.findWithAuthoritiesByEmailIgnoreCase(email)).thenReturn(Optional.of(user));
+    service.requestLoginOtp(email.toUpperCase(java.util.Locale.ROOT));
+    verify(mail).sendOtp(email, "001234", 5);
+  }
+
+  @ParameterizedTest
+  @EnumSource(AppAuthority.class)
+  void loginRotatesSessionAndPersistsOnlyAssignedRoles(AppAuthority role) {
+    issue(role);
+    var user = service.verifyLoginOtp(email, "001234");
+    var repository = new HttpSessionSecurityContextRepository();
+    var request = new MockHttpServletRequest();
+    var session = request.getSession();
+    var oldId = session.getId();
+    new SessionAuthenticator(repository).authenticate(request, new MockHttpServletResponse(), user);
+    assertThat(session.getId()).isNotEqualTo(oldId);
+    SecurityContextHolder.clearContext();
+    var next = new MockHttpServletRequest();
+    next.setSession(session);
+    var identity =
+        java.util.Objects.requireNonNull(
+            repository.loadDeferredContext(next).get().getAuthentication());
+    assertThat(identity.getName()).isEqualTo(email);
+    assertThat(identity.getAuthorities()).extracting("authority").containsExactly(role.name());
+  }
+
+  @Test
+  void unknownAndUnverifiedAccountsReceiveNoLoginCode() {
+    service.requestLoginOtp(email);
+    when(users.findWithAuthoritiesByEmailIgnoreCase("pending@example.com"))
+        .thenReturn(Optional.of(User.builder().build()));
+    service.requestLoginOtp("pending@example.com");
+    verifyNoInteractions(mail);
+    assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
+        .isInstanceOf(InvalidOtpException.class);
+  }
+
+  @Test
+  void accountEligibilityIsRecheckedBeforeStartingSession() {
+    issue(AppAuthority.ROLE_ADMIN);
+    when(users.findWithAuthoritiesByEmailIgnoreCase(email)).thenReturn(Optional.empty());
+    assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
+        .isInstanceOf(InvalidOtpException.class);
+  }
+
+  @Test
+  void concurrentRequestsOnlyRedeemCodeOnce() {
+    issue(AppAuthority.ROLE_ADMIN);
+    long successes =
+        IntStream.range(0, 8)
+            .parallel()
+            .filter(
+                i -> {
+                  try {
+                    service.verifyLoginOtp(email, "001234");
+                    return true;
+                  } catch (InvalidOtpException ex) {
+                    return false;
+                  }
+                })
+            .count();
+    assertThat(successes).isOne();
+  }
+
+  @Test
+  void immediateResendsReplaceThePreviousCode() {
+    issue(AppAuthority.ROLE_USER);
+    for (int i = 0; i < 6; i++) {
+      service.requestLoginOtp(email);
+    }
+    verify(mail, times(6)).sendOtp(email, "005678", 5);
+    assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
+        .isInstanceOf(InvalidOtpException.class);
+    assertThat(service.verifyLoginOtp(email, "005678").getEmail()).isEqualTo(email);
+  }
+
+  @Test
+  void failedAttemptLimitIsEnforced() {
+    issue(AppAuthority.ROLE_USER);
+    for (int i = 0; i < 5; i++) {
+      assertThatThrownBy(() -> service.verifyLoginOtp(email, "999999"))
+          .isInstanceOf(InvalidOtpException.class);
+    }
+    assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
+        .isInstanceOf(InvalidOtpException.class);
+  }
+
+  @Test
+  void invitationCodeCannotStartOrdinaryLogin() {
+    service.requestEmailVerificationOtp(email, () -> true);
+    assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
+        .isInstanceOf(InvalidOtpException.class);
+    service.verifyEmailVerificationOtp(email, "001234");
+  }
+}

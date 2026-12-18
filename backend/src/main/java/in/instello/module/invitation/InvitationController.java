@@ -6,6 +6,7 @@ import in.instello.module.invitation.dto.InvitationPreviewResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,13 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(
     name = "organizations/invitations",
     description = "Accept an owner invitation and create an account")
+@RequiredArgsConstructor
 public class InvitationController {
 
   private final InvitationService invitationService;
-
-  public InvitationController(InvitationService invitationService) {
-    this.invitationService = invitationService;
-  }
 
   @GetMapping
   @Operation(operationId = "previewInvitation")
@@ -37,6 +35,6 @@ public class InvitationController {
   @Operation(operationId = "acceptInvitation")
   public ResponseEntity<AcceptInvitationResponse> accept(
       @Valid @RequestBody AcceptInvitationRequest requestBody) {
-    return ResponseEntity.ok(invitationService.accept(requestBody.token(), requestBody.password()));
+    return ResponseEntity.ok(invitationService.accept(requestBody.token()));
   }
 }

@@ -26,10 +26,6 @@ public class User {
   @Column(nullable = false, unique = true)
   private String email;
 
-  // For platform administrators there will be no password
-  @Column(columnDefinition = "TEXT")
-  private @Nullable String passwordHash;
-
   @Column(columnDefinition = "TIMESTAMP")
   private @Nullable Instant emailVerifiedAt;
 

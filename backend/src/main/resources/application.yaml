@@ -62,11 +62,12 @@ instello:
   cors:
     allowed-origins:
       - http://localhost:3000
+      - http://localhost:3001
+      - http://localhost:3002
   auth:
     otp:
-      ttl: 10m
-      resend-cooldown: 60s
-      max-requests-per-hour: 5
+      hmac-key: ${OTP_HMAC_KEY:}
+      ttl: 5m
       max-verify-attempts: 5
   bootstrap:
     admin:

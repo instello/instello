@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Configuration;
       name = "sessionCookie",
       type = SecuritySchemeType.APIKEY,
       in = SecuritySchemeIn.COOKIE,
-      paramName = "SESSION",
+      paramName = "JSESSIONID",
       description = "Session cookie created after authentication."),
   @SecurityScheme(
       name = "csrfHeader",
@@ -35,9 +35,8 @@ import org.springframework.context.annotation.Configuration;
         @Info(
             title = "Instello API",
             summary = "One Platform. Every Possibility.",
-            description = "Manages the complete ERP flows through this api",
             version = "1.0",
-            termsOfService =
+            description =
                 """
                         Copyright © 2026 Instello Technologies. All rights reserved.
                         This repository and its contents are proprietary. No license or other permission is granted to use,

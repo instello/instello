@@ -25,13 +25,14 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
+@RequiredArgsConstructor
 public class InvitationService {
 
   static final String EMAIL_METADATA_KEY = "email";
@@ -43,23 +44,7 @@ public class InvitationService {
   private final EmailTemplateService emailTemplateService;
   private final InvitationProperties properties;
   private final UserRepository userRepository;
-  private final PasswordEncoder passwordEncoder;
   private final OtpService otpService;
-
-  public InvitationService(
-      InvitationRepository invitationRepository,
-      EmailTemplateService emailTemplateService,
-      InvitationProperties properties,
-      UserRepository userRepository,
-      PasswordEncoder passwordEncoder,
-      OtpService otpService) {
-    this.invitationRepository = invitationRepository;
-    this.emailTemplateService = emailTemplateService;
-    this.properties = properties;
-    this.userRepository = userRepository;
-    this.passwordEncoder = passwordEncoder;
-    this.otpService = otpService;
-  }
 
   @Transactional
   public Invitation createOwnerInvitation(
@@ -113,7 +98,7 @@ public class InvitationService {
    * retried.
    */
   @Transactional
-  public AcceptInvitationResponse accept(String token, String password) {
+  public AcceptInvitationResponse accept(String token) {
     Invitation invitation = findPending(token);
     String email = lockedEmail(invitation);
 
@@ -134,7 +119,6 @@ public class InvitationService {
               .user(user)
               .build());
     }
-    user.setPasswordHash(passwordEncoder.encode(password));
 
     try {
       userRepository.saveAndFlush(user);

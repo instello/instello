@@ -44,10 +44,10 @@ class GlobalExceptionHandlerTest {
 
   @Test
   void rateLimitKeepsRetryAfterHeader() {
-    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/v0.1/auth/otp");
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/v1/access-requests");
     ResponseEntity<ApiProblemDetails> response =
         handler.handleRateLimitException(
-            new in.instello.module.auth.otp.OtpRateLimitException(30), request);
+            new RateLimitExceededException("Too many requests", 30), request);
 
     assertThat(response.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
     assertThat(response.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isEqualTo("30");

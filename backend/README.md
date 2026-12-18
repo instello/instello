@@ -1,6 +1,6 @@
 # Instello backend
 
-The Spring Boot backend serves the Instello admin, organization, and institution apps. It handles authentication, onboarding, institution setup, academic patterns, programs, subject catalogs and allocations, faculty, and students. PostgreSQL stores application data, Redis supports sessions and sign-in codes, and Mailpit captures email during local development.
+The Spring Boot backend serves the Instello admin, organization, and institution apps. It handles authentication, onboarding, institution setup, academic patterns, programs, subject catalogs and allocations, faculty, and students. PostgreSQL stores application data, Redis stores sign-in challenges and access-request rate limits, and Mailpit captures email during local development.
 
 ## Start from a fresh checkout
 
@@ -60,22 +60,25 @@ Replace `instello` with your `POSTGRES_USER` if you changed it.
 - **Email** — `admin@instello.in` with the example `.env`, or the value of `BOOTSTRAP_ADMIN_EMAIL`.
 - **Credential** — A fresh six-digit email code. The bootstrap runner creates or grants the admin role at startup when the email is configured, independently of the `dev` profile.
 
-1. Open the [local admin app](http://localhost:3000) if you are running the frontend. For an API client, send `POST /v1/auth/admin/otp` with `{"email":"admin@instello.in"}`.
-2. Open the [Mailpit inbox](http://localhost:8025) and copy the latest code for that email. Codes expire after 10 minutes with the default configuration.
-3. Enter the code in the app, or send `POST /v1/auth/admin/verify-otp` with `{"email":"admin@instello.in","code":"123456"}`, substituting the actual code. Use the session cookie from the successful response.
+1. Open the [local admin app](http://localhost:3000) if you are running the frontend. For an API client, send `POST /v1/auth/otp` with `{"email":"admin@instello.in"}`.
+2. Open the [Mailpit inbox](http://localhost:8025) and copy the latest code for that email. Codes expire after 5 minutes with the default configuration.
+3. Enter the code in the app, or send `POST /v1/auth/verify-otp` with `{"email":"admin@instello.in","code":"123456"}`, substituting the actual code. Use the session cookie from the successful response.
 
 ### Organization owners
 
 - **Mahishmathi Samrajyam** — `rajamatha+test@instello.in`
 - **Cook Empire Buisness** — `jesse+test@instello.in`
-- **Password for both local fixtures** — `test.owner@5432`
 
-Use the usual email-and-password login. For an API client, send `POST /v1/auth/login` with `{"email":"rajamatha+test@instello.in","password":"test.owner@5432"}` and keep the returned session cookie. The owner fixtures are already email-verified.
+Use the same OTP endpoints as the admin with either verified fixture email. For example, send `POST /v1/auth/otp` with `{"email":"rajamatha+test@instello.in"}`, then submit that email and the Mailpit code to `POST /v1/auth/verify-otp`. Both endpoints return 204 on success. The authorities come from the account.
+
+For new owners, accept the invitation with only its token. Submit the invitation code to `POST /v1/auth/email-verification/verify` to activate the membership and start a session. Login codes and invitation codes are separate.
+
+Set `OTP_HMAC_KEY` to the same random secret (at least 32 bytes) on all replicas. Without it the process generates a temporary key, so restarting invalidates outstanding codes. Never commit the secret.
 
 ### Use a session in an API client
 
 1. Call `GET /v1/auth/csrf-token` before sending the login or OTP request. Keep cookies enabled and send the returned `token` as `X-CSRF-TOKEN` on each POST.
-2. After signing in, keep the newest `SESSION` cookie and fetch a fresh CSRF token. Send the session cookie on authenticated requests and the current token on state-changing requests.
+2. After signing in, keep the newest `JSESSIONID` cookie and fetch a fresh CSRF token. Send the session cookie on authenticated requests and the current token on state-changing requests.
 3. Call `GET /v1/users/me` to confirm the active account. Use separate cookie jars or browser profiles when working as an admin and an owner at the same time.
 
 Use the same host for all requests, including the CSRF request. The live backend advertises `v1`. If a frontend or imported collection sends `v0.1`, check its API client version and refresh it against the live specification. For the frontend workspace and generation commands, see the [frontend README](../frontend/README.md).
@@ -99,7 +102,7 @@ The full suite includes the database tests. Testcontainers starts a disposable P
 - **The app cannot find `.env`.** Run Maven from `backend/` or set that directory as the IDE working directory. Create the file from `.env.example` on a fresh checkout.
 - **The app cannot connect to PostgreSQL or Redis.** Check `docker compose ps` and `docker compose logs postgres redis`. Match the local ports and settings in `.env`. PostgreSQL applies its initial username and password when the data volume is first created.
 - **The app starts with an empty database.** Check the startup log for the active `dev` profile and confirm the JDBC URL matches the database you are inspecting. If seeding fails, check the first exception for an existing fixture email or slug that conflicts with the seed.
-- **No admin email arrives.** Check `BOOTSTRAP_ADMIN_EMAIL`, Redis, and Mailpit. The OTP request can return `204` without sending email, for example when there is no matching admin. If you just requested a code, allow the default 60-second resend cooldown.
+- **No admin email arrives.** Check `BOOTSTRAP_ADMIN_EMAIL`, Redis, and Mailpit. The OTP request can return `204` without sending email, for example when there is no matching verified user. You can resend immediately. Use the newest code.
 - **A request returns `401` or `403`.** Verify the current session with `GET /v1/users/me`, refresh the CSRF token for write requests, and confirm that you signed in with the role required by the endpoint.
 - **A browser reports a CORS error.** The default backend configuration allows `http://localhost:3000`. If a frontend calls the API directly from another development origin, add that exact origin to `instello.cors.allowed-origins` in your local configuration.
 - **Testcontainers cannot detect OrbStack.** Run the following in the terminal where you run Maven. For IDE tests, set the equivalent values in the JUnit configuration.

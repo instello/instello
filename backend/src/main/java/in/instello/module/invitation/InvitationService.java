@@ -103,7 +103,9 @@ public class InvitationService {
     String email = lockedEmail(invitation);
 
     User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
-    if (user != null && user.getEmailVerifiedAt() != null) {
+    if (user != null
+        && (user.getEmailVerifiedAt() != null
+            || !email.equals(user.getEmail().trim().toLowerCase(Locale.ROOT)))) {
       throw new ConflictException("An account with this email already exists");
     }
 
@@ -126,7 +128,7 @@ public class InvitationService {
       throw new ConflictException("An account with this email already exists");
     }
 
-    otpService.requestEmailVerificationOtp(email, () -> true);
+    otpService.requestEmailVerificationOtp(email, invitation.getId());
 
     return new AcceptInvitationResponse(email);
   }
@@ -152,7 +154,9 @@ public class InvitationService {
   private static String lockedEmail(Invitation invitation) {
     Map<String, String> metadata = invitation.getMetadata();
     String email = metadata != null ? metadata.get(EMAIL_METADATA_KEY) : null;
-    if (email == null || email.isBlank() || !email.trim().equalsIgnoreCase(invitation.getEmail())) {
+    if (email == null
+        || email.isBlank()
+        || !email.trim().toLowerCase(Locale.ROOT).equals(invitation.getEmail())) {
       throw new ConflictException("Invitation is invalid, please ask for a new one");
     }
     return email.trim().toLowerCase(Locale.ROOT);

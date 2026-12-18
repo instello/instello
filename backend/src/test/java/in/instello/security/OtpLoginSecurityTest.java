@@ -14,6 +14,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,7 +55,7 @@ class OtpLoginSecurityTest {
   @BeforeEach
   void setUp() {
     var template = new StringRedisTemplate(connection);
-    var config = new OtpProperties(Duration.ofMinutes(5), 5);
+    var config = new OtpProperties(Duration.ofMinutes(5), 5, 5);
     var generator = mock(OtpGenerator.class);
     when(generator.generate()).thenReturn("001234", "005678");
     try (var context = new AnnotationConfigApplicationContext()) {
@@ -74,6 +76,7 @@ class OtpLoginSecurityTest {
   private void issue(AppAuthority role) {
     var user =
         User.builder()
+            .id("original")
             .email(email)
             .emailVerifiedAt(Instant.now())
             .authorities(List.of(Authority.builder().authority(role).build()))
@@ -108,7 +111,7 @@ class OtpLoginSecurityTest {
   void unknownAndUnverifiedAccountsReceiveNoLoginCode() {
     service.requestLoginOtp(email);
     when(users.findWithAuthoritiesByEmailIgnoreCase("pending@example.com"))
-        .thenReturn(Optional.of(User.builder().build()));
+        .thenReturn(Optional.of(User.builder().email("pending@example.com").build()));
     service.requestLoginOtp("pending@example.com");
     verifyNoInteractions(mail);
     assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
@@ -145,10 +148,8 @@ class OtpLoginSecurityTest {
   @Test
   void immediateResendsReplaceThePreviousCode() {
     issue(AppAuthority.ROLE_USER);
-    for (int i = 0; i < 6; i++) {
-      service.requestLoginOtp(email);
-    }
-    verify(mail, times(6)).sendOtp(email, "005678", 5);
+    service.requestLoginOtp(email);
+    verify(mail).sendOtp(email, "005678", 5);
     assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
         .isInstanceOf(InvalidOtpException.class);
     assertThat(service.verifyLoginOtp(email, "005678").getEmail()).isEqualTo(email);
@@ -167,9 +168,53 @@ class OtpLoginSecurityTest {
 
   @Test
   void invitationCodeCannotStartOrdinaryLogin() {
-    service.requestEmailVerificationOtp(email, () -> true);
+    service.requestEmailVerificationOtp(email, "invite-1");
     assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
         .isInstanceOf(InvalidOtpException.class);
-    service.verifyEmailVerificationOtp(email, "001234");
+    assertThat(service.verifyEmailVerificationOtp(email, "001234")).isEqualTo("invite-1");
+  }
+
+  @Test
+  void concurrentResendsShareABudgetEvenAfterRedemption() {
+    issue(AppAuthority.ROLE_USER);
+    service.verifyLoginOtp(email, "001234");
+    IntStream.range(0, 12).parallel().forEach(i -> service.requestLoginOtp(email));
+    verify(mail, times(4)).sendOtp(email, "005678", 5);
+    assertThat(service.verifyLoginOtp(email, "005678").getEmail()).isEqualTo(email);
+  }
+
+  @Test
+  void databaseCaseMatchCannotRedirectLoginMail() {
+    var user = User.builder().email("i@example.com").emailVerifiedAt(Instant.now()).build();
+    when(users.findWithAuthoritiesByEmailIgnoreCase("ı@example.com")).thenReturn(Optional.of(user));
+    service.requestLoginOtp("ı@example.com");
+    verifyNoInteractions(mail);
+  }
+
+  @Test
+  void replacementAccountCannotUsePreviousAccountsCode() {
+    issue(AppAuthority.ROLE_ADMIN);
+    var replacement =
+        User.builder().id("new").email(email).emailVerifiedAt(Instant.now()).build();
+    when(users.findWithAuthoritiesByEmailIgnoreCase(email)).thenReturn(Optional.of(replacement));
+    assertThatThrownBy(() -> service.verifyLoginOtp(email, "001234"))
+        .isInstanceOf(InvalidOtpException.class);
+  }
+
+  @Test
+  void publicLoginRequestsRunOnTheOtpExecutor() throws Exception {
+    var worker = new CompletableFuture<String>();
+    when(users.findWithAuthoritiesByEmailIgnoreCase(email))
+        .thenAnswer(invocation -> {
+          worker.complete(Thread.currentThread().getName());
+          return Optional.empty();
+        });
+    try (var context = new AnnotationConfigApplicationContext()) {
+      context.register(OtpConfiguration.class);
+      context.registerBean(OtpService.class, () -> service);
+      context.refresh();
+      context.getBean(OtpService.class).requestLoginOtp(email);
+      assertThat(worker.get(5, TimeUnit.SECONDS)).startsWith("otp-");
+    }
   }
 }

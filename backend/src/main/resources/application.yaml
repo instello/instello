@@ -69,6 +69,7 @@ instello:
       hmac-key: ${OTP_HMAC_KEY:}
       ttl: 5m
       max-verify-attempts: 5
+      max-issues-per-ttl: 5
   bootstrap:
     admin:
       email: ${BOOTSTRAP_ADMIN_EMAIL:}

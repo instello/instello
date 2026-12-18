@@ -14,7 +14,7 @@ public class RedisConfiguration {
   }
 
   @Bean
-  RedisScript<Long> otpConsumeScript() {
-    return RedisScript.of(new ClassPathResource("redis/otp-consume.lua"), Long.class);
+  RedisScript<String> otpConsumeScript() {
+    return RedisScript.of(new ClassPathResource("redis/otp-consume.lua"), String.class);
   }
 }

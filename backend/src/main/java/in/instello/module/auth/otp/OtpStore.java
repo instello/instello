@@ -18,14 +18,14 @@ public class OtpStore {
   private final SecretKeySpec otpHmacKey;
 
   private final RedisScript<Long> issueScript;
-  private final RedisScript<Long> consumeScript;
+  private final RedisScript<String> consumeScript;
 
   public OtpStore(
       RedisService redis,
       OtpProperties properties,
       SecretKeySpec otpHmacKey,
       @Qualifier("otpIssueScript") RedisScript<Long> issueScript,
-      @Qualifier("otpConsumeScript") RedisScript<Long> consumeScript) {
+      @Qualifier("otpConsumeScript") RedisScript<String> consumeScript) {
     this.redis = redis;
     this.properties = properties;
     this.otpHmacKey = otpHmacKey;
@@ -37,22 +37,27 @@ public class OtpStore {
     return digest("email:" + email);
   }
 
-  void issue(String prefix, String code) {
-    redis.execute(
-        issueScript,
-        List.of(prefix),
-        digest(prefix + ":" + code),
-        Long.toString(properties.ttl().toMillis()));
+  boolean issue(String prefix, String code, String subject) {
+    Long issued =
+        redis.execute(
+            issueScript,
+            List.of(prefix, prefix + ":issued"),
+            digest(prefix + ":" + code),
+            Long.toString(properties.ttl().toMillis()),
+            subject,
+            Integer.toString(properties.maxIssuesPerTtl()));
+    return Long.valueOf(1).equals(issued);
   }
 
-  boolean consume(String prefix, String code) {
-    return Long.valueOf(1)
-        .equals(
-            redis.execute(
-                consumeScript,
-                List.of(prefix),
-                digest(prefix + ":" + code),
-                Integer.toString(properties.maxVerifyAttempts())));
+  String consume(String prefix, String code) {
+    String subject =
+        redis.execute(
+            consumeScript,
+            List.of(prefix),
+            digest(prefix + ":" + code),
+            Integer.toString(properties.maxVerifyAttempts()));
+    if (subject == null) throw new InvalidOtpException();
+    return subject;
   }
 
   private String digest(String value) {

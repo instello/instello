@@ -21,10 +21,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -47,6 +45,7 @@ class EmailVerificationServiceTest {
 
   private Invitation openInvitation() {
     return Invitation.builder()
+        .id("invite-1")
         .expiresAt(Instant.now().plusSeconds(3600))
         .email(EMAIL)
         .role(AppAuthority.ROLE_OWNER)
@@ -61,9 +60,10 @@ class EmailVerificationServiceTest {
         Organization.builder().name("Acme").email("acme@example.com").phone("1234567890").build();
     organization.setId(CUID.randomCUID2().toString());
     invitation.setOrganization(organization);
+    when(otpService.verifyEmailVerificationOtp(EMAIL, "123456")).thenReturn("invite-1");
     when(userRepository.findWithAuthoritiesByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
     when(invitationRepository
-            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(EMAIL))
+            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull("invite-1", EMAIL))
         .thenReturn(Optional.of(invitation));
 
     service.verify(" Owner@Example.com ", "123456");
@@ -89,9 +89,10 @@ class EmailVerificationServiceTest {
   @Test
   void revokedInvitationBlocksVerification() {
     User user = unverifiedUser();
+    when(otpService.verifyEmailVerificationOtp(EMAIL, "123456")).thenReturn("invite-1");
     when(userRepository.findWithAuthoritiesByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
     when(invitationRepository
-            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(EMAIL))
+            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull("invite-1", EMAIL))
         .thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> service.verify(EMAIL, "123456")).isInstanceOf(ConflictException.class);
@@ -104,9 +105,10 @@ class EmailVerificationServiceTest {
     var user = unverifiedUser();
     var invitation = openInvitation();
     invitation.setExpiresAt(Instant.now().minusSeconds(1));
+    when(otpService.verifyEmailVerificationOtp(EMAIL, "123456")).thenReturn("invite-1");
     when(userRepository.findWithAuthoritiesByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
     when(invitationRepository
-            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(EMAIL))
+            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull("invite-1", EMAIL))
         .thenReturn(Optional.of(invitation));
     assertThatThrownBy(() -> service.verify(EMAIL, "123456")).isInstanceOf(ConflictException.class);
     assertThat(user.getEmailVerifiedAt()).isNull();
@@ -117,6 +119,7 @@ class EmailVerificationServiceTest {
   void alreadyVerifiedUserIsRejected() {
     User user = unverifiedUser();
     user.setEmailVerifiedAt(Instant.now());
+    when(otpService.verifyEmailVerificationOtp(EMAIL, "123456")).thenReturn("invite-1");
     when(userRepository.findWithAuthoritiesByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
 
     assertThatThrownBy(() -> service.verify(EMAIL, "123456"))
@@ -126,24 +129,31 @@ class EmailVerificationServiceTest {
   @Test
   void resendDeliversOnlyForUnverifiedUserWithOpenInvitation() {
     when(userRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(unverifiedUser()));
-    when(invitationRepository.existsByEmailAndAcceptedAtIsNullAndRevokedAtIsNull(EMAIL))
-        .thenReturn(true);
+    when(invitationRepository
+            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(EMAIL))
+        .thenReturn(Optional.of(openInvitation()));
 
     service.resendOtp(EMAIL);
 
-    ArgumentCaptor<BooleanSupplier> captor = ArgumentCaptor.forClass(BooleanSupplier.class);
-    Mockito.verify(otpService).requestEmailVerificationOtp(Mockito.eq(EMAIL), captor.capture());
-    assertThat(captor.getValue().getAsBoolean()).isTrue();
+    Mockito.verify(otpService).requestEmailVerificationOtp(EMAIL, "invite-1");
+  }
+
+  @Test
+  void expiredInvitationDoesNotReceiveAnotherCode() {
+    var expired = openInvitation();
+    expired.setExpiresAt(Instant.now().minusSeconds(1));
+    when(userRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(unverifiedUser()));
+    when(invitationRepository
+            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(EMAIL))
+        .thenReturn(Optional.of(expired));
+    service.resendOtp(EMAIL);
+    Mockito.verifyNoInteractions(otpService);
   }
 
   @Test
   void resendDoesNotDeliverForUnknownEmail() {
     when(userRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.empty());
-
     service.resendOtp(EMAIL);
-
-    ArgumentCaptor<BooleanSupplier> captor = ArgumentCaptor.forClass(BooleanSupplier.class);
-    Mockito.verify(otpService).requestEmailVerificationOtp(Mockito.eq(EMAIL), captor.capture());
-    assertThat(captor.getValue().getAsBoolean()).isFalse();
+    Mockito.verifyNoInteractions(otpService, invitationRepository);
   }
 }

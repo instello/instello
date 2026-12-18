@@ -59,6 +59,7 @@ class InvitationServiceAcceptTest {
 
   private Invitation invitation() {
     return Invitation.builder()
+        .id("invite-1")
         .email(EMAIL)
         .organization(Organization.builder().name("Acme").build())
         .role(AppAuthority.ROLE_OWNER)
@@ -90,7 +91,7 @@ class InvitationServiceAcceptTest {
     assertThat(saved.getEmailVerifiedAt()).isNull();
     assertThat(saved.getAuthorities()).isEmpty();
     assertThat(Objects.requireNonNull(saved.getUserProfile()).getFirstName()).isEqualTo("Olivia");
-    verify(otpService).requestEmailVerificationOtp(any(), any());
+    verify(otpService).requestEmailVerificationOtp(EMAIL, "invite-1");
   }
 
   @Test
@@ -158,6 +159,6 @@ class InvitationServiceAcceptTest {
     service.accept(TOKEN);
 
     verify(userRepository).saveAndFlush(existing);
-    verify(otpService).requestEmailVerificationOtp(any(), any());
+    verify(otpService).requestEmailVerificationOtp(EMAIL, "invite-1");
   }
 }

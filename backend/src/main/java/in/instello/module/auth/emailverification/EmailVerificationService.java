@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,10 +28,19 @@ public class EmailVerificationService {
   private final OrganizationMembershipService membershipService;
 
   /** Sends a fresh code only to an unverified account that still has an open invitation. */
+  @Async("otpExecutor")
   public void resendOtp(String email) {
     String normalizedEmail = normalize(email);
-    otpService.requestEmailVerificationOtp(
-        normalizedEmail, () -> isAwaitingVerification(normalizedEmail));
+    userRepository
+        .findByEmailIgnoreCase(normalizedEmail)
+        .filter(user -> user.getEmailVerifiedAt() == null)
+        .filter(user -> normalize(user.getEmail()).equals(normalizedEmail))
+        .flatMap(user -> invitationRepository
+            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(
+                normalizedEmail))
+        .filter(invitation -> invitation.getExpiresAt().isAfter(Instant.now()))
+        .ifPresent(invitation ->
+            otpService.requestEmailVerificationOtp(invitation.getEmail(), invitation.getId()));
   }
 
   /**
@@ -40,18 +50,19 @@ public class EmailVerificationService {
   @Transactional
   public User verify(String email, String code) {
     String normalizedEmail = normalize(email);
-    otpService.verifyEmailVerificationOtp(normalizedEmail, code);
+    String invitationId = otpService.verifyEmailVerificationOtp(normalizedEmail, code);
 
     User user =
         userRepository
             .findWithAuthoritiesByEmailIgnoreCase(normalizedEmail)
+            .filter(candidate -> normalize(candidate.getEmail()).equals(normalizedEmail))
             .filter(candidate -> candidate.getEmailVerifiedAt() == null)
             .orElseThrow(InvalidOtpException::new);
 
     Invitation invitation =
         invitationRepository
-            .findFirstByEmailAndAcceptedAtIsNullAndRevokedAtIsNullOrderByCreatedAtDesc(
-                normalizedEmail)
+            .findByIdAndEmailAndAcceptedAtIsNullAndRevokedAtIsNull(
+                invitationId, normalizedEmail)
             .filter(pending -> pending.getExpiresAt().isAfter(Instant.now()))
             .orElseThrow(() -> new ConflictException("Invitation is no longer valid"));
 
@@ -72,14 +83,6 @@ public class EmailVerificationService {
     }
     membershipService.ensureMember(user, invitation.getOrganization(), invitation.getRole());
     return user;
-  }
-
-  private boolean isAwaitingVerification(String normalizedEmail) {
-    return userRepository
-            .findByEmailIgnoreCase(normalizedEmail)
-            .filter(user -> user.getEmailVerifiedAt() == null)
-            .isPresent()
-        && invitationRepository.existsByEmailAndAcceptedAtIsNullAndRevokedAtIsNull(normalizedEmail);
   }
 
   private static String normalize(String email) {

@@ -32,8 +32,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class InvitationServiceAcceptTest {
@@ -46,7 +44,6 @@ class InvitationServiceAcceptTest {
   @Mock private UserRepository userRepository;
   @Mock private OtpService otpService;
 
-  private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
   private InvitationService service;
 
   @BeforeEach
@@ -57,12 +54,12 @@ class InvitationServiceAcceptTest {
             emailTemplateService,
             new InvitationProperties(Duration.ofDays(7), "http://localhost/signup"),
             userRepository,
-            passwordEncoder,
             otpService);
   }
 
   private Invitation invitation() {
     return Invitation.builder()
+        .id("invite-1")
         .email(EMAIL)
         .organization(Organization.builder().name("Acme").build())
         .role(AppAuthority.ROLE_OWNER)
@@ -79,11 +76,11 @@ class InvitationServiceAcceptTest {
   }
 
   @Test
-  void createsUnverifiedUserWithHashedPasswordAndSendsOtp() {
+  void createsUnverifiedUserAndSendsOtp() {
     givenInvitation(invitation());
     when(userRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.empty());
 
-    AcceptInvitationResponse response = service.accept(TOKEN, "s3cret-password");
+    AcceptInvitationResponse response = service.accept(TOKEN);
 
     assertThat(response.email()).isEqualTo(EMAIL);
 
@@ -93,18 +90,15 @@ class InvitationServiceAcceptTest {
     assertThat(saved.getEmail()).isEqualTo(EMAIL);
     assertThat(saved.getEmailVerifiedAt()).isNull();
     assertThat(saved.getAuthorities()).isEmpty();
-    assertThat(saved.getPasswordHash()).isNotEqualTo("s3cret-password");
-    assertThat(passwordEncoder.matches("s3cret-password", saved.getPasswordHash())).isTrue();
     assertThat(Objects.requireNonNull(saved.getUserProfile()).getFirstName()).isEqualTo("Olivia");
-    verify(otpService).requestEmailVerificationOtp(any(), any());
+    verify(otpService).requestEmailVerificationOtp(EMAIL, "invite-1");
   }
 
   @Test
   void unknownToken() {
     when(invitationRepository.findByTokenHash(anyString())).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.accept(TOKEN, "s3cret-password"))
-        .isInstanceOf(ResourceNotFoundException.class);
+    assertThatThrownBy(() -> service.accept(TOKEN)).isInstanceOf(ResourceNotFoundException.class);
     verify(userRepository, never()).saveAndFlush(any());
   }
 
@@ -114,8 +108,7 @@ class InvitationServiceAcceptTest {
     invitation.setExpiresAt(Instant.now().minusSeconds(5));
     givenInvitation(invitation);
 
-    assertThatThrownBy(() -> service.accept(TOKEN, "s3cret-password"))
-        .isInstanceOf(ResourceNotFoundException.class);
+    assertThatThrownBy(() -> service.accept(TOKEN)).isInstanceOf(ResourceNotFoundException.class);
   }
 
   @Test
@@ -124,8 +117,7 @@ class InvitationServiceAcceptTest {
     invitation.setRevokedAt(Instant.now());
     givenInvitation(invitation);
 
-    assertThatThrownBy(() -> service.accept(TOKEN, "s3cret-password"))
-        .isInstanceOf(ResourceNotFoundException.class);
+    assertThatThrownBy(() -> service.accept(TOKEN)).isInstanceOf(ResourceNotFoundException.class);
   }
 
   @Test
@@ -134,8 +126,7 @@ class InvitationServiceAcceptTest {
     invitation.setMetadata(null);
     givenInvitation(invitation);
 
-    assertThatThrownBy(() -> service.accept(TOKEN, "s3cret-password"))
-        .isInstanceOf(ConflictException.class);
+    assertThatThrownBy(() -> service.accept(TOKEN)).isInstanceOf(ConflictException.class);
     verify(userRepository, never()).saveAndFlush(any());
   }
 
@@ -145,8 +136,7 @@ class InvitationServiceAcceptTest {
     invitation.setMetadata(Map.of("email", "someone-else@example.com"));
     givenInvitation(invitation);
 
-    assertThatThrownBy(() -> service.accept(TOKEN, "s3cret-password"))
-        .isInstanceOf(ConflictException.class);
+    assertThatThrownBy(() -> service.accept(TOKEN)).isInstanceOf(ConflictException.class);
   }
 
   @Test
@@ -156,26 +146,19 @@ class InvitationServiceAcceptTest {
         .thenReturn(
             Optional.of(User.builder().email(EMAIL).emailVerifiedAt(Instant.now()).build()));
 
-    assertThatThrownBy(() -> service.accept(TOKEN, "s3cret-password"))
-        .isInstanceOf(ConflictException.class);
+    assertThatThrownBy(() -> service.accept(TOKEN)).isInstanceOf(ConflictException.class);
     verify(userRepository, never()).saveAndFlush(any());
   }
 
   @Test
-  void retryOverwritesPasswordOfUnverifiedUser() {
+  void retryReusesUnverifiedUser() {
     givenInvitation(invitation());
-    User existing =
-        User.builder()
-            .email(EMAIL)
-            .passwordHash(passwordEncoder.encode("old-password"))
-            .authorities(new ArrayList<>())
-            .build();
+    User existing = User.builder().email(EMAIL).authorities(new ArrayList<>()).build();
     when(userRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(existing));
 
-    service.accept(TOKEN, "new-password-1");
+    service.accept(TOKEN);
 
     verify(userRepository).saveAndFlush(existing);
-    assertThat(passwordEncoder.matches("new-password-1", existing.getPasswordHash())).isTrue();
-    verify(otpService).requestEmailVerificationOtp(any(), any());
+    verify(otpService).requestEmailVerificationOtp(EMAIL, "invite-1");
   }
 }

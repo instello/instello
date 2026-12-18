@@ -25,13 +25,14 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
+@RequiredArgsConstructor
 public class InvitationService {
 
   static final String EMAIL_METADATA_KEY = "email";
@@ -43,23 +44,7 @@ public class InvitationService {
   private final EmailTemplateService emailTemplateService;
   private final InvitationProperties properties;
   private final UserRepository userRepository;
-  private final PasswordEncoder passwordEncoder;
   private final OtpService otpService;
-
-  public InvitationService(
-      InvitationRepository invitationRepository,
-      EmailTemplateService emailTemplateService,
-      InvitationProperties properties,
-      UserRepository userRepository,
-      PasswordEncoder passwordEncoder,
-      OtpService otpService) {
-    this.invitationRepository = invitationRepository;
-    this.emailTemplateService = emailTemplateService;
-    this.properties = properties;
-    this.userRepository = userRepository;
-    this.passwordEncoder = passwordEncoder;
-    this.otpService = otpService;
-  }
 
   @Transactional
   public Invitation createOwnerInvitation(
@@ -113,12 +98,14 @@ public class InvitationService {
    * retried.
    */
   @Transactional
-  public AcceptInvitationResponse accept(String token, String password) {
+  public AcceptInvitationResponse accept(String token) {
     Invitation invitation = findPending(token);
     String email = lockedEmail(invitation);
 
     User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
-    if (user != null && user.getEmailVerifiedAt() != null) {
+    if (user != null
+        && (user.getEmailVerifiedAt() != null
+            || !email.equals(user.getEmail().trim().toLowerCase(Locale.ROOT)))) {
       throw new ConflictException("An account with this email already exists");
     }
 
@@ -134,7 +121,6 @@ public class InvitationService {
               .user(user)
               .build());
     }
-    user.setPasswordHash(passwordEncoder.encode(password));
 
     try {
       userRepository.saveAndFlush(user);
@@ -142,7 +128,7 @@ public class InvitationService {
       throw new ConflictException("An account with this email already exists");
     }
 
-    otpService.requestEmailVerificationOtp(email, () -> true);
+    otpService.requestEmailVerificationOtp(email, invitation.getId());
 
     return new AcceptInvitationResponse(email);
   }
@@ -168,7 +154,9 @@ public class InvitationService {
   private static String lockedEmail(Invitation invitation) {
     Map<String, String> metadata = invitation.getMetadata();
     String email = metadata != null ? metadata.get(EMAIL_METADATA_KEY) : null;
-    if (email == null || email.isBlank() || !email.trim().equalsIgnoreCase(invitation.getEmail())) {
+    if (email == null
+        || email.isBlank()
+        || !email.trim().toLowerCase(Locale.ROOT).equals(invitation.getEmail())) {
       throw new ConflictException("Invitation is invalid, please ask for a new one");
     }
     return email.trim().toLowerCase(Locale.ROOT);

@@ -5,7 +5,6 @@ import in.instello.common.responses.ApiProblemDetails;
 import in.instello.common.responses.ApiProblemError;
 import in.instello.common.responses.ErrorCode;
 import in.instello.module.auth.otp.InvalidOtpException;
-import in.instello.module.auth.otp.OtpRateLimitException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -16,8 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.accept.InvalidApiVersionException;
 import org.springframework.web.accept.MissingApiVersionException;
@@ -63,46 +60,16 @@ public class GlobalExceptionHandler {
     return error(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN, ex.getMessage(), request);
   }
 
-  // Only raised after the password was proven correct (see SecurityConfiguration), so it is safe to
-  // disclose
-  @ExceptionHandler(DisabledException.class)
-  public ResponseEntity<ApiProblemDetails> handleDisabledException(
-      DisabledException ex, HttpServletRequest request) {
-    return error(
-        HttpStatus.FORBIDDEN,
-        ErrorCode.EMAIL_NOT_VERIFIED,
-        "Email address is not verified",
-        request);
-  }
-
-  @ExceptionHandler(BadCredentialsException.class)
-  public ResponseEntity<ApiProblemDetails> handleBadCredentialsException(
-      BadCredentialsException ex, HttpServletRequest request) {
-    return error(
-        HttpStatus.UNAUTHORIZED,
-        ErrorCode.INVALID_CREDENTIALS,
-        "Invalid email or password",
-        request);
-  }
-
-  @ExceptionHandler({OtpRateLimitException.class, RateLimitExceededException.class})
+  @ExceptionHandler(RateLimitExceededException.class)
   public ResponseEntity<ApiProblemDetails> handleRateLimitException(
-      RuntimeException ex, HttpServletRequest request) {
-    long retryAfterSeconds =
-        switch (ex) {
-          case OtpRateLimitException rateLimitException ->
-              rateLimitException.getRetryAfterSeconds();
-          case RateLimitExceededException rateLimitException ->
-              rateLimitException.getRetryAfterSeconds();
-          default -> throw new IllegalArgumentException("Unsupported rate limit exception", ex);
-        };
+      RateLimitExceededException ex, HttpServletRequest request) {
     return error(
         HttpStatus.TOO_MANY_REQUESTS,
         ErrorCode.RATE_LIMITED,
         ex.getMessage(),
         request,
         HttpHeaders.RETRY_AFTER,
-        String.valueOf(retryAfterSeconds));
+        String.valueOf(ex.getRetryAfterSeconds()));
   }
 
   @ExceptionHandler(InvalidApiVersionException.class)

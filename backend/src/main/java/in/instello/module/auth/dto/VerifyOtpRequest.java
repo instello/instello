@@ -1,9 +1,9 @@
-package in.instello.module.auth.admin.dto;
+package in.instello.module.auth.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
-public record AdminVerifyOtpRequest(
+public record VerifyOtpRequest(
     @NotBlank @Email String email,
     @NotBlank @Pattern(regexp = "\\d{6}", message = "must be a 6-digit code") String code) {}

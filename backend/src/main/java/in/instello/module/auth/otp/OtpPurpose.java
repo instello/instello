@@ -1,8 +1,7 @@
 package in.instello.module.auth.otp;
 
 public enum OtpPurpose {
-  ADMIN_LOGIN("admin_login"),
-  PASSWORD_RESET("password_reset"),
+  LOGIN("login"),
   EMAIL_VERIFICATION("email_verification");
 
   private final String key;

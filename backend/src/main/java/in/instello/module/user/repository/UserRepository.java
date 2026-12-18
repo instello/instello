@@ -1,6 +1,5 @@
 package in.instello.module.user.repository;
 
-import in.instello.module.user.entity.AppAuthority;
 import in.instello.module.user.entity.User;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -12,7 +11,4 @@ public interface UserRepository extends JpaRepository<User, String> {
 
   @EntityGraph(attributePaths = "authorities")
   Optional<User> findWithAuthoritiesByEmailIgnoreCase(String email);
-
-  Optional<User> findByEmailIgnoreCaseAndAuthorities_Authority(
-      String email, AppAuthority authority);
 }

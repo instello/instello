@@ -1,129 +1,63 @@
 package in.instello.module.auth.otp;
 
-import in.instello.module.user.entity.AppAuthority;
 import in.instello.module.user.entity.User;
 import in.instello.module.user.repository.UserRepository;
 import in.instello.notification.email.EmailTemplateService;
-import in.instello.redis.RedisService;
-import java.time.Duration;
 import java.util.Locale;
-import java.util.function.BooleanSupplier;
-import org.jspecify.annotations.Nullable;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class OtpService {
 
-  private static final Duration REQUEST_WINDOW = Duration.ofHours(1);
-
   private final OtpGenerator otpGenerator;
-  private final RedisService redisService;
+  private final OtpStore otpStore;
   private final UserRepository userRepository;
   private final EmailTemplateService emailTemplateService;
   private final OtpProperties properties;
 
-  public OtpService(
-      OtpGenerator otpGenerator,
-      RedisService redisService,
-      UserRepository userRepository,
-      EmailTemplateService emailTemplateService,
-      OtpProperties properties) {
-    this.otpGenerator = otpGenerator;
-    this.redisService = redisService;
-    this.userRepository = userRepository;
-    this.emailTemplateService = emailTemplateService;
-    this.properties = properties;
+  @Async("otpExecutor")
+  public void requestLoginOtp(String email) {
+    verifiedUser(normalize(email))
+        .ifPresent(user -> issue(OtpPurpose.LOGIN, user.getEmail(), user.getId()));
   }
 
-  public void requestAdminOtp(String email) {
+  public User verifyLoginOtp(String email, String code) {
     String normalizedEmail = normalize(email);
-    issue(OtpPurpose.ADMIN_LOGIN, normalizedEmail, () -> findAdmin(normalizedEmail) != null);
+    String userId = otpStore.consume(keyPrefix(OtpPurpose.LOGIN, normalizedEmail), code);
+    return verifiedUser(normalizedEmail)
+        .filter(user -> userId.equals(user.getId()))
+        .orElseThrow(InvalidOtpException::new);
   }
 
-  public User verifyAdminOtp(String email, String code) {
-    String normalizedEmail = normalize(email);
-    consume(OtpPurpose.ADMIN_LOGIN, normalizedEmail, code);
-
-    User admin = findAdmin(normalizedEmail);
-    if (admin == null) {
-      throw new InvalidOtpException();
-    }
-    return admin;
+  public void requestEmailVerificationOtp(String email, String invitationId) {
+    issue(OtpPurpose.EMAIL_VERIFICATION, email, invitationId);
   }
 
-  /**
-   * Issues an email-verification code. Rate limits are always enforced; the email is only sent when
-   * {@code shouldDeliver} returns true so callers cannot probe which accounts exist.
-   */
-  public void requestEmailVerificationOtp(String email, BooleanSupplier shouldDeliver) {
-    this.issue(OtpPurpose.EMAIL_VERIFICATION, normalize(email), shouldDeliver);
+  public String verifyEmailVerificationOtp(String email, String code) {
+    return otpStore.consume(keyPrefix(OtpPurpose.EMAIL_VERIFICATION, normalize(email)), code);
   }
 
-  /**
-   * Validates and consumes an email-verification code, throwing {@link InvalidOtpException}
-   * otherwise.
-   */
-  public void verifyEmailVerificationOtp(String email, String code) {
-    this.consume(OtpPurpose.EMAIL_VERIFICATION, normalize(email), code);
-  }
-
-  private void issue(OtpPurpose purpose, String normalizedEmail, BooleanSupplier shouldDeliver) {
-    String prefix = keyPrefix(purpose, normalizedEmail);
-
-    String cooldownKey = prefix + ":cooldown";
-    if (!redisService.setIfAbsent(cooldownKey, "1", properties.resendCooldown())) {
-      throw new OtpRateLimitException(retryAfter(cooldownKey));
-    }
-
-    String requestsKey = prefix + ":requests";
-    if (redisService.increment(requestsKey, REQUEST_WINDOW) > properties.maxRequestsPerHour()) {
-      throw new OtpRateLimitException(retryAfter(requestsKey));
-    }
-
-    if (!shouldDeliver.getAsBoolean()) {
-      return;
-    }
-
+  private void issue(OtpPurpose purpose, String email, String subject) {
     String code = otpGenerator.generate();
-    redisService.set(prefix + ":code", code, properties.ttl());
-    redisService.delete(prefix + ":attempts");
-    emailTemplateService.sendOtp(normalizedEmail, code, (int) properties.ttl().toMinutes());
-  }
-
-  private void consume(OtpPurpose purpose, String normalizedEmail, String code) {
-    String prefix = keyPrefix(purpose, normalizedEmail);
-    String codeKey = prefix + ":code";
-    String attemptsKey = prefix + ":attempts";
-    String requestsKey = prefix + ":requests";
-
-    String expected = redisService.get(codeKey).orElseThrow(InvalidOtpException::new);
-
-    if (!otpGenerator.verify(code, expected)) {
-      long attempts = redisService.increment(attemptsKey, properties.ttl());
-      if (attempts >= properties.maxVerifyAttempts()) {
-        redisService.delete(codeKey);
-        redisService.delete(attemptsKey);
-      }
-      throw new InvalidOtpException();
+    if (otpStore.issue(keyPrefix(purpose, normalize(email)), code, subject)) {
+      emailTemplateService.sendOtp(email, code, (int) properties.ttl().toMinutes());
     }
-
-    redisService.delete(codeKey);
-    redisService.delete(attemptsKey);
-    redisService.delete(requestsKey);
   }
 
-  private @Nullable User findAdmin(String normalizedEmail) {
+  private Optional<User> verifiedUser(String email) {
     return userRepository
-        .findByEmailIgnoreCaseAndAuthorities_Authority(normalizedEmail, AppAuthority.ROLE_ADMIN)
-        .orElse(null);
+        .findWithAuthoritiesByEmailIgnoreCase(email)
+        .filter(user -> normalize(user.getEmail()).equals(email))
+        .filter(user -> user.getEmailVerifiedAt() != null);
   }
 
-  private long retryAfter(String key) {
-    return Math.max(1, redisService.getRemainingExpiration(key));
-  }
-
-  private static String keyPrefix(OtpPurpose purpose, String normalizedEmail) {
-    return "otp:" + purpose.key() + ":" + normalizedEmail;
+  private String keyPrefix(OtpPurpose purpose, String normalizedEmail) {
+    // Keep the challenge and issuance counter in the same Redis Cluster slot.
+    return "otp:" + purpose.key() + ":{" + otpStore.identity(normalizedEmail) + "}";
   }
 
   private static String normalize(String email) {

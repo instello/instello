@@ -33,9 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class DevelopmentFoundationSeeder implements ApplicationRunner {
 
-  private static final String PASSWORD_HASH =
-      "$2y$10$6MwuaEyRNfOlOrkv8x/F8u9eZoklod/T1dRoQ.T6Ij0TDJuL1SEGK";
-
   private static final List<Fixture> FIXTURES =
       List.of(
           new Fixture(
@@ -150,12 +147,7 @@ public class DevelopmentFoundationSeeder implements ApplicationRunner {
   }
 
   private User createOwner(Fixture fixture, Faker faker) {
-    User owner =
-        User.builder()
-            .email(fixture.ownerEmail())
-            .passwordHash(PASSWORD_HASH)
-            .emailVerifiedAt(Instant.now())
-            .build();
+    User owner = User.builder().email(fixture.ownerEmail()).emailVerifiedAt(Instant.now()).build();
     owner.setAuthorities(
         List.of(Authority.builder().user(owner).authority(AppAuthority.ROLE_OWNER).build()));
     var name = faker.name();

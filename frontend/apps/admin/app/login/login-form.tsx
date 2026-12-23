@@ -1,5 +1,7 @@
 "use client"
 
+import { clearCsrfCache } from "@instello/api-client"
+import { useRequestOtp, useVerifyOtp } from "@instello/api-client/query"
 import { Button } from "@instello/ui/components/button"
 import {
   Card,
@@ -11,10 +13,10 @@ import {
 import { Field, FieldError, FieldLabel } from "@instello/ui/components/field"
 import { Input } from "@instello/ui/components/input"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@instello/ui/components/input-otp"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { SubmitEventHandler, useEffect, useState } from "react"
+import { type SubmitEventHandler, useEffect, useState } from "react"
 import { errorMessage } from "@/lib/auth"
-import { useRequestAdminOtp, useVerifyAdminOtp } from "@instello/api-client/query"
 
 const RESEND_COOLDOWN_SECONDS = 60
 const otpSlotClass =
@@ -22,8 +24,8 @@ const otpSlotClass =
 
 export function LoginForm() {
   const router = useRouter()
-  const requestAdminOtp = useRequestAdminOtp()
-  const verifyAdminOtp = useVerifyAdminOtp()
+  const requestOtp = useRequestOtp()
+  const verifyOtp = useVerifyOtp()
   const [step, setStep] = useState<"email" | "code">("email")
   const [email, setEmail] = useState("")
   const [code, setCode] = useState("")
@@ -40,7 +42,7 @@ export function LoginForm() {
     event.preventDefault()
     setError(null)
     try {
-      await requestAdminOtp.mutateAsync({ data: { email: email.trim() } })
+      await requestOtp.mutateAsync({ data: { email: email.trim() } })
       setStep("code")
       setSecondsLeft(RESEND_COOLDOWN_SECONDS)
     } catch (requestError) {
@@ -52,7 +54,8 @@ export function LoginForm() {
     event.preventDefault()
     setError(null)
     try {
-      await verifyAdminOtp.mutateAsync({ data: { email: email.trim(), code } })
+      await verifyOtp.mutateAsync({ data: { email: email.trim(), code } })
+      clearCsrfCache()
       router.replace("/")
       router.refresh()
     } catch (verifyError) {
@@ -63,7 +66,7 @@ export function LoginForm() {
   async function onResend() {
     setError(null)
     try {
-      await requestAdminOtp.mutateAsync({ data: { email: email.trim() } })
+      await requestOtp.mutateAsync({ data: { email: email.trim() } })
       setSecondsLeft(RESEND_COOLDOWN_SECONDS)
     } catch (requestError) {
       setError(errorMessage(requestError))
@@ -72,7 +75,9 @@ export function LoginForm() {
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-8 p-6">
-      {step === "email" ? <img src="/instello.svg" alt="Instello" className="h-auto w-40" /> : null}
+      {step === "email" ? (
+        <Image width={160} height={30} src="/instello.svg" alt="Instello" className="h-auto w-40" />
+      ) : null}
 
       {step === "email" ? (
         <form onSubmit={onRequestCode}>
@@ -95,8 +100,8 @@ export function LoginForm() {
                 />
                 <FieldError>{error}</FieldError>
               </Field>
-              <Button type="submit" className="h-10 w-full" disabled={requestAdminOtp.isPending}>
-                {requestAdminOtp.isPending ? "Sending code..." : "Continue"}
+              <Button type="submit" className="h-10 w-full" disabled={requestOtp.isPending}>
+                {requestOtp.isPending ? "Sending code..." : "Continue"}
               </Button>
             </CardContent>
           </Card>
@@ -138,7 +143,7 @@ export function LoginForm() {
                     type="button"
                     variant="link"
                     className="h-auto px-0"
-                    disabled={requestAdminOtp.isPending}
+                    disabled={requestOtp.isPending}
                     onClick={() => void onResend()}
                   >
                     Resend
@@ -148,9 +153,9 @@ export function LoginForm() {
               <Button
                 type="submit"
                 className="h-10 w-full"
-                disabled={verifyAdminOtp.isPending || code.length !== 6}
+                disabled={verifyOtp.isPending || code.length !== 6}
               >
-                {verifyAdminOtp.isPending ? "Verifying..." : "Verify & Continue"}
+                {verifyOtp.isPending ? "Verifying..." : "Verify & Continue"}
               </Button>
               <Button
                 type="button"

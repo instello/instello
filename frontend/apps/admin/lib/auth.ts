@@ -1,19 +1,12 @@
-import { ApiError } from "@instello/api-client"
+import { ApiError, type CurrentUserResponse } from "@instello/api-client"
 
-export type SessionUser = {
-  email?: string
-  authorities?: readonly string[]
-  profile?: { firstName?: string; lastName?: string }
-}
+export type SessionUser = CurrentUserResponse
 
 export function isAdmin(authorities: readonly string[] | undefined): boolean {
   return authorities?.includes("ROLE_ADMIN") ?? false
 }
 
-export function displayName(user: {
-  email?: string
-  profile?: { firstName?: string; lastName?: string }
-}): string {
+export function displayName(user: SessionUser): string {
   const name = [user.profile?.firstName, user.profile?.lastName].filter(Boolean).join(" ")
   return name || user.email || "Admin"
 }

@@ -10,5 +10,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next|v0.1|.*\\..*).*)"],
+  matcher: ["/((?!_next|v1/|.*\\..*).*)"],
 }

@@ -73,15 +73,15 @@ Copy `apps/institution/.env.example` to `.env.local` to change the root domain. 
 bun run api:generate
 ```
 
-`packages/api-client/versions.ts` is the only version list. It starts at `v0.1`, which reads `GET /api-docs/v0.1`. Import the fetch client from `@instello/api-client`, or pin a version with `@instello/api-client/v0.1`. TanStack Query hooks are `@instello/api-client/query` and `@instello/api-client/v0.1/query`. Requests use `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8080`) and send the session cookie. State-changing calls attach the CSRF token from `GET /v0.1/auth/csrf-token`. Render the hooks under a `QueryClientProvider`.
+`packages/api-client/versions.ts` is the only version list. It starts at `v1`, which reads `GET /api-docs/v1`. Import the fetch client from `@instello/api-client`, or pin a version with `@instello/api-client/v1`. TanStack Query hooks are `@instello/api-client/query` and `@instello/api-client/v1/query`. Browser requests default to the current origin. Admin proxies `/v1` to `API_BASE_URL` (default `http://localhost:8080`). State-changing calls attach the CSRF token from `GET /v1/auth/csrf-token`. Render the hooks under a `QueryClientProvider`.
 
 To add a version after the backend publishes it:
 
-1. Append `{ id: "v0.2", openApiPath: "/api-docs/v0.2" }` to `apiVersions`.
-2. Set `latestApiVersion` to `"v0.2"` if that version should be the package default.
+1. Append `{ id: "v2", openApiPath: "/api-docs/v2" }` to `apiVersions`.
+2. Set `latestApiVersion` to `"v2"` if that version should be the package default.
 3. Run `bun run api:generate`.
 
-The new client is imported as `@instello/api-client/v0.2`. Spec snapshots live in `packages/api-client/openapi/` and generated clients live in `packages/api-client/src/v0.1/` (and later version folders). Commit both.
+The new client is imported as `@instello/api-client/v2`. Spec snapshots live in `packages/api-client/openapi/` and generated clients live in `packages/api-client/src/v1/` (and later version folders). Commit both.
 
 ## Adding an app
 

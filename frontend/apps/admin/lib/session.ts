@@ -5,12 +5,12 @@ import { cookies } from "next/headers"
 import type { SessionUser } from "@/lib/auth"
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
-  const cookie = (await cookies()).toString()
-  if (!cookie.includes("JSESSIONID")) return null
+  const session = (await cookies()).get("JSESSIONID")
+  if (!session) return null
 
   try {
     const response = await currentUser({
-      headers: { cookie },
+      headers: { cookie: `JSESSIONID=${session.value}` },
       cache: "no-store",
     })
     return response.data

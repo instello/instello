@@ -1,1 +1,1 @@
-export * from "./v0.1/query"
+export * from "./v1/query"

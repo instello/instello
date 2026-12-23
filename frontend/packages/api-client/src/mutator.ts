@@ -29,9 +29,9 @@ export type BodyType<Body> = Body
 export function apiBaseUrl(): string {
   const configured =
     typeof window === "undefined"
-      ? (process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL)
-      : process.env.NEXT_PUBLIC_API_BASE_URL
-  return (configured ?? "http://localhost:8080").replace(/\/$/, "")
+      ? process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL
+      : process.env.NEXT_PUBLIC_API_BASE_URL || window.location.origin
+  return (configured || "http://localhost:8080").replace(/\/$/, "")
 }
 
 function isCsrfToken(body: unknown): body is CsrfToken {
@@ -43,7 +43,7 @@ function isCsrfToken(body: unknown): body is CsrfToken {
 function versionFromUrl(url: string): string {
   const pathname = new URL(url, apiBaseUrl()).pathname
   const match = /^\/(v[^/]+)/.exec(pathname)
-  return match?.[1] ?? "v0.1"
+  return match?.[1] ?? "v1"
 }
 
 async function readBody(response: Response): Promise<unknown> {

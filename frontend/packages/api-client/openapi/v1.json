@@ -1,0 +1,6426 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "description": "Copyright © 2026 Instello Technologies. All rights reserved.\nThis repository and its contents are proprietary. No license or other permission is granted to use,\nreproduce, modify, distribute, or create derivative works from any part of this repository without prior\nwritten permission from Instello Technologies, except as permitted by applicable law.\n\nThird-party components included in this repository may be subject to separate licenses and notices.\nTheir respective terms govern those components.\n",
+    "summary": "One Platform. Every Possibility.",
+    "title": "Instello API",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Dev server (uses test data)"
+    },
+    {
+      "url": "https://api.instello.in",
+      "description": "Production server (uses live data)"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Student management",
+      "name": "students"
+    },
+    {
+      "description": "Program management",
+      "name": "programs"
+    },
+    {
+      "description": "Accept an owner invitation and create an account",
+      "name": "organizations/invitations"
+    },
+    {
+      "description": "Users operations",
+      "name": "users"
+    },
+    {
+      "description": "Authentication operations for all users",
+      "name": "auth"
+    },
+    {
+      "description": "Program class management",
+      "name": "programClasses"
+    },
+    {
+      "description": "Verify an account email with a one-time code",
+      "name": "auth/email-verification"
+    },
+    {
+      "description": "Institution management",
+      "name": "institutions"
+    }
+  ],
+  "paths": {
+    "/v1/academic-patterns/{organizationId}": {
+      "get": {
+        "operationId": "listAcademicPatterns",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid or malformed request. The response code is VALIDATION_FAILED or BAD_REQUEST."
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error (INTERNAL_ERROR)."
+          }
+        },
+        "tags": [
+          "academicPatterns"
+        ]
+      },
+      "post": {
+        "operationId": "createAcademicPattern",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAcademicPatternRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademicPatternResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid or malformed request. The response code is VALIDATION_FAILED or BAD_REQUEST."
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error (INTERNAL_ERROR)."
+          }
+        },
+        "tags": [
+          "academicPatterns"
+        ]
+      }
+    },
+    "/v1/academic-patterns/{organizationId}/{patternId}": {
+      "delete": {
+        "operationId": "deleteAcademicPattern",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "patternId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid or malformed request. The response code is VALIDATION_FAILED or BAD_REQUEST."
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error (INTERNAL_ERROR)."
+          }
+        },
+        "tags": [
+          "academicPatterns"
+        ]
+      },
+      "get": {
+        "operationId": "getAcademicPattern",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "patternId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid or malformed request. The response code is VALIDATION_FAILED or BAD_REQUEST."
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error (INTERNAL_ERROR)."
+          }
+        },
+        "tags": [
+          "academicPatterns"
+        ]
+      },
+      "patch": {
+        "operationId": "updateAcademicPattern",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "patternId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAcademicPatternRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid or malformed request. The response code is VALIDATION_FAILED or BAD_REQUEST."
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            },
+            "description": "Unexpected server error (INTERNAL_ERROR)."
+          }
+        },
+        "tags": [
+          "academicPatterns"
+        ]
+      }
+    },
+    "/v1/access-requests": {
+      "get": {
+        "operationId": "list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "CONTACTED",
+                "APPROVED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Zero-based page index (0..N)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "description": "The size of the page to be returned",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "createdAt,DESC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseAccessRequestSummary"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "accessRequests"
+        ]
+      },
+      "post": {
+        "operationId": "submit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAccessRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAccessRequestResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "accessRequests"
+        ]
+      }
+    },
+    "/v1/access-requests/{id}": {
+      "get": {
+        "operationId": "get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "accessRequests"
+        ]
+      },
+      "patch": {
+        "operationId": "update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAccessRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "accessRequests"
+        ]
+      }
+    },
+    "/v1/access-requests/{id}/approve": {
+      "post": {
+        "operationId": "approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveAccessRequestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "accessRequests"
+        ]
+      }
+    },
+    "/v1/access-requests/{id}/reject": {
+      "post": {
+        "operationId": "reject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectAccessRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "accessRequests"
+        ]
+      }
+    },
+    "/v1/access-requests/{id}/resend-invitation": {
+      "post": {
+        "operationId": "resendInvitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestDetail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "accessRequests"
+        ]
+      }
+    },
+    "/v1/auth/csrf-token": {
+      "get": {
+        "operationId": "getCsrfToken",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "csrfToken",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CsrfToken"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfTokenResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/email-verification/otp": {
+      "post": {
+        "operationId": "emailVerificationResendOtp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "auth/email-verification"
+        ]
+      }
+    },
+    "/v1/auth/email-verification/verify": {
+      "post": {
+        "operationId": "emailVerificationVerifyOtp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "auth/email-verification"
+        ]
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/otp": {
+      "post": {
+        "operationId": "requestOtp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/verify-otp": {
+      "post": {
+        "operationId": "verifyOtp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/classes/{institution}/{program}": {
+      "get": {
+        "description": "List classes in a program",
+        "operationId": "listProgramClasses",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case-insensitive search by name or alias",
+            "example": "section",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Zero-based page index (0..N)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "description": "The size of the page to be returned",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "name,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseProgramClassResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programClasses"
+        ]
+      },
+      "post": {
+        "description": "Create a class in a program",
+        "operationId": "createProgramClass",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProgramClassRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProgramClassResponse"
+                }
+              }
+            },
+            "description": "Program class created"
+          }
+        },
+        "tags": [
+          "programClasses"
+        ]
+      }
+    },
+    "/v1/classes/{institution}/{program}/aliases/check": {
+      "get": {
+        "description": "Check whether a class alias is available in the program",
+        "operationId": "checkAlias",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramClassAliasAvailabilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramClassAliasAvailabilityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programClasses"
+        ]
+      }
+    },
+    "/v1/classes/{institution}/{program}/{class}": {
+      "get": {
+        "description": "Get a program class",
+        "operationId": "showProgramClass",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramClassResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programClasses"
+        ]
+      },
+      "patch": {
+        "description": "Update a program class name",
+        "operationId": "updateProgramClassName",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramClassNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProgramClassNameResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programClasses"
+        ]
+      }
+    },
+    "/v1/classes/{institution}/{program}/{class}/alias": {
+      "patch": {
+        "description": "Update a program class alias",
+        "operationId": "updateProgramClassAlias",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramClassAliasRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProgramClassAliasResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programClasses"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}": {
+      "get": {
+        "operationId": "listFaculty",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageable",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseFacultyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      },
+      "post": {
+        "operationId": "createFaculty",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFacultyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateFacultyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}/email/check": {
+      "get": {
+        "operationId": "checkEmail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacultyAvailabilityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}/inactive": {
+      "get": {
+        "operationId": "listInactiveFaculty",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageable",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseFacultyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}/primary-phone-number/check": {
+      "get": {
+        "operationId": "checkPrimaryPhoneNumber",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckPrimaryPhoneNumberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacultyAvailabilityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}/staff-id/check": {
+      "get": {
+        "operationId": "checkStaffId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckStaffIdRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacultyAvailabilityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}/{staff}": {
+      "get": {
+        "operationId": "showFaculty",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "staff",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacultyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      },
+      "patch": {
+        "operationId": "updateFaculty",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "staff",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFacultyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacultyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}/{staff}/activate": {
+      "patch": {
+        "operationId": "activateStaff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "staff",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivateFacultyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}/{staff}/deactivate": {
+      "patch": {
+        "operationId": "deactivateStaff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "staff",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivateFacultyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/faculty/{institution}/{staff}/staff-id": {
+      "patch": {
+        "operationId": "updateStaffId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "staff",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFacultyStaffIdRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateFacultyStaffIdResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Faculty"
+        ]
+      }
+    },
+    "/v1/institutions/{institution}": {
+      "get": {
+        "operationId": "getInstitution",
+        "parameters": [
+          {
+            "description": "Institution's `id` or `slug` or `code`",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstitutionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get an institution.",
+        "tags": [
+          "institutions"
+        ]
+      },
+      "patch": {
+        "operationId": "updateInstitutionDetails",
+        "parameters": [
+          {
+            "description": "Institution's `id` or `slug` or `code`",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInstitutionDetailsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstitutionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update institution basic details",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/v1/institutions/{institution}/slug": {
+      "patch": {
+        "operationId": "updateInstitutionSlug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInstitutionSlugRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstitutionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update institution's slug",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/v1/institutions/{organizationId}": {
+      "post": {
+        "operationId": "createInstitution",
+        "parameters": [
+          {
+            "description": "Organization `id`",
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstitutionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateInstitutionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Create an institution in organization",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/v1/organizations/invitations": {
+      "get": {
+        "operationId": "previewInvitation",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationPreviewResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "organizations/invitations"
+        ]
+      }
+    },
+    "/v1/organizations/invitations/accept": {
+      "post": {
+        "operationId": "acceptInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptInvitationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "organizations/invitations"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/subject-types": {
+      "get": {
+        "operationId": "listSubjectTypes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageable",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseSubjectTypeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "subjectType"
+        ]
+      },
+      "post": {
+        "operationId": "createSubjectType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubjectTypeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSubjectTypeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "subjectType"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/subject-types/archived": {
+      "get": {
+        "operationId": "listArchivedSubjectTypes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageable",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseSubjectTypeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "subjectType"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/subject-types/{subjectType}": {
+      "get": {
+        "operationId": "showSubjectType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subjectType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectTypeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "subjectType"
+        ]
+      },
+      "patch": {
+        "operationId": "updateName",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subjectType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubjectTypeNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectTypeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "subjectType"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/subject-types/{subjectType}/archive": {
+      "patch": {
+        "operationId": "archiveSubjectType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subjectType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectTypeArchiveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "subjectType"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/subject-types/{subjectType}/unarchive": {
+      "patch": {
+        "operationId": "unarchiveSubjectType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subjectType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectTypeArchiveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "subjectType"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/{program}/{academicStage}": {
+      "get": {
+        "operationId": "listProgramSubjects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "academicStage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageable",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseProgramSubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "ProgramSubject"
+        ]
+      },
+      "post": {
+        "operationId": "addProgramSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "academicStage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddProgramSubjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddProgramSubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "ProgramSubject"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/{program}/{academicStage}/listByScope-archived": {
+      "get": {
+        "operationId": "listArchivedProgramSubjects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "academicStage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageable",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseProgramSubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "ProgramSubject"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/{program}/{academicStage}/{id}": {
+      "get": {
+        "operationId": "showProgramSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "academicStage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramSubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "ProgramSubject"
+        ]
+      },
+      "patch": {
+        "operationId": "updateDescription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "academicStage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramSubjectDescriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramSubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "ProgramSubject"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/{program}/{academicStage}/{id}/archive": {
+      "patch": {
+        "operationId": "archiveProgramSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "academicStage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramSubjectArchiveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "ProgramSubject"
+        ]
+      }
+    },
+    "/v1/program-subjects/{institution}/{program}/{academicStage}/{id}/unarchive": {
+      "patch": {
+        "operationId": "unarchiveProgramSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "academicStage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramSubjectArchiveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "ProgramSubject"
+        ]
+      }
+    },
+    "/v1/programs/{institution}": {
+      "get": {
+        "description": "List programs in an institution. Returns active programs by default. Set archived to true to list archived programs only.",
+        "operationId": "listPrograms",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case-insensitive search by name or alias",
+            "example": "computer",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Set to true for archived programs or false for active programs. Defaults to false.",
+            "example": false,
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Zero-based page index (0..N)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "description": "The size of the page to be returned",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseProgramResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programs"
+        ]
+      },
+      "post": {
+        "description": "Create a program",
+        "operationId": "createProgram",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProgramRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProgramResponse"
+                }
+              }
+            },
+            "description": "Program created"
+          }
+        },
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/v1/programs/{institution}/aliases/check": {
+      "get": {
+        "description": "Check program alias availability",
+        "operationId": "checkProgramAlias",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramAliasAvailabilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramAliasAvailabilityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/v1/programs/{institution}/{program}": {
+      "get": {
+        "description": "Get a program",
+        "operationId": "showProgram",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programs"
+        ]
+      },
+      "patch": {
+        "description": "Update a program name",
+        "operationId": "updateProgramName",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/v1/programs/{institution}/{program}/alias": {
+      "patch": {
+        "description": "Update a program alias",
+        "operationId": "updateProgramAlias",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramAliasRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/v1/programs/{institution}/{program}/archive": {
+      "patch": {
+        "description": "Archive a program",
+        "operationId": "archiveProgram",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramArchiveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/v1/programs/{institution}/{program}/unarchive": {
+      "patch": {
+        "description": "Restore an archived program",
+        "operationId": "unarchiveProgram",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramArchiveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/v1/students/{institution}/usn/check": {
+      "post": {
+        "description": "Check whether a USN is available across the entire institution.",
+        "operationId": "checkUsn",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckUsnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckUsnResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      }
+    },
+    "/v1/students/{institution}/{program}/{class}": {
+      "get": {
+        "description": "List students in a program class. Set active to false to list inactive students. Defaults to active students.",
+        "operationId": "listStudents",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case-insensitive search by USN, name, or email",
+            "example": "ananya",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Set to true for active students or false for inactive students. Defaults to true.",
+            "example": true,
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Zero-based page index (0..N)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "description": "The size of the page to be returned",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1
+            }
+          },
+          {
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseStudentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      },
+      "post": {
+        "description": "Create a student in a program class",
+        "operationId": "createStudent",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateStudentResponse"
+                }
+              }
+            },
+            "description": "Student created"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      }
+    },
+    "/v1/students/{institution}/{program}/{class}/{usn}": {
+      "get": {
+        "description": "Get a student by ID or USN within a program class",
+        "operationId": "showStudent",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID or USN",
+            "example": "1AB26CS001",
+            "in": "path",
+            "name": "usn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      },
+      "patch": {
+        "description": "Update the supplied student details",
+        "operationId": "updateStudent",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID or USN",
+            "example": "1AB26CS001",
+            "in": "path",
+            "name": "usn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      }
+    },
+    "/v1/students/{institution}/{program}/{class}/{usn}/activate": {
+      "post": {
+        "description": "Activate a student in a program class",
+        "operationId": "activateStudent",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID or USN",
+            "example": "1AB26CS001",
+            "in": "path",
+            "name": "usn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentActivationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      }
+    },
+    "/v1/students/{institution}/{program}/{class}/{usn}/deactivate": {
+      "post": {
+        "description": "Deactivate a student in a program class",
+        "operationId": "deactivateStudent",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID or USN",
+            "example": "1AB26CS001",
+            "in": "path",
+            "name": "usn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentActivationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      }
+    },
+    "/v1/students/{institution}/{program}/{class}/{usn}/phones/{field}": {
+      "patch": {
+        "description": "Update one phone field. Send null to clear an optional number.",
+        "operationId": "updateStudentPhone",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID or USN",
+            "example": "1AB26CS001",
+            "in": "path",
+            "name": "usn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Phone field to update",
+            "example": "fatherPrimaryPhoneNumber",
+            "in": "path",
+            "name": "field",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "primaryPhoneNumber",
+                "secondaryPhoneNumber",
+                "fatherPrimaryPhoneNumber",
+                "fatherSecondaryPhoneNumber",
+                "motherPrimaryPhoneNumber",
+                "motherSecondaryPhoneNumber"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentPhoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      }
+    },
+    "/v1/students/{institution}/{program}/{class}/{usn}/usn": {
+      "patch": {
+        "description": "Update a student’s USN",
+        "operationId": "updateStudentUsn",
+        "parameters": [
+          {
+            "description": "Institution ID, slug, or code",
+            "example": "mahishmathi-polytechnic",
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program ID or alias",
+            "example": "computer-engineering",
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Program class ID or alias",
+            "example": "section-a",
+            "in": "path",
+            "name": "class",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID or USN",
+            "example": "1AB26CS001",
+            "in": "path",
+            "name": "usn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUsnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateUsnResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "students"
+        ]
+      }
+    },
+    "/v1/subjects-catalog/{institution}": {
+      "get": {
+        "operationId": "listSubjects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageable",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseSubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SubjectsCatalog"
+        ]
+      },
+      "post": {
+        "operationId": "createSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SubjectsCatalog"
+        ]
+      }
+    },
+    "/v1/subjects-catalog/{institution}/aliases/check": {
+      "get": {
+        "operationId": "checkSubjectAlias",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubjectAliasAvailabilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectAliasAvailabilityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SubjectsCatalog"
+        ]
+      }
+    },
+    "/v1/subjects-catalog/{institution}/archive": {
+      "get": {
+        "operationId": "listArchivedSubjects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageable",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseSubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SubjectsCatalog"
+        ]
+      }
+    },
+    "/v1/subjects-catalog/{institution}/{subject}": {
+      "get": {
+        "operationId": "showSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SubjectsCatalog"
+        ]
+      },
+      "patch": {
+        "operationId": "updateSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SubjectsCatalog"
+        ]
+      }
+    },
+    "/v1/subjects-catalog/{institution}/{subject}/archive": {
+      "patch": {
+        "operationId": "archiveSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectArchiveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SubjectsCatalog"
+        ]
+      }
+    },
+    "/v1/subjects-catalog/{institution}/{subject}/unarchive": {
+      "patch": {
+        "operationId": "unarchiveSubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "institution",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectArchiveResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SubjectsCatalog"
+        ]
+      }
+    },
+    "/v1/users/me": {
+      "get": {
+        "operationId": "currentUser",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "users"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcademicPatternResponse": {
+        "type": "object",
+        "properties": {
+          "canBeEdited": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "durationInYears": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcademicStageResponse"
+            }
+          },
+          "systemType": {
+            "type": "string",
+            "enum": [
+              "SEMESTER",
+              "ANNUAL"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AcademicStageResponse": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sequenceNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "yearNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AcceptInvitationRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "AcceptInvitationResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "AccessRequestDetail": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "adminNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "invitation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvitationInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "organization": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organizationName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "rejectionReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reviewedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONTACTED",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AccessRequestSummary": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "organizationName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONTACTED",
+              "APPROVED",
+              "REJECTED"
+            ]
+          }
+        }
+      },
+      "ActivateFacultyResponse": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AddProgramSubjectRequest": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectIdOrAlias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subjectTypeIdOrName": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "subjectIdOrAlias",
+          "subjectTypeIdOrName"
+        ]
+      },
+      "AddProgramSubjectResponse": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "AddressRequest": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name"
+          },
+          "lineOne": {
+            "type": "string",
+            "description": "Address line number one"
+          },
+          "lineTwo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "(optional) Address line number two if any"
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Six digits postal/zip code"
+          },
+          "state": {
+            "type": "string",
+            "description": "State name"
+          }
+        },
+        "required": [
+          "lineOne"
+        ]
+      },
+      "AddressResponse": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "lineOne": {
+            "type": "string"
+          },
+          "lineTwo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiProblemDetails": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "NOT_FOUND",
+              "CONFLICT",
+              "VALIDATION_FAILED",
+              "INVALID_CREDENTIALS",
+              "AUTHENTICATION_REQUIRED",
+              "FORBIDDEN",
+              "RATE_LIMITED",
+              "BAD_REQUEST",
+              "INTERNAL_ERROR"
+            ]
+          },
+          "errors": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ApiProblemError"
+            }
+          },
+          "instance": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiProblemError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      },
+      "ApproveAccessRequestRequest": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "organizationName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\+?[0-9 ()-]{7,20}$"
+          }
+        }
+      },
+      "CheckEmailRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckPrimaryPhoneNumberRequest": {
+        "type": "object",
+        "properties": {
+          "primaryPhoneNumber": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckStaffIdRequest": {
+        "type": "object",
+        "properties": {
+          "staffId": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckUsnRequest": {
+        "type": "object",
+        "properties": {
+          "usn": {
+            "type": "string",
+            "description": "USN unique within the institution. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+            "example": "1AB26CS001",
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "usn"
+        ]
+      },
+      "CheckUsnResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateAcademicPatternRequest": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "durationInYears": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 20,
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "systemType": {
+            "type": "string",
+            "enum": [
+              "SEMESTER",
+              "ANNUAL"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "systemType"
+        ]
+      },
+      "CreateAccessRequestRequest": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressRequest"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "organizationName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\+?[0-9 ()-]{7,20}$"
+          }
+        },
+        "required": [
+          "address",
+          "email",
+          "firstName",
+          "lastName",
+          "organizationName",
+          "phone"
+        ]
+      },
+      "CreateAccessRequestResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONTACTED",
+              "APPROVED",
+              "REJECTED"
+            ]
+          }
+        }
+      },
+      "CreateFacultyRequest": {
+        "type": "object",
+        "properties": {
+          "SecondaryPhoneNumber": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 0,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "address": {
+            "$ref": "#/components/schemas/AddressRequest"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "designation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0
+          },
+          "joinedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0
+          },
+          "primaryPhoneNumber": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 0,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "profilePhoto": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qualification": {
+            "type": "string",
+            "minLength": 1
+          },
+          "specialization": {
+            "type": "string",
+            "minLength": 1
+          },
+          "staffId": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "SecondaryPhoneNumber",
+          "address",
+          "dateOfBirth",
+          "designation",
+          "email",
+          "firstName",
+          "joinedDate",
+          "lastName",
+          "primaryPhoneNumber",
+          "qualification",
+          "specialization",
+          "staffId"
+        ]
+      },
+      "CreateFacultyResponse": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "staffId": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateInstitutionRequest": {
+        "type": "object",
+        "properties": {
+          "academicPatternId": {
+            "type": "string",
+            "description": "The Academic Pattern `id` adopted by institution",
+            "minLength": 1
+          },
+          "address": {
+            "$ref": "#/components/schemas/AddressRequest",
+            "description": "The institution's complete address"
+          },
+          "code": {
+            "type": "string",
+            "description": "The institution's unique code",
+            "example": "696",
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          },
+          "name": {
+            "type": "string",
+            "description": "The institution's display name",
+            "example": "Mahishmathi Polytechnic",
+            "minLength": 1
+          },
+          "slug": {
+            "type": "string",
+            "description": "The institution's url friendly short name",
+            "example": "mpt",
+            "maxLength": 63,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "academicPatternId",
+          "address",
+          "code",
+          "name",
+          "slug"
+        ]
+      },
+      "CreateInstitutionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateProgramClassRequest": {
+        "type": "object",
+        "properties": {
+          "academicStage": {
+            "type": "string",
+            "description": "Academic stage ID or alias in the institution’s academic pattern",
+            "example": "s1",
+            "minLength": 1
+          },
+          "alias": {
+            "type": "string",
+            "description": "Class alias, unique within the program. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+            "example": "section-a",
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          },
+          "name": {
+            "type": "string",
+            "description": "The program class's unique name inside program",
+            "maxLength": 30,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "academicStage",
+          "alias",
+          "name"
+        ]
+      },
+      "CreateProgramClassResponse": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateProgramRequest": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "Program alias. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+            "example": "computer-engineering",
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          },
+          "name": {
+            "type": "string",
+            "description": "Program display name",
+            "example": "Computer Engineering",
+            "maxLength": 60,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "alias",
+          "name"
+        ]
+      },
+      "CreateProgramResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateStudentRequest": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressRequest",
+            "description": "Student’s complete postal address"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Student’s email address",
+            "example": "ananya.rao@example.com",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "fatherName": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          },
+          "fatherPrimaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15,
+            "minLength": 10,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "fatherSecondaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15,
+            "minLength": 10,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Student’s given name",
+            "example": "Ananya",
+            "maxLength": 60,
+            "minLength": 0
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Student’s family name",
+            "example": "Rao",
+            "maxLength": 60,
+            "minLength": 0
+          },
+          "motherName": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          },
+          "motherPrimaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15,
+            "minLength": 10,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "motherSecondaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15,
+            "minLength": 10,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "primaryPhoneNumber": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 10,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "secondaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15,
+            "minLength": 10,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "usn": {
+            "type": "string",
+            "description": "USN unique within the institution. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+            "example": "1AB26CS001",
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "address",
+          "email",
+          "fatherName",
+          "firstName",
+          "lastName",
+          "motherName",
+          "primaryPhoneNumber",
+          "usn"
+        ]
+      },
+      "CreateStudentResponse": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "usn": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateSubjectRequest": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          },
+          "code": {
+            "type": "string"
+          },
+          "colorHash": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alias",
+          "code",
+          "colorHash",
+          "name"
+        ]
+      },
+      "CreateSubjectResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateSubjectTypeRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CreateSubjectTypeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CsrfToken": {
+        "type": "object",
+        "properties": {
+          "headerName": {
+            "type": "string"
+          },
+          "parameterName": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "CsrfTokenResponse": {
+        "type": "object",
+        "properties": {
+          "headerName": {
+            "type": "string"
+          },
+          "parameterName": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "CurrentUserResponse": {
+        "type": "object",
+        "properties": {
+          "authorities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ROLE_ADMIN",
+                "ROLE_OWNER",
+                "ROLE_USER"
+              ]
+            }
+          },
+          "email": {
+            "type": "string"
+          },
+          "emailVerifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Profile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "EmailOtpRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "FacultyAvailabilityResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FacultyResponse": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "address": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "designation": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inactivatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "joinedDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primaryPhoneNumber": {
+            "type": "string"
+          },
+          "profilePhoto": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qualification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secondaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specialization": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "staffId": {
+            "type": "string"
+          }
+        }
+      },
+      "InstitutionResponse": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "InvitationInfo": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACCEPTED",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          }
+        }
+      },
+      "InvitationPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "organizationName": {
+            "type": "string"
+          }
+        }
+      },
+      "OrganizationInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "OtpRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "PageResponseAccessRequestSummary": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessRequestSummary"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageResponseFacultyResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacultyResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageResponseProgramClassResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramClassResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageResponseProgramResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageResponseProgramSubjectResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramSubjectResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageResponseStudentResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageResponseSubjectResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubjectResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageResponseSubjectTypeResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubjectTypeResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Pageable": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ProgramAliasAvailabilityRequest": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "Program alias to check",
+            "example": "computer-engineering",
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "alias"
+        ]
+      },
+      "ProgramAliasAvailabilityResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "Whether the program alias is available",
+            "example": true
+          }
+        }
+      },
+      "ProgramArchiveResponse": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "type": "boolean",
+            "description": "Whether the program is archived after the operation",
+            "example": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ProgramClassAliasAvailabilityRequest": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "Class alias to check within the program",
+            "example": "section-a",
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "alias"
+        ]
+      },
+      "ProgramClassAliasAvailabilityResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "Whether the class alias is available within the program",
+            "example": true
+          }
+        }
+      },
+      "ProgramClassResponse": {
+        "type": "object",
+        "properties": {
+          "academicStage": {
+            "$ref": "#/components/schemas/AcademicStageResponse",
+            "description": "Academic stage assigned to this class"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "programId": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProgramResponse": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Whether the program is archived",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ProgramSubjectArchiveResponse": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "subjectTypeName": {
+            "type": "string"
+          }
+        }
+      },
+      "ProgramSubjectResponse": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "subjectCode": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "subjectTypeName": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "RejectAccessRequestRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "StudentActivationResponse": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "usn": {
+            "type": "string"
+          }
+        }
+      },
+      "StudentResponse": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "address": {
+            "$ref": "#/components/schemas/AddressResponse"
+          },
+          "classAlias": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fatherName": {
+            "type": "string"
+          },
+          "fatherPrimaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fatherSecondaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "institutionId": {
+            "type": "string"
+          },
+          "institutionName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "motherName": {
+            "type": "string"
+          },
+          "motherPrimaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motherSecondaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primaryPhoneNumber": {
+            "type": "string"
+          },
+          "profilePhoto": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "programAlias": {
+            "type": "string"
+          },
+          "programClassId": {
+            "type": "string"
+          },
+          "programId": {
+            "type": "string"
+          },
+          "programName": {
+            "type": "string"
+          },
+          "secondaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "usn": {
+            "type": "string"
+          }
+        }
+      },
+      "SubjectAliasAvailabilityRequest": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "alias"
+        ]
+      },
+      "SubjectAliasAvailabilityResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SubjectArchiveResponse": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SubjectResponse": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "archive": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "colorHash": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SubjectTypeArchiveResponse": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SubjectTypeResponse": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "type": "boolean"
+          },
+          "builtIn": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "programSubjectCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "UpdateAcademicPatternRequest": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "minLength": 0
+          }
+        }
+      },
+      "UpdateAccessRequestRequest": {
+        "type": "object",
+        "properties": {
+          "adminNotes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "PENDING",
+              "CONTACTED",
+              "APPROVED",
+              "REJECTED"
+            ]
+          }
+        }
+      },
+      "UpdateAddressRequest": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          },
+          "lineOne": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          },
+          "lineTwo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          },
+          "postalCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "[0-9]{6}"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          }
+        }
+      },
+      "UpdateFacultyRequest": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AddressRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dateOfBirth": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "designation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "(?s).*\\S.*"
+          },
+          "firstName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": "(?s).*\\S.*"
+          },
+          "joinedDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30,
+            "minLength": 0
+          },
+          "qualification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secondaryPhoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 15,
+            "minLength": 0,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          },
+          "specialization": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpdateFacultyStaffIdRequest": {
+        "type": "object",
+        "properties": {
+          "staffId": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "staffId"
+        ]
+      },
+      "UpdateFacultyStaffIdResponse": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "staffId": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateInstitutionDetailsRequest": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UpdateAddressRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          }
+        }
+      },
+      "UpdateInstitutionSlugRequest": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "New institution short url friendly slug",
+            "example": "mahishmathi-polytechnic",
+            "maxLength": 63,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      },
+      "UpdateProgramAliasRequest": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "New program alias. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+            "example": "computer-engineering",
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "alias"
+        ]
+      },
+      "UpdateProgramClassAliasRequest": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "New class alias, unique within the program. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+            "example": "section-a",
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "alias"
+        ]
+      },
+      "UpdateProgramClassAliasResponse": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateProgramClassNameRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New class name within the program",
+            "example": "Section A",
+            "maxLength": 30,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateProgramClassNameResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateProgramNameRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New program display name",
+            "example": "Computer Engineering",
+            "maxLength": 60,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateProgramSubjectDescriptionRequest": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateStudentPhoneRequest": {
+        "type": "object",
+        "properties": {
+          "phoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "New phone number. Send null to clear an optional number.",
+            "example": "9876543210",
+            "maxLength": 15,
+            "minLength": 10,
+            "pattern": "^(?:(?:\\+91|91|0)[ -]?)?[6-9]\\d{9}$"
+          }
+        },
+        "required": [
+          "phoneNumber"
+        ]
+      },
+      "UpdateStudentRequest": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "description": "Postal address fields to update. Omitted fields keep their current values.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UpdateAddressRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fatherName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          },
+          "firstName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          },
+          "motherName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60,
+            "minLength": 0,
+            "pattern": "(?Us).*\\S.*"
+          }
+        }
+      },
+      "UpdateSubjectRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "(?s).*\\S.*"
+          },
+          "colorHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "(?s).*\\S.*"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "(?s).*\\S.*"
+          }
+        }
+      },
+      "UpdateSubjectTypeNameRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateUsnRequest": {
+        "type": "object",
+        "properties": {
+          "usn": {
+            "type": "string",
+            "description": "USN unique within the institution. Use letters, digits, and hyphens, starting and ending with a letter or digit.",
+            "example": "1AB26CS001",
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+          }
+        },
+        "required": [
+          "usn"
+        ]
+      },
+      "UpdateUsnResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usn": {
+            "type": "string"
+          }
+        }
+      },
+      "VerifyEmailRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\d{6}"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "email"
+        ]
+      },
+      "VerifyOtpRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\d{6}"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "email"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "csrfHeader": {
+        "description": "CSRF token returned by the CSRF token endpoint.",
+        "in": "header",
+        "name": "X-CSRF-TOKEN",
+        "type": "apiKey"
+      },
+      "sessionCookie": {
+        "description": "Session cookie created after authentication.",
+        "in": "cookie",
+        "name": "JSESSIONID",
+        "type": "apiKey"
+      }
+    }
+  }
+}

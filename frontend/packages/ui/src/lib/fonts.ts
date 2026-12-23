@@ -1,7 +1,6 @@
-import { Geist_Mono, Roboto, Roboto_Slab } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 
-const fontHeading = Roboto_Slab({ subsets: ["latin"], variable: "--font-heading" })
-const fontSans = Roboto({ subsets: ["latin"], variable: "--font-sans" })
-const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
 
-export const fontVariables = [fontMono.variable, fontSans.variable, fontHeading.variable].join(" ")
+export const fontVariables = [sans.variable, mono.variable].join(" ")

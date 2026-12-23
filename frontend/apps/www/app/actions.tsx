@@ -2,7 +2,7 @@ import { buttonVariants } from "@instello/ui/components/button"
 import { cn } from "@instello/ui/lib/utils"
 import { IconArrowDown, IconArrowRight } from "@tabler/icons-react"
 
-const action = "group rounded-full h-11 gap-2 px-4 text-sm md:h-13 md:px-6 md:text-base"
+const action = "group h-11 gap-2 px-4 text-sm md:h-13 md:px-6 md:text-base"
 export function DemoLink({
   href,
   compact = false,
@@ -16,12 +16,9 @@ export function DemoLink({
     <a
       href={href}
       className={cn(
-        buttonVariants(),
+        buttonVariants({ variant: inverse ? "secondary" : "default" }),
         action,
         compact && "h-10 md:h-10 md:px-5 md:text-sm",
-        inverse
-          ? "bg-white text-neutral-950 hover:bg-neutral-200"
-          : "bg-neutral-900 text-white hover:bg-neutral-700",
       )}
     >
       Book a demo{" "}

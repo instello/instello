@@ -1,5 +1,4 @@
 import { buttonVariants } from "@instello/ui/components/button"
-import { cn } from "@instello/ui/lib/utils"
 import Link from "next/link"
 export function Brand() {
   return (
@@ -25,13 +24,7 @@ export function SiteHeader() {
         <a href="/#faq">FAQs</a>
         <a href="/#contact">Contact</a>
       </nav>
-      <Link
-        href="/access-request"
-        className={cn(
-          buttonVariants(),
-          "rounded-full bg-neutral-900 px-5 h-10 hover:bg-neutral-700",
-        )}
-      >
+      <Link href="/access-request" className={buttonVariants({ size: "lg" })}>
         Request access
       </Link>
     </header>

@@ -28,6 +28,7 @@ import {
   IconClipboardText,
   IconLogout,
 } from "@tabler/icons-react"
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { ReactNode } from "react"
@@ -45,8 +46,14 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <img src="/instello.svg" alt="Instello" className="h-5 w-auto" />
-            <Badge className="bg-primary/10 text-primary">God Mode</Badge>
+            <Image
+              width={109}
+              height={20}
+              src="/instello.svg"
+              alt="Instello"
+              className="h-5 w-auto"
+            />
+            <Badge variant="secondary">Admin</Badge>
           </div>
         </SidebarHeader>
         <SidebarContent>

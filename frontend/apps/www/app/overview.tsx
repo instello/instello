@@ -38,7 +38,7 @@ export function Overview() {
         {modules.map(([name], i) => (
           <Button
             variant="ghost"
-            className="h-13 w-full cursor-pointer justify-start px-5 text-base aria-pressed:bg-blue-50 aria-pressed:text-primary aria-pressed:after:ml-auto aria-pressed:after:content-['→']"
+            className="h-13 w-full cursor-pointer justify-start px-5 text-base aria-pressed:bg-accent aria-pressed:text-primary aria-pressed:after:ml-auto aria-pressed:after:content-['→']"
             type="button"
             key={name}
             aria-pressed={i === index}
@@ -48,10 +48,7 @@ export function Overview() {
           </Button>
         ))}
       </div>
-      <Card
-        className="justify-center rounded-3xl bg-violet-50 p-10 text-base leading-relaxed ring-0"
-        aria-live="polite"
-      >
+      <Card className="justify-center p-10" aria-live="polite">
         <h3 className="text-2xl font-medium tracking-tight">{modules[index]?.[1]}</h3>
         <p>{modules[index]?.[2]}</p>
       </Card>

@@ -19,9 +19,6 @@ import { type SubmitEventHandler, useEffect, useState } from "react"
 import { errorMessage } from "@/lib/auth"
 
 const RESEND_COOLDOWN_SECONDS = 60
-const otpSlotClass =
-  "size-12 border-background bg-muted text-base first:rounded-l-xl first:border-l last:rounded-r-xl"
-
 export function LoginForm() {
   const router = useRouter()
   const requestOtp = useRequestOtp()
@@ -80,8 +77,8 @@ export function LoginForm() {
       ) : null}
 
       {step === "email" ? (
-        <form onSubmit={onRequestCode}>
-          <Card className="w-full min-w-xs max-w-md">
+        <form className="w-full max-w-sm" onSubmit={onRequestCode}>
+          <Card>
             <CardHeader className="text-center">
               <CardTitle className="text-xl">Sign in</CardTitle>
               <CardDescription>Enter your admin email and we will send you a code.</CardDescription>
@@ -100,15 +97,15 @@ export function LoginForm() {
                 />
                 <FieldError>{error}</FieldError>
               </Field>
-              <Button type="submit" className="h-10 w-full" disabled={requestOtp.isPending}>
+              <Button type="submit" size="lg" className="w-full" disabled={requestOtp.isPending}>
                 {requestOtp.isPending ? "Sending code..." : "Continue"}
               </Button>
             </CardContent>
           </Card>
         </form>
       ) : (
-        <form onSubmit={onVerifyCode}>
-          <Card className="w-full min-w-xs max-w-md">
+        <form className="w-full max-w-sm" onSubmit={onVerifyCode}>
+          <Card>
             <CardHeader className="text-center">
               <CardTitle className="text-xl">Account verification</CardTitle>
               <CardDescription>
@@ -124,12 +121,12 @@ export function LoginForm() {
                   onChange={setCode}
                 >
                   <InputOTPGroup>
-                    <InputOTPSlot index={0} className={otpSlotClass} />
-                    <InputOTPSlot index={1} className={otpSlotClass} />
-                    <InputOTPSlot index={2} className={otpSlotClass} />
-                    <InputOTPSlot index={3} className={otpSlotClass} />
-                    <InputOTPSlot index={4} className={otpSlotClass} />
-                    <InputOTPSlot index={5} className={otpSlotClass} />
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
                   </InputOTPGroup>
                 </InputOTP>
                 <FieldError className="text-center">{error}</FieldError>
@@ -137,7 +134,7 @@ export function LoginForm() {
               <p className="text-center text-sm text-muted-foreground">
                 Didn't receive an email?{" "}
                 {secondsLeft > 0 ? (
-                  <span className="text-primary">Resend (in {secondsLeft}s)</span>
+                  <span className="text-link">Resend (in {secondsLeft}s)</span>
                 ) : (
                   <Button
                     type="button"
@@ -152,7 +149,8 @@ export function LoginForm() {
               </p>
               <Button
                 type="submit"
-                className="h-10 w-full"
+                size="lg"
+                className="w-full"
                 disabled={verifyOtp.isPending || code.length !== 6}
               >
                 {verifyOtp.isPending ? "Verifying..." : "Verify & Continue"}

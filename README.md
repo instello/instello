@@ -16,6 +16,7 @@ Instello helps academic teams move paperwork into digital workflows for managing
 | Admin | `frontend/apps/admin` | `http://localhost:3000` | Platform administration |
 | Organization | `frontend/apps/organization` | `http://localhost:3001` | Organization workspace |
 | Institution | `frontend/apps/institution` | `http://localhost:3002` | Institution experience, routed by institution slug |
+| WWW | `frontend/apps/www` | `http://localhost:3003` | Public marketing website |
 | Backend | `backend` | `http://localhost:8080` | Spring Boot API and supporting services |
 
 The backend provides organization and institution management, membership, invitations, access requests, authentication, and academic pattern APIs. The frontend apps share UI components and a versioned API client.

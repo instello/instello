@@ -1,6 +1,6 @@
 # Instello frontend
 
-Turborepo (Bun workspaces) with three Next.js apps sharing one shadcn/ui package.
+Turborepo (Bun workspaces) with four Next.js apps sharing one shadcn/ui package.
 The backend lives in `../backend`.
 
 | Workspace                    | Name                          | Port | Purpose                                                       |
@@ -8,6 +8,7 @@ The backend lives in `../backend`.
 | `apps/admin`                 | `@instello/admin`             | 3000 | Platform administration                                       |
 | `apps/organization`          | `@instello/organization`      | 3001 | Organization workspace                                        |
 | `apps/institution`           | `@instello/institution`       | 3002 | Per-institution app served on `<slug>.<root-domain>`          |
+| `apps/www`                   | `@instello/www`               | 3003 | Public marketing website                                     |
 | `packages/ui`                | `@instello/ui`                | -    | shadcn components, theme/globals, fonts, `cn()`               |
 | `packages/api-client`        | `@instello/api-client`        | -    | Versioned fetch client generated from the backend OpenAPI doc |
 | `packages/typescript-config` | `@instello/typescript-config` | -    | Shared `tsconfig` bases                                       |
@@ -26,6 +27,8 @@ bun run format     # Biome check --write
 bun run check      # lint + typecheck + build
 bun run dev --filter=@instello/admin   # a single app
 ```
+
+Run `bun run dev --filter=@instello/www` for the standalone marketing site. Owner access requests require the Spring API. Set `API_BASE_URL` before building if it differs from `http://localhost:8080`. Set `NEXT_PUBLIC_CONTACT_EMAIL` before building to override the default demo recipient (`hello@instello.in`).
 
 ## UI components
 

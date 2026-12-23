@@ -53,7 +53,10 @@ public class ProgramSubjectController {
   @GetMapping("/{id}")
   @Operation(operationId = "showProgramSubject")
   public ResponseEntity<ProgramSubjectResponse> show(
-      @PathVariable String institution, @PathVariable("id") String programSubjectId) {
+      @PathVariable String institution,
+      @PathVariable String program,
+      @PathVariable String academicStage,
+      @PathVariable("id") String programSubjectId) {
     return ResponseEntity.ok(programSubjectService.show(institution, programSubjectId));
   }
 
@@ -63,6 +66,8 @@ public class ProgramSubjectController {
       @RequestBody @Valid
           UpdateProgramSubjectDescriptionRequest updateProgramSubjectDescriptionRequest,
       @PathVariable String institution,
+      @PathVariable String program,
+      @PathVariable String academicStage,
       @PathVariable("id") String programSubjectId) {
     return ResponseEntity.ok(
         programSubjectService.updateDescription(
@@ -72,14 +77,20 @@ public class ProgramSubjectController {
   @PatchMapping("/{id}/archive")
   @Operation(operationId = "archiveProgramSubject")
   public ResponseEntity<ProgramSubjectArchiveResponse> archive(
-      @PathVariable String institution, @PathVariable("id") String programSubjectId) {
+      @PathVariable String institution,
+      @PathVariable String program,
+      @PathVariable String academicStage,
+      @PathVariable("id") String programSubjectId) {
     return ResponseEntity.ok(programSubjectService.archive(institution, programSubjectId));
   }
 
   @PatchMapping("/{id}/unarchive")
   @Operation(operationId = "unarchiveProgramSubject")
   public ResponseEntity<ProgramSubjectArchiveResponse> unarchive(
-      @PathVariable String institution, @PathVariable("id") String programSubjectId) {
+      @PathVariable String institution,
+      @PathVariable String program,
+      @PathVariable String academicStage,
+      @PathVariable("id") String programSubjectId) {
     return ResponseEntity.ok(programSubjectService.unarchive(institution, programSubjectId));
   }
 

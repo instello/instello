@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -64,6 +65,7 @@ public class AccessRequestController {
   public ResponseEntity<PageResponse<AccessRequestSummary>> list(
       @RequestParam(required = false) AccessRequestStatus status,
       @RequestParam(required = false) String search,
+      @ParameterObject
       @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
           Pageable pageable) {
     return ResponseEntity.ok(accessRequestService.list(status, search, pageable));

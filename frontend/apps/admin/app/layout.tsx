@@ -1,3 +1,4 @@
+import { instelloIcons } from "@instello/ui/components/instello-logo"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import "@instello/ui/globals.css"
@@ -7,6 +8,7 @@ import { cn } from "@instello/ui/lib/utils"
 import { Providers } from "./providers"
 
 export const metadata: Metadata = {
+  icons: instelloIcons,
   title: { default: "Instello Admin", template: "%s | Instello Admin" },
 }
 

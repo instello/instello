@@ -1,14 +1,11 @@
 import { buttonVariants } from "@instello/ui/components/button"
+import { InstelloLogo } from "@instello/ui/components/instello-logo"
 import Link from "next/link"
 export function Brand() {
   return (
-    <a
-      href="/"
-      className="flex items-center gap-1 text-2xl font-semibold tracking-tight md:text-3xl"
-    >
-      <span className="size-9 bg-[url('/icon.svg')] bg-contain bg-center bg-no-repeat" />
-      Instello
-    </a>
+    <Link href="/">
+      <InstelloLogo />
+    </Link>
   )
 }
 export function SiteHeader() {

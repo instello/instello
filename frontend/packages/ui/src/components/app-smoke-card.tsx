@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@instello/ui/components/card"
+import { InstelloLogo } from "@instello/ui/components/instello-logo"
 import type { ReactNode } from "react"
 
 type AppSmokeCardProps = {
@@ -23,6 +24,7 @@ function AppSmokeCard({ app, port, title, description, children }: AppSmokeCardP
     <main className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-md">
         <CardHeader>
+          <InstelloLogo compact />
           <div className="flex items-center gap-2">
             <Badge>{app}</Badge>
             <Badge variant="outline">:{port}</Badge>

@@ -66,7 +66,7 @@ public class AccessRequestController {
       @RequestParam(required = false) AccessRequestStatus status,
       @RequestParam(required = false) String search,
       @ParameterObject
-      @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
+          @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
           Pageable pageable) {
     return ResponseEntity.ok(accessRequestService.list(status, search, pageable));
   }

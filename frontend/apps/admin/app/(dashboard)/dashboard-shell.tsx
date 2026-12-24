@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@instello/ui/components/dropdown-menu"
+import { InstelloLogo } from "@instello/ui/components/instello-logo"
 import {
   Sidebar,
   SidebarContent,
@@ -28,7 +29,6 @@ import {
   IconClipboardText,
   IconLogout,
 } from "@tabler/icons-react"
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { ReactNode } from "react"
@@ -46,13 +46,7 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <Image
-              width={109}
-              height={20}
-              src="/instello.svg"
-              alt="Instello"
-              className="h-5 w-auto"
-            />
+            <InstelloLogo compact />
             <Badge variant="secondary">Admin</Badge>
           </div>
         </SidebarHeader>

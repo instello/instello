@@ -29,6 +29,9 @@ public class User {
   @Column(columnDefinition = "TIMESTAMP")
   private @Nullable Instant emailVerifiedAt;
 
+  @Column(name = "lock_timeout_minutes")
+  private @Nullable Integer lockTimeoutMinutes;
+
   @CreationTimestamp
   @Column(nullable = false, updatable = false)
   private Instant createdAt;

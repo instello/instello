@@ -2,6 +2,7 @@ import "server-only"
 
 import { ApiError, currentUser } from "@instello/api-client"
 import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 import type { SessionUser } from "@/lib/auth"
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
@@ -15,6 +16,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     })
     return response.data
   } catch (error) {
+    if (error instanceof ApiError && error.status === 423) redirect("/unlock")
     if (error instanceof ApiError && error.status === 401) return null
     throw new Error("Couldn't load your account")
   }

@@ -24,11 +24,16 @@ public class SecurityConfiguration {
       HttpSecurity http,
       SecurityContextRepository securityContextRepository,
       ApiAuthenticationEntryPoint authenticationEntryPoint,
+      ApplicationLock locks,
+      ApiErrorWriter errors,
       ApiAccessDeniedHandler accessDeniedHandler)
       throws Exception {
     return http.cors(Customizer.withDefaults())
         .csrf(Customizer.withDefaults())
         .securityContext(context -> context.securityContextRepository(securityContextRepository))
+        .addFilterBefore(
+            new ApplicationLockFilter(locks, errors),
+            org.springframework.security.web.access.intercept.AuthorizationFilter.class)
         .authorizeHttpRequests(
             auth ->
                 auth.requestMatchers("/error")

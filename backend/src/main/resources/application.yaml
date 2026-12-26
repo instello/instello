@@ -65,6 +65,9 @@ instello:
       - http://localhost:3001
       - http://localhost:3002
   auth:
+    webauthn:
+      rp-id: ${WEBAUTHN_RP_ID:localhost}
+      origin: ${WEBAUTHN_ORIGIN:http://localhost:3000}
     otp:
       hmac-key: ${OTP_HMAC_KEY:}
       ttl: 5m

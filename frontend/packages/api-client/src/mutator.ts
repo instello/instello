@@ -88,6 +88,9 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     credentials: "include",
   })
   const body = await readBody(response)
+  if (response.status === 423 && typeof window !== "undefined") {
+    window.dispatchEvent(new Event("instello:locked"))
+  }
   if (!response.ok) throw new ApiError(response.status, body)
 
   return {

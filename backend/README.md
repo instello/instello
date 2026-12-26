@@ -75,6 +75,12 @@ For new owners, accept the invitation with only its token. Submit the invitation
 
 Set `OTP_HMAC_KEY` to the same random secret (at least 32 bytes) on all replicas. Without it the process generates a temporary key, so restarting invalidates outstanding codes. Never commit the secret.
 
+### Application locking
+
+All authenticated sessions lock after 10 minutes without an activity signal by default. Register a passkey from the admin account menu within five minutes of login. Unlock requires device verification. Email codes only start a new login or verify an invitation. See [Application locking with WebAuthn](docs/application-lock.md) for browser setup, Redis transitions and testing.
+
+The backend uses Spring Security WebAuthn with WebAuthn4J. **Existing passkeys require re-registration** if they were saved without an attestation object. Follow the [upgrade steps](docs/application-lock.md#upgrading-an-existing-installation) before deployment.
+
 ### Use a session in an API client
 
 1. Call `GET /v1/auth/csrf-token` before sending the login or OTP request. Keep cookies enabled and send the returned `token` as `X-CSRF-TOKEN` on each POST.

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class SessionAuthenticator {
 
+  private final ApplicationLock locks;
   private final SecurityContextRepository securityContextRepository;
 
   /**
@@ -33,6 +34,7 @@ public class SessionAuthenticator {
 
     request.getSession(true);
     request.changeSessionId();
+    locks.start(request.getSession(), user);
 
     SecurityContext context = SecurityContextHolder.getContextHolderStrategy().createEmptyContext();
     context.setAuthentication(authentication);

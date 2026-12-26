@@ -37,6 +37,7 @@ class OtpLoginSecurityTest {
   private final EmailTemplateService mail = mock(EmailTemplateService.class);
   private final String email = UUID.randomUUID() + "@example.com";
   private OtpService service;
+  private ApplicationLock locks;
 
   @BeforeAll
   static void startRedis() {
@@ -55,6 +56,7 @@ class OtpLoginSecurityTest {
   @BeforeEach
   void setUp() {
     var template = new StringRedisTemplate(connection);
+    locks = new ApplicationLock(new RedisService(template));
     var config = new OtpProperties(Duration.ofMinutes(5), 5, 5);
     var generator = mock(OtpGenerator.class);
     when(generator.generate()).thenReturn("001234", "005678");
@@ -95,7 +97,8 @@ class OtpLoginSecurityTest {
     var request = new MockHttpServletRequest();
     var session = request.getSession();
     var oldId = session.getId();
-    new SessionAuthenticator(repository).authenticate(request, new MockHttpServletResponse(), user);
+    new SessionAuthenticator(locks, repository)
+        .authenticate(request, new MockHttpServletResponse(), user);
     assertThat(session.getId()).isNotEqualTo(oldId);
     SecurityContextHolder.clearContext();
     var next = new MockHttpServletRequest();
@@ -216,5 +219,62 @@ class OtpLoginSecurityTest {
       context.getBean(OtpService.class).requestLoginOtp(email);
       assertThat(worker.get(5, TimeUnit.SECONDS)).startsWith("otp-");
     }
+  }
+
+  @Test
+  void inactivityIsStickyAndOnlyFreshUnlockRestoresAccess() {
+    var session = new MockHttpServletRequest().getSession();
+    locks.start(session, User.builder().build());
+    assertThat(locks.status(session).timeoutMinutes()).isEqualTo(10);
+    assertThat(locks.settings(session, 1).timeoutMinutes()).isOne();
+    String key = "app-lock:" + session.getAttribute(ApplicationLock.class.getName());
+    var redis = new StringRedisTemplate(connection);
+    redis.opsForHash().put(key, "last", "1");
+    var expired = locks.activity(session);
+    assertThat(expired.locked()).isTrue();
+    assertThat(locks.settings(session, 60).timeoutMinutes()).isOne();
+    assertThat(locks.lock(session)).isEqualTo(expired);
+    assertThat(locks.unlock(session, expired).locked()).isFalse();
+    locks.lock(session);
+    assertThatThrownBy(() -> locks.unlock(session, expired))
+        .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+    assertThat(locks.status(session).locked()).isTrue();
+    redis.delete(key);
+    assertThatThrownBy(() -> locks.activity(session))
+        .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+  }
+
+  @Test
+  void lockedSessionRejectsProtectedRequestsButPermitsRecovery() throws Exception {
+    var request = new MockHttpServletRequest("GET", "/v1/users/me");
+    var session = request.getSession();
+    var repository = new HttpSessionSecurityContextRepository();
+    issue(AppAuthority.values()[0]);
+    new SessionAuthenticator(locks, repository)
+        .authenticate(
+            request, new MockHttpServletResponse(), service.verifyLoginOtp(email, "001234"));
+    locks.lock(session);
+    var filter =
+        new ApplicationLockFilter(
+            locks, new ApiErrorWriter(tools.jackson.databind.json.JsonMapper.builder().build()));
+    var chain = new org.springframework.mock.web.MockFilterChain();
+    var response = new MockHttpServletResponse();
+    filter.doFilter(request, response, chain);
+    assertThat(response.getStatus()).isEqualTo(423);
+    assertThat(response.getContentAsString()).contains("APPLICATION_LOCKED");
+    assertThat(chain.getRequest()).isNull();
+    request.setMethod("POST");
+    request.setRequestURI("/v1/auth/lock/activity");
+    response = new MockHttpServletResponse();
+    filter.doFilter(request, response, chain);
+    assertThat(response.getStatus()).isEqualTo(423);
+    request.setRequestURI("/v1/auth/unlock/options");
+    filter.doFilter(request, new MockHttpServletResponse(), chain);
+    assertThat(chain.getRequest()).isSameAs(request);
+    session.removeAttribute(ApplicationLock.class.getName());
+    response = new MockHttpServletResponse();
+    filter.doFilter(request, response, new org.springframework.mock.web.MockFilterChain());
+    assertThat(response.getStatus()).isEqualTo(401);
+    assertThat(request.getSession(false)).isNull();
   }
 }

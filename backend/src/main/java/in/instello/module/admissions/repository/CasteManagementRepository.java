@@ -1,6 +1,7 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.repository;
 
-import in.instello.module.admissions.CasteManagement.Status;
+import in.instello.module.admissions.entity.CasteManagement;
+import in.instello.module.admissions.entity.CasteManagement.Status;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

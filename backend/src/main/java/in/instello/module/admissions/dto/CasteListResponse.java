@@ -1,4 +1,4 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.dto;
 
 import java.util.List;
 import org.springframework.data.domain.Page;

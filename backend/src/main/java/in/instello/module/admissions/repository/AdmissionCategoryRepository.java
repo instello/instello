@@ -1,5 +1,6 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.repository;
 
+import in.instello.module.admissions.entity.AdmissionCategory;
 import in.instello.module.institution.entity.Institution;
 import java.util.List;
 import java.util.Optional;

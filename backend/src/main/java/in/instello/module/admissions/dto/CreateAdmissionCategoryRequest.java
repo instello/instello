@@ -1,4 +1,4 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;

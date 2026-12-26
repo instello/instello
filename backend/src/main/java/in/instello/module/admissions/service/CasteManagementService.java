@@ -1,9 +1,15 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.service;
 
 import in.instello.common.exceptions.ConflictException;
 import in.instello.common.exceptions.ResourceNotFoundException;
-import in.instello.module.admissions.CasteListResponse.StatusFilter;
-import in.instello.module.admissions.CasteManagement.Status;
+import in.instello.module.admissions.dto.CasteListResponse;
+import in.instello.module.admissions.dto.CasteListResponse.StatusFilter;
+import in.instello.module.admissions.dto.CasteResponse;
+import in.instello.module.admissions.dto.CreateCasteRequest;
+import in.instello.module.admissions.dto.UpdateCasteRequest;
+import in.instello.module.admissions.entity.CasteManagement;
+import in.instello.module.admissions.entity.CasteManagement.Status;
+import in.instello.module.admissions.repository.CasteManagementRepository;
 import java.util.List;
 import org.hibernate.exception.ConstraintViolationException;
 import org.jspecify.annotations.Nullable;

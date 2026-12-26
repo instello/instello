@@ -1,16 +1,11 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.entity;
 
 import in.instello.annotations.GeneratedCuid;
-import in.instello.module.academicPattern.entity.AcademicStage;
-import in.instello.module.institution.entity.Institution;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
@@ -22,35 +17,35 @@ import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.jspecify.annotations.Nullable;
 
 @Entity
+@Table(
+    name = "castes",
+    uniqueConstraints =
+        @UniqueConstraint(
+            name = CasteManagement.CATEGORY_NAME_CONSTRAINT,
+            columnNames = {"category", "name"}))
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
-@Table(
-    name = "admission_enrollment_types",
-    uniqueConstraints =
-        @UniqueConstraint(
-            name = "uk_enrollment_types_institution_name",
-            columnNames = {"institution_id", "name"}))
-public class AdmissionEntryType {
+public class CasteManagement {
+  public static final String CATEGORY_NAME_CONSTRAINT = "uk_castes_category_name";
+
   @Id
   @GeneratedCuid
   @Column(length = 24, nullable = false, updatable = false)
   private String id;
 
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "institution_id", nullable = false)
-  private Institution institution;
+  @Column(nullable = false)
+  private String category;
 
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "academic_stage_id", nullable = false)
-  private AcademicStage academicStage;
-
-  @Column(nullable = false, length = 200)
+  @Column(nullable = false)
   private String name;
+
+  private @Nullable String subName;
 
   @Builder.Default
   @Enumerated(EnumType.STRING)

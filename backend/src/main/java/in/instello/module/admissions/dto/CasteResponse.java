@@ -1,6 +1,7 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.dto;
 
-import in.instello.module.admissions.CasteManagement.Status;
+import in.instello.module.admissions.entity.CasteManagement;
+import in.instello.module.admissions.entity.CasteManagement.Status;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 

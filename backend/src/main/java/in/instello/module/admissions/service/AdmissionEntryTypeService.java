@@ -1,10 +1,15 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.service;
 
 import in.instello.common.exceptions.ConflictException;
 import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.module.academicPattern.entity.AcademicStage;
 import in.instello.module.academicPattern.repository.AcademicStageRepository;
-import in.instello.module.admissions.AdmissionEntryType.Status;
+import in.instello.module.admissions.dto.AdmissionEntryTypeResponse;
+import in.instello.module.admissions.dto.CreateAdmissionEntryTypeRequest;
+import in.instello.module.admissions.dto.UpdateAdmissionEntryTypeRequest;
+import in.instello.module.admissions.entity.AdmissionEntryType;
+import in.instello.module.admissions.entity.AdmissionEntryType.Status;
+import in.instello.module.admissions.repository.AdmissionEntryTypeRepository;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.institution.repository.InstitutionRepository;
 import java.util.List;

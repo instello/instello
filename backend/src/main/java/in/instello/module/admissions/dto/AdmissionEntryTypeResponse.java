@@ -1,6 +1,7 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.dto;
 
-import in.instello.module.admissions.AdmissionEntryType.Status;
+import in.instello.module.admissions.entity.AdmissionEntryType;
+import in.instello.module.admissions.entity.AdmissionEntryType.Status;
 import java.time.Instant;
 
 public record AdmissionEntryTypeResponse(

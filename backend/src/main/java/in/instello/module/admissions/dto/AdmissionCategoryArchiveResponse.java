@@ -1,5 +1,6 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.dto;
 
+import in.instello.module.admissions.entity.AdmissionCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record AdmissionCategoryArchiveResponse(

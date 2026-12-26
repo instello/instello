@@ -1,4 +1,4 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.entity;
 
 import in.instello.annotations.GeneratedCuid;
 import in.instello.module.institution.entity.Institution;

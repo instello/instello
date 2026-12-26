@@ -1,7 +1,13 @@
-package in.instello.module.admissions;
+package in.instello.module.admissions.controller;
 
 import in.instello.config.openApi.annotation.CommonErrorResponses;
-import in.instello.module.admissions.AdmissionCategoryService.CreateResult;
+import in.instello.module.admissions.dto.AdmissionCategoryArchiveResponse;
+import in.instello.module.admissions.dto.AdmissionCategoryResponse;
+import in.instello.module.admissions.dto.CreateAdmissionCategoryRequest;
+import in.instello.module.admissions.dto.UpdateAdmissionCategoryRequest;
+import in.instello.module.admissions.dto.UpdateAdmissionCategoryResponse;
+import in.instello.module.admissions.service.AdmissionCategoryService;
+import in.instello.module.admissions.service.AdmissionCategoryService.CreateResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import in.instello.module.academicPattern.service.AcademicPatternSeedService;
 import in.instello.module.academicPattern.service.AcademicPatternService;
 import in.instello.module.academicPattern.service.AcademicStageService;
+import in.instello.module.academicYear.AcademicYearService;
 import in.instello.module.institution.InstitutionService;
 import in.instello.module.organization.OrganizationMembershipService;
 import in.instello.module.organization.OrganizationService;
@@ -40,6 +41,7 @@ import org.springframework.test.context.ActiveProfiles;
   AcademicPatternService.class,
   AcademicStageService.class,
   InstitutionService.class,
+  AcademicYearService.class,
   OrganizationMembershipService.class,
   OrganizationService.class,
   ProgramDevelopmentSeeder.class,

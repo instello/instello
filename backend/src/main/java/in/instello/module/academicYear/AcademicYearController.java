@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -56,6 +57,7 @@ public class AcademicYearController {
               + " Page numbers start at zero. Sort by createdAt.")
   @ApiResponse(responseCode = "200", useReturnTypeSchema = true, description = "Academic year page")
   public ResponseEntity<PageResponse<AcademicYearResponse>> list(
+      @AuthenticationPrincipal String email,
       @Parameter(description = "Institution ID, slug, or code", example = "ks-polyetchnic")
           @PathVariable
           String institution,
@@ -66,7 +68,8 @@ public class AcademicYearController {
           @RequestParam(required = false)
           @Nullable String search,
       @ParameterObject @SanitizePageable(SortProfile.ACADEMIC_YEAR) Pageable pageable) {
-    return ResponseEntity.ok(academicYearService.list(institution, status, search, pageable));
+    return ResponseEntity.ok(
+        academicYearService.list(email, institution, status, search, pageable));
   }
 
   @GetMapping("/{academicYear}")
@@ -78,21 +81,22 @@ public class AcademicYearController {
       useReturnTypeSchema = true,
       description = "Academic year found")
   public ResponseEntity<AcademicYearResponse> get(
+      @AuthenticationPrincipal String email,
       @Parameter(description = "Institution ID, slug, or code", example = "ks-polyetchnic")
           @PathVariable
           String institution,
       @Parameter(description = "Academic year ID, year number, or label", example = "2027")
           @PathVariable
           String academicYear) {
-    return ResponseEntity.ok(academicYearService.get(institution, academicYear));
+    return ResponseEntity.ok(academicYearService.get(email, institution, academicYear));
   }
 
   @PatchMapping("/{academicYear}")
   @Operation(
       operationId = "updateAcademicYear",
       description =
-          "Update the supplied label or dates. When changing dates, both resulting dates must"
-              + " be in the future and the end date must follow the start date.")
+          "Update the supplied label or dates. Date ranges must not overlap,"
+              + " and the end date must follow the start date.")
   @ApiResponse(
       responseCode = "200",
       useReturnTypeSchema = true,
@@ -105,6 +109,7 @@ public class AcademicYearController {
               mediaType = "application/problem+json",
               schema = @Schema(implementation = ApiProblemDetails.class)))
   public ResponseEntity<UpdateAcademicYearResponse> update(
+      @AuthenticationPrincipal String email,
       @Parameter(description = "Institution ID, slug, or code", example = "ks-polyetchnic")
           @PathVariable
           String institution,
@@ -113,7 +118,7 @@ public class AcademicYearController {
           String academicYear,
       @Valid @RequestBody UpdateAcademicYearRequest updateAcademicYearRequest) {
     return ResponseEntity.ok(
-        academicYearService.update(institution, academicYear, updateAcademicYearRequest));
+        academicYearService.update(email, institution, academicYear, updateAcademicYearRequest));
   }
 
   @PostMapping("/{academicYear}/complete")
@@ -134,12 +139,13 @@ public class AcademicYearController {
               mediaType = "application/problem+json",
               schema = @Schema(implementation = ApiProblemDetails.class)))
   public ResponseEntity<CompleteAcademicYearResponse> complete(
+      @AuthenticationPrincipal String email,
       @Parameter(description = "Institution ID, slug, or code", example = "ks-polyetchnic")
           @PathVariable
           String institution,
       @Parameter(description = "Active academic year ID, year number, or label", example = "2026")
           @PathVariable
           String academicYear) {
-    return ResponseEntity.ok(academicYearService.complete(institution, academicYear));
+    return ResponseEntity.ok(academicYearService.complete(email, institution, academicYear));
   }
 }

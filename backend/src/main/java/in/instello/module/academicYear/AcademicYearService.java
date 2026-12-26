@@ -4,6 +4,7 @@ import static org.apache.logging.log4j.util.Strings.trimToNull;
 
 import in.instello.common.exceptions.BadRequestException;
 import in.instello.common.exceptions.ConflictException;
+import in.instello.common.exceptions.ForbiddenException;
 import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.common.responses.PageResponse;
 import in.instello.module.academicYear.dto.AcademicYearResponse;
@@ -12,11 +13,13 @@ import in.instello.module.academicYear.dto.UpdateAcademicYearRequest;
 import in.instello.module.academicYear.dto.UpdateAcademicYearResponse;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.institution.repository.InstitutionRepository;
+import in.instello.module.organization.repository.OrganizationMemberRepository;
+import in.instello.module.user.entity.AppAuthority;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -28,33 +31,41 @@ import org.springframework.transaction.annotation.Transactional;
 public class AcademicYearService {
 
   private static final ZoneId CALENDAR_ZONE = ZoneId.of("Asia/Kolkata");
-  private static final int MAX_PAGE_SIZE = 100;
-  private static final Set<String> SORTABLE_FIELDS =
-      Set.of("id", "academicYear", "label", "createdAt");
-
   private final InstitutionRepository institutionRepository;
   private final AcademicYearRepository academicYearRepository;
 
+  private final OrganizationMemberRepository members;
+
   public AcademicYearService(
-      InstitutionRepository institutionRepository, AcademicYearRepository academicYearRepository) {
+      OrganizationMemberRepository members,
+      InstitutionRepository institutionRepository,
+      AcademicYearRepository academicYearRepository) {
+    this.members = members;
     this.institutionRepository = institutionRepository;
     this.academicYearRepository = academicYearRepository;
   }
 
   public void initialize(Institution institution) {
-    int currentYear = LocalDate.now(CALENDAR_ZONE).getYear();
-    institution.setAcademicYear(
-        List.of(
-            buildAcademicYear(institution, currentYear, AcademicYear.Status.ACTIVE),
-            buildAcademicYear(institution, currentYear + 1, AcademicYear.Status.UPCOMING)));
+    if (institution.getAcademicYear() != null && !institution.getAcademicYear().isEmpty()) return;
+    LocalDate today = LocalDate.now(CALENDAR_ZONE);
+    int currentYear = today.getMonthValue() < 6 ? today.getYear() - 1 : today.getYear();
+    List<AcademicYear> years = new ArrayList<>();
+    int duration = institution.getAcademicPattern().getDurationInYears();
+    for (int year = currentYear - duration + 1; year < currentYear; year++) {
+      years.add(buildAcademicYear(institution, year, AcademicYear.Status.COMPLETED));
+    }
+    years.add(buildAcademicYear(institution, currentYear, AcademicYear.Status.ACTIVE));
+    years.add(buildAcademicYear(institution, currentYear + 1, AcademicYear.Status.UPCOMING));
+    institution.setAcademicYear(years);
   }
 
   public PageResponse<AcademicYearResponse> list(
+      String email,
       String institutionIdentifier,
       AcademicYear.@Nullable Status status,
       @Nullable String search,
       Pageable pageable) {
-    Institution institution = findInstitution(institutionIdentifier);
+    Institution institution = findInstitution(institutionIdentifier, email, false);
     Specification<AcademicYear> filter =
         (root, query, cb) -> cb.equal(root.get("institution"), institution);
 
@@ -83,17 +94,19 @@ public class AcademicYearService {
         academicYearRepository.findAll(filter, pageable).map(AcademicYearResponse::from));
   }
 
-  public AcademicYearResponse get(String institutionIdentifier, String academicYearIdentifier) {
-    Institution institution = findInstitution(institutionIdentifier);
+  public AcademicYearResponse get(
+      String email, String institutionIdentifier, String academicYearIdentifier) {
+    Institution institution = findInstitution(institutionIdentifier, email, false);
     return AcademicYearResponse.from(findAcademicYear(institution, academicYearIdentifier));
   }
 
   @Transactional
   public UpdateAcademicYearResponse update(
+      String email,
       String institutionIdentifier,
       String academicYearIdentifier,
       UpdateAcademicYearRequest updateAcademicYearRequest) {
-    Institution institution = findAndLockInstitution(institutionIdentifier);
+    Institution institution = findAndLockInstitution(institutionIdentifier, email);
     AcademicYear year = findAcademicYear(institution, academicYearIdentifier);
 
     String label = year.getLabel();
@@ -101,7 +114,7 @@ public class AcademicYearService {
     if (requestedLabel != null) {
       label = requestedLabel.toLowerCase(Locale.ROOT);
       if (!label.equals(year.getLabel())
-          && academicYearRepository.existsByInstitutionAndLabelAndIdNot(
+          && academicYearRepository.existsByInstitutionAndLabelIgnoreCaseAndIdNot(
               institution, label, year.getId())) {
         throw new ConflictException("label is already used by another academic year");
       }
@@ -112,7 +125,9 @@ public class AcademicYearService {
     LocalDate startDate = requestedStartDate == null ? year.getStartDate() : requestedStartDate;
     LocalDate endDate = requestedEndDate == null ? year.getEndDate() : requestedEndDate;
     if (requestedStartDate != null || requestedEndDate != null) {
-      validateDates(startDate, endDate);
+      if (!endDate.isAfter(startDate))
+        throw new BadRequestException("endDate must be after startDate");
+      checkOverlap(institution, year.getAcademicYear(), startDate, endDate);
     }
 
     year.setLabel(label);
@@ -131,9 +146,8 @@ public class AcademicYearService {
 
   @Transactional
   public CompleteAcademicYearResponse complete(
-      String institutionIdentifier, String academicYearIdentifier) {
-    Institution institution = findAndLockInstitution(institutionIdentifier);
-    String institutionId = institution.getId();
+      String email, String institutionIdentifier, String academicYearIdentifier) {
+    Institution institution = findAndLockInstitution(institutionIdentifier, email);
 
     AcademicYear active = findAcademicYear(institution, academicYearIdentifier);
     if (active.getStatus() != AcademicYear.Status.ACTIVE) {
@@ -163,10 +177,12 @@ public class AcademicYearService {
     int nextYear = Math.addExact(upcoming.getAcademicYear(), 1);
     AcademicYear next = buildAcademicYear(institution, nextYear, AcademicYear.Status.UPCOMING);
     if (academicYearRepository.existsByInstitutionAndAcademicYear(institution, nextYear)
-        || academicYearRepository.existsByInstitutionAndLabel(institution, next.getLabel())) {
+        || academicYearRepository.existsByInstitutionAndLabelIgnoreCase(
+            institution, next.getLabel())) {
       throw new ConflictException("The next academic year or its label already exists");
     }
 
+    checkOverlap(institution, nextYear, next.getStartDate(), next.getEndDate());
     active.setStatus(AcademicYear.Status.COMPLETED);
     upcoming.setStatus(AcademicYear.Status.ACTIVE);
     academicYearRepository.save(next);
@@ -195,8 +211,8 @@ public class AcademicYearService {
         .academicYear(year)
         .label(label)
         .status(status)
-        .startDate(startDate.atStartOfDay(CALENDAR_ZONE).toLocalDate())
-        .endDate(nextStartDate.atStartOfDay(CALENDAR_ZONE).toLocalDate())
+        .startDate(startDate)
+        .endDate(nextStartDate.minusDays(1))
         .build();
   }
 
@@ -208,16 +224,9 @@ public class AcademicYearService {
     }
   }
 
-  private static void validateDates(@Nullable LocalDate startDate, @Nullable LocalDate endDate) {
-    LocalDate now = LocalDate.now();
-    if (startDate == null || !startDate.isAfter(now)) {
-      throw new BadRequestException("startDate must be in the future");
-    }
-    if (endDate == null || !endDate.isAfter(now)) {
-      throw new BadRequestException("endDate must be in the future");
-    }
-    if (!endDate.isAfter(startDate)) {
-      throw new BadRequestException("endDate must be after startDate");
+  private void checkOverlap(Institution institution, int year, LocalDate start, LocalDate end) {
+    if (academicYearRepository.overlaps(institution, year, start, end)) {
+      throw new ConflictException("Academic year dates overlap another year");
     }
   }
 
@@ -227,14 +236,21 @@ public class AcademicYearService {
         .orElseThrow(() -> new ResourceNotFoundException("Academic year not found"));
   }
 
-  private Institution findInstitution(String institutionidentifier) {
-    return institutionRepository
-        .findByIdentifier(institutionidentifier)
-        .orElseThrow(() -> new ResourceNotFoundException("Institution not found"));
+  private Institution findInstitution(String institutionidentifier, String email, boolean write) {
+    Institution institution =
+        institutionRepository
+            .findByIdentifier(institutionidentifier)
+            .orElseThrow(() -> new ResourceNotFoundException("Institution not found"));
+    if (!members.existsByUser_EmailIgnoreCaseAndOrganization_IdAndRole(
+            email, institution.getOrganization().getId(), AppAuthority.ROLE_OWNER)
+        && (write || !academicYearRepository.hasMember(institution, email))) {
+      throw new ForbiddenException("You do not have access to this academic calendar");
+    }
+    return institution;
   }
 
-  private Institution findAndLockInstitution(String institutionIdentifier) {
-    Institution institution = findInstitution(institutionIdentifier);
+  private Institution findAndLockInstitution(String institutionIdentifier, String email) {
+    Institution institution = findInstitution(institutionIdentifier, email, true);
     return academicYearRepository
         .lockInstitution(institution)
         .orElseThrow(() -> new ResourceNotFoundException("Institution not found"));

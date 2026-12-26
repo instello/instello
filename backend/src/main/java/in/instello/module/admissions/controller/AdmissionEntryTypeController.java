@@ -1,9 +1,9 @@
 package in.instello.module.admissions.controller;
 
 import in.instello.config.openApi.annotation.CommonErrorResponses;
-import in.instello.module.admissions.dto.AdmissionEntryTypeResponse;
-import in.instello.module.admissions.dto.CreateAdmissionEntryTypeRequest;
-import in.instello.module.admissions.dto.UpdateAdmissionEntryTypeRequest;
+import in.instello.module.admissions.dto.entryType.AdmissionEntryTypeResponse;
+import in.instello.module.admissions.dto.entryType.CreateAdmissionEntryTypeRequest;
+import in.instello.module.admissions.dto.entryType.UpdateAdmissionEntryTypeRequest;
 import in.instello.module.admissions.service.AdmissionEntryTypeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

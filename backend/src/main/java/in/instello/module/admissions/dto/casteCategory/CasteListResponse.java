@@ -1,4 +1,4 @@
-package in.instello.module.admissions.dto;
+package in.instello.module.admissions.dto.casteCategory;
 
 import java.util.List;
 import org.springframework.data.domain.Page;

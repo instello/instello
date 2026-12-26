@@ -1,4 +1,4 @@
-package in.instello.module.admissions.dto;
+package in.instello.module.admissions.dto.casteCategory;
 
 import in.instello.module.admissions.entity.AdmissionCasteCategory;
 import in.instello.module.admissions.entity.AdmissionCasteCategory.Status;

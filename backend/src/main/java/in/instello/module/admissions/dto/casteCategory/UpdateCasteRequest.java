@@ -1,4 +1,4 @@
-package in.instello.module.admissions.dto;
+package in.instello.module.admissions.dto.casteCategory;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;

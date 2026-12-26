@@ -1,4 +1,4 @@
-package in.instello.module.admissions.dto;
+package in.instello.module.admissions.dto.entryType;
 
 import in.instello.module.admissions.entity.AdmissionEntryType;
 import in.instello.module.admissions.entity.AdmissionEntryType.Status;

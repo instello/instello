@@ -1,4 +1,4 @@
-package in.instello.module.admissions.dto;
+package in.instello.module.admissions.dto.category;
 
 import in.instello.module.admissions.entity.AdmissionCategory;
 import io.swagger.v3.oas.annotations.media.Schema;

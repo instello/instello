@@ -6,7 +6,7 @@ import in.instello.module.admissions.dto.CasteListResponse.StatusFilter;
 import in.instello.module.admissions.dto.CasteResponse;
 import in.instello.module.admissions.dto.CreateCasteRequest;
 import in.instello.module.admissions.dto.UpdateCasteRequest;
-import in.instello.module.admissions.service.CasteManagementService;
+import in.instello.module.admissions.service.AdmissionCasteCategoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -30,12 +30,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/castes")
-@Tag(name = "castes", description = "Caste management")
+@Tag(name = "castes", description = "Admission caste category management")
 @CommonErrorResponses
-public class CasteManagementController {
-  private final CasteManagementService service;
+public class AdmissionCasteCategoryController {
+  private final AdmissionCasteCategoryService service;
 
-  public CasteManagementController(CasteManagementService service) {
+  public AdmissionCasteCategoryController(AdmissionCasteCategoryService service) {
     this.service = service;
   }
 

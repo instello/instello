@@ -7,9 +7,9 @@ import in.instello.module.admissions.dto.CasteListResponse.StatusFilter;
 import in.instello.module.admissions.dto.CasteResponse;
 import in.instello.module.admissions.dto.CreateCasteRequest;
 import in.instello.module.admissions.dto.UpdateCasteRequest;
-import in.instello.module.admissions.entity.CasteManagement;
-import in.instello.module.admissions.entity.CasteManagement.Status;
-import in.instello.module.admissions.repository.CasteManagementRepository;
+import in.instello.module.admissions.entity.AdmissionCasteCategory;
+import in.instello.module.admissions.entity.AdmissionCasteCategory.Status;
+import in.instello.module.admissions.repository.AdmissionCasteCategoryRepository;
 import java.util.List;
 import org.hibernate.exception.ConstraintViolationException;
 import org.jspecify.annotations.Nullable;
@@ -21,12 +21,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class CasteManagementService {
+public class AdmissionCasteCategoryService {
   private static final String DUPLICATE_CASTE = "A caste name exists already";
 
-  private final CasteManagementRepository repository;
+  private final AdmissionCasteCategoryRepository repository;
 
-  public CasteManagementService(CasteManagementRepository repository) {
+  public AdmissionCasteCategoryService(AdmissionCasteCategoryRepository repository) {
     this.repository = repository;
   }
 
@@ -37,8 +37,8 @@ public class CasteManagementService {
     if (repository.existsByCategoryIgnoreCaseAndNameIgnoreCase(category, name)) {
       throw new ConflictException(DUPLICATE_CASTE);
     }
-    CasteManagement caste =
-        CasteManagement.builder()
+    AdmissionCasteCategory caste =
+        AdmissionCasteCategory.builder()
             .category(category)
             .name(name)
             .subName(normalizeSubName(request.subName()))
@@ -49,7 +49,7 @@ public class CasteManagementService {
   @Transactional(readOnly = true)
   public CasteListResponse list(StatusFilter status, int page, int size) {
     var pageable = PageRequest.of(page, size, Sort.by("category", "name", "id"));
-    Page<CasteManagement> castes =
+    Page<AdmissionCasteCategory> castes =
         switch (status) {
           case ACTIVE -> repository.findByStatus(Status.ACTIVE, pageable);
           case TOMBSTONED -> repository.findByStatus(Status.TOMBSTONED, pageable);
@@ -63,9 +63,9 @@ public class CasteManagementService {
     return CasteResponse.from(findActive(identifier, true));
   }
 
-  private CasteManagement findActive(String identifier, boolean matchName) {
+  private AdmissionCasteCategory findActive(String identifier, boolean matchName) {
     String value = identifier.strip();
-    CasteManagement caste = repository.findById(value).orElse(null);
+    AdmissionCasteCategory caste = repository.findById(value).orElse(null);
     if (caste != null) {
       if (caste.getStatus() != Status.ACTIVE) {
         throw new ResourceNotFoundException("Caste not found");
@@ -76,9 +76,9 @@ public class CasteManagementService {
     return findActiveByCategoryOrName(value, matchName);
   }
 
-  private CasteManagement findActiveByCategoryOrName(String value, boolean matchName) {
+  private AdmissionCasteCategory findActiveByCategoryOrName(String value, boolean matchName) {
     var limit = PageRequest.of(0, 2);
-    List<CasteManagement> matches =
+    List<AdmissionCasteCategory> matches =
         matchName
             ? repository.findByCategoryOrName(value, Status.ACTIVE, limit)
             : repository.findByStatusAndCategoryIgnoreCase(Status.ACTIVE, value, limit);
@@ -98,7 +98,7 @@ public class CasteManagementService {
 
   @Transactional
   public CasteResponse update(String identifier, UpdateCasteRequest request) {
-    CasteManagement caste = findActive(identifier, false);
+    AdmissionCasteCategory caste = findActive(identifier, false);
     String requestedCategory = request.category();
     String requestedName = request.name();
     String category = requestedCategory == null ? caste.getCategory() : requestedCategory.strip();
@@ -120,19 +120,20 @@ public class CasteManagementService {
   @Transactional
   public void delete(String identifier) {
     String value = identifier.strip();
-    CasteManagement caste =
+    AdmissionCasteCategory caste =
         repository.findById(value).orElseGet(() -> findActiveByCategoryOrName(value, false));
     if (caste.getStatus() == Status.ACTIVE) {
       caste.setStatus(Status.TOMBSTONED);
     }
   }
 
-  private CasteResponse save(CasteManagement caste) {
+  private CasteResponse save(AdmissionCasteCategory caste) {
     try {
       return CasteResponse.from(repository.saveAndFlush(caste));
     } catch (DataIntegrityViolationException exception) {
       if (exception.getCause() instanceof ConstraintViolationException violation
-          && CasteManagement.CATEGORY_NAME_CONSTRAINT.equals(violation.getConstraintName())) {
+          && AdmissionCasteCategory.CATEGORY_NAME_CONSTRAINT.equals(
+              violation.getConstraintName())) {
         throw new ConflictException(DUPLICATE_CASTE);
       }
       throw exception;

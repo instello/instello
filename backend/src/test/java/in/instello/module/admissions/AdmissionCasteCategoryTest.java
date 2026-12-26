@@ -9,13 +9,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import in.instello.GlobalExceptionHandler;
 import in.instello.common.exceptions.ConflictException;
 import in.instello.common.exceptions.ResourceNotFoundException;
-import in.instello.module.admissions.controller.CasteManagementController;
+import in.instello.module.admissions.controller.AdmissionCasteCategoryController;
 import in.instello.module.admissions.dto.CasteListResponse.StatusFilter;
 import in.instello.module.admissions.dto.CasteResponse;
 import in.instello.module.admissions.dto.CreateCasteRequest;
 import in.instello.module.admissions.dto.UpdateCasteRequest;
-import in.instello.module.admissions.entity.CasteManagement.Status;
-import in.instello.module.admissions.service.CasteManagementService;
+import in.instello.module.admissions.entity.AdmissionCasteCategory.Status;
+import in.instello.module.admissions.service.AdmissionCasteCategoryService;
 import in.instello.support.PostgresJpaTest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -24,9 +24,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @PostgresJpaTest
-@Import(CasteManagementService.class)
-class CasteManagementTest {
-  @Autowired private CasteManagementService service;
+@Import(AdmissionCasteCategoryService.class)
+class AdmissionCasteCategoryTest {
+  @Autowired private AdmissionCasteCategoryService service;
   @Autowired private EntityManager entityManager;
 
   @Test
@@ -119,7 +119,7 @@ class CasteManagementTest {
     create("IIA", "Alpha");
     service.delete(create("2A", "Retired").id());
 
-    MockMvcBuilders.standaloneSetup(new CasteManagementController(service))
+    MockMvcBuilders.standaloneSetup(new AdmissionCasteCategoryController(service))
         .setControllerAdvice(new GlobalExceptionHandler())
         .build()
         .perform(get("/castes/names"))

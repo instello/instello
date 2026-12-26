@@ -24,14 +24,14 @@ import org.jspecify.annotations.Nullable;
     name = "castes",
     uniqueConstraints =
         @UniqueConstraint(
-            name = CasteManagement.CATEGORY_NAME_CONSTRAINT,
+            name = AdmissionCasteCategory.CATEGORY_NAME_CONSTRAINT,
             columnNames = {"category", "name"}))
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
-public class CasteManagement {
+public class AdmissionCasteCategory {
   public static final String CATEGORY_NAME_CONSTRAINT = "uk_castes_category_name";
 
   @Id

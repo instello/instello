@@ -3,6 +3,7 @@ package in.instello.module.institution.entity;
 import in.instello.annotations.GeneratedCuid;
 import in.instello.common.address.Address;
 import in.instello.module.academicPattern.entity.AcademicPattern;
+import in.instello.module.academicYear.AcademicYear;
 import in.instello.module.faculty.Faculty;
 import in.instello.module.organization.entity.Organization;
 import in.instello.module.programClass.ProgramClass;
@@ -88,6 +89,9 @@ public class Institution {
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<SubjectType> subjectTypes;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  private Collection<AcademicYear> academicYear;
 
   @CreationTimestamp
   @Column(nullable = false, updatable = false)

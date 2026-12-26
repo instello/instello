@@ -9,6 +9,7 @@ import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.academicPattern.entity.AcademicSystemType;
 import in.instello.module.academicPattern.service.AcademicPatternService;
+import in.instello.module.academicYear.AcademicYearService;
 import in.instello.module.institution.dto.UpdateInstitutionDetailsRequest;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.organization.entity.Organization;
@@ -20,7 +21,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @PostgresJpaTest
-@Import(InstitutionService.class)
+@Import({InstitutionService.class, AcademicYearService.class})
 class InstitutionIdentifierTest {
 
   @Autowired private EntityManager entityManager;

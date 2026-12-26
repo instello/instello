@@ -5,6 +5,7 @@ import in.instello.module.institution.entity.Institution;
 import in.instello.utils.ColumnTransformers;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.Collection;
 import lombok.*;
 import org.hibernate.annotations.ColumnTransformer;
 import org.hibernate.annotations.CreationTimestamp;
@@ -32,6 +33,9 @@ public class AdmissionCategory {
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
   @JoinColumn(name = "institution_id", nullable = false, updatable = false)
   private Institution institution;
+
+  @OneToMany(mappedBy = "admissionCategory", fetch = FetchType.LAZY)
+  private Collection<Intake> intakes;
 
   @Column(name = "category_name", nullable = false)
   @ColumnTransformer(write = ColumnTransformers.TRIM)

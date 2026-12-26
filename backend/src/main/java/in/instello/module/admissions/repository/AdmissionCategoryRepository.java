@@ -1,7 +1,9 @@
 package in.instello.module.admissions.repository;
 
+import in.instello.module.academicYear.AcademicYear;
 import in.instello.module.admissions.entity.AdmissionCategory;
 import in.instello.module.institution.entity.Institution;
+import in.instello.module.program.Program;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -30,4 +32,25 @@ public interface AdmissionCategoryRepository extends JpaRepository<AdmissionCate
       @Param("search") String search,
       @Param("archived") boolean archived,
       @Param("includeAll") boolean includeAll);
+
+  @Query(
+      """
+      select category from AdmissionCategory category
+      where category.institution = :institution
+        and category.archive = false
+        and (:search = '' or locate(lower(:search), lower(category.name)) > 0)
+        and not exists (
+          select 1 from Intake intake
+          where intake.institution = :institution
+            and intake.program = :program
+            and intake.academicYear = :academicYear
+            and intake.admissionCategory = category
+        )
+      order by lower(category.name), category.id
+      """)
+  List<AdmissionCategory> listUnassignedForIntake(
+      @Param("institution") Institution institution,
+      @Param("program") Program program,
+      @Param("academicYear") AcademicYear academicYear,
+      @Param("search") String search);
 }

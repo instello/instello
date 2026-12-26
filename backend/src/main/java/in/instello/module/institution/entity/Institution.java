@@ -5,6 +5,8 @@ import in.instello.common.address.Address;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.academicYear.AcademicYear;
 import in.instello.module.admissions.entity.AdmissionCategory;
+import in.instello.module.admissions.entity.ApplicationForm;
+import in.instello.module.admissions.entity.FieldGroup;
 import in.instello.module.admissions.entity.Intake;
 import in.instello.module.faculty.Faculty;
 import in.instello.module.organization.entity.Organization;
@@ -68,6 +70,12 @@ public class Institution {
   @OneToOne(optional = false, fetch = FetchType.LAZY)
   @JoinColumn(nullable = false, name = "academic_pattern_id")
   private AcademicPattern academicPattern;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
+  private Collection<FieldGroup> fieldGroup;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
+  private Collection<ApplicationForm> applicationForm;
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
   private Collection<Intake> intakes;

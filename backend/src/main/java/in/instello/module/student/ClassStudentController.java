@@ -5,6 +5,8 @@ import in.instello.common.pagination.SortProfile;
 import in.instello.common.responses.PageResponse;
 import in.instello.module.student.dto.CreateStudentRequest;
 import in.instello.module.student.dto.CreateStudentResponse;
+import in.instello.module.student.dto.MoveStudentRequest;
+import in.instello.module.student.dto.MoveStudentResponse;
 import in.instello.module.student.dto.StudentActivationResponse;
 import in.instello.module.student.dto.StudentResponse;
 import in.instello.module.student.dto.UpdateStudentPhoneRequest;
@@ -80,11 +82,26 @@ public class ClassStudentController {
               example = "true")
           @RequestParam(required = false)
           @Nullable Boolean active,
+      @Parameter(description = "Filter students by batch ID or display label", example = "Batch-A")
+          @RequestParam(required = false)
+          @Nullable String batch,
+      @Parameter(
+              description = "Filter by batch assignment when no specific batch is supplied",
+              example = "false")
+          @RequestParam(required = false)
+          @Nullable Boolean batchAssigned,
       @ParameterObject @PageableDefault(size = 10) @SanitizePageable(SortProfile.STUDENT)
           Pageable pageable) {
     return ResponseEntity.ok(
-        studentService.listByScope(
-            institution, program, programClass, !Boolean.FALSE.equals(active), search, pageable));
+        studentService.list(
+            institution,
+            program,
+            programClass,
+            !Boolean.FALSE.equals(active),
+            search,
+            batch,
+            batchAssigned,
+            pageable));
   }
 
   @GetMapping("/{usn}")
@@ -176,6 +193,28 @@ public class ClassStudentController {
       @Valid @RequestBody UpdateUsnRequest updateUsnRequest) {
     return ResponseEntity.ok(
         studentService.updateUsn(institution, program, programClass, usn, updateUsnRequest));
+  }
+
+  @PostMapping("/move")
+  @Operation(
+      operationId = "moveStudent",
+      description =
+          "Move up to 50 students from the source class to another class in the same program,"
+              + " to an active batch, or both. Supply a destination class or batch.")
+  @ApiResponse(responseCode = "200", useReturnTypeSchema = true, description = "Students moved")
+  public ResponseEntity<MoveStudentResponse> moveStudent(
+      @Parameter(description = "Institution ID, slug, or code", example = "mahishmathi-institute")
+          @PathVariable("institution")
+          String institution,
+      @Parameter(description = "Program ID or alias", example = "computer-engineering")
+          @PathVariable("program")
+          String program,
+      @Parameter(description = "Source class ID or alias", example = "section-a")
+          @PathVariable("class")
+          String sourceClass,
+      @Valid @RequestBody MoveStudentRequest request) {
+    return ResponseEntity.ok(
+        studentService.moveStudent(institution, program, sourceClass, request));
   }
 
   @PostMapping("/{usn}/activate")

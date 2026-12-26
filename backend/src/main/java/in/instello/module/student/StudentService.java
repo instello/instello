@@ -9,9 +9,18 @@ import in.instello.module.institution.repository.InstitutionRepository;
 import in.instello.module.program.Program;
 import in.instello.module.program.ProgramService;
 import in.instello.module.programClass.ProgramClass;
+import in.instello.module.programClass.ProgramClassRepository;
 import in.instello.module.programClass.ProgramClassService;
 import in.instello.module.student.dto.*;
+import in.instello.module.studentBatch.StudentBatch;
+import in.instello.module.studentBatch.StudentBatchService;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.hibernate.exception.ConstraintViolationException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -25,18 +34,24 @@ public class StudentService {
 
   private final ProgramService programService;
   private final ProgramClassService programClassService;
+  private final ProgramClassRepository programClassRepository;
   private final StudentRepository studentRepository;
   private final InstitutionRepository institutionRepository;
+  private final StudentBatchService studentBatchService;
 
   public StudentService(
       ProgramService programService,
       ProgramClassService programClassService,
+      ProgramClassRepository programClassRepository,
       StudentRepository studentRepository,
-      InstitutionRepository institutionRepository) {
+      InstitutionRepository institutionRepository,
+      StudentBatchService studentBatchService) {
     this.programService = programService;
     this.programClassService = programClassService;
+    this.programClassRepository = programClassRepository;
     this.studentRepository = studentRepository;
     this.institutionRepository = institutionRepository;
+    this.studentBatchService = studentBatchService;
   }
 
   @Transactional(readOnly = true)
@@ -62,6 +77,7 @@ public class StudentService {
     ProgramClass programClass =
         programClassService.findOrThrow(institution, program, programClassIdOrAlias);
 
+    lockClassRoster(programClass);
     String usn = createStudentRequest.usn().toLowerCase(Locale.ROOT);
 
     Student student =
@@ -90,18 +106,24 @@ public class StudentService {
   }
 
   @Transactional(readOnly = true)
-  public PageResponse<StudentResponse> listByScope(
+  public PageResponse<StudentResponse> list(
       String institutionIdOrSlug,
       String programIdOrAlias,
       String programClassIdOrAlias,
       boolean active,
       @Nullable String search,
+      @Nullable String batchIdOrLabel,
+      @Nullable Boolean batchAssigned,
       Pageable pageable) {
-    Institution institution = findInstitution(institutionIdOrSlug);
-    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
     ProgramClass programClass =
-        programClassService.findOrThrow(institution, program, programClassIdOrAlias);
+        findProgramClass(institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias);
+    StudentBatch batch =
+        batchIdOrLabel == null || batchIdOrLabel.isBlank()
+            ? null
+            : studentBatchService.findBatchForStudentFilter(programClass, batchIdOrLabel);
 
+    Institution institution = programClass.getInstitution();
+    Program program = programClass.getProgram();
     Specification<Student> specification =
         (root, query, cb) ->
             cb.and(
@@ -109,6 +131,16 @@ public class StudentService {
                 cb.equal(root.get("program"), program),
                 cb.equal(root.get("programClass"), programClass),
                 cb.equal(root.get("active"), active));
+
+    if (batch != null) {
+      specification = specification.and((root, query, cb) -> cb.equal(root.get("batch"), batch));
+    } else if (batchAssigned != null) {
+      boolean assigned = batchAssigned;
+      specification =
+          specification.and(
+              (root, query, cb) ->
+                  assigned ? cb.isNotNull(root.get("batch")) : cb.isNull(root.get("batch")));
+    }
 
     if (search != null && !search.isBlank()) {
       String term =
@@ -149,6 +181,90 @@ public class StudentService {
     ProgramClass programClass =
         programClassService.findOrThrow(institution, program, programClassIdOrAlias);
     return StudentResponse.from(findOrThrow(studentIdOrUsn, institution, program, programClass));
+  }
+
+  private ProgramClass findProgramClass(
+      String institutionIdOrSlug, String programIdOrAlias, String programClassIdOrAlias) {
+    Institution institution = findInstitution(institutionIdOrSlug);
+    Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
+    return programClassService.findOrThrow(institution, program, programClassIdOrAlias);
+  }
+
+  @Transactional
+  public MoveStudentResponse moveStudent(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String sourceClassIdOrAlias,
+      MoveStudentRequest moveStudentRequest) {
+    String targetClassReference = moveStudentRequest.targetClassIdOrAlias();
+    String targetBatchReference = moveStudentRequest.targetBatchIdOrnumIdx();
+    if (targetClassReference == null && targetBatchReference == null) {
+      throw new BadRequestException("Provide a destination class or batch");
+    }
+    if (targetClassReference != null && targetClassReference.isBlank()) {
+      throw new BadRequestException("Destination class must not be blank");
+    }
+
+    ProgramClass sourceClass =
+        findProgramClass(institutionIdOrSlug, programIdOrAlias, sourceClassIdOrAlias);
+    ProgramClass targetClass =
+        targetClassReference == null
+            ? sourceClass
+            : programClassService.findOrThrow(
+                sourceClass.getInstitution(),
+                sourceClass.getProgram(),
+                targetClassReference.strip());
+    Stream.of(sourceClass.getId(), targetClass.getId())
+        .distinct()
+        .sorted()
+        .forEach(studentBatchService::lockProgramClass);
+
+    StudentBatch targetBatch =
+        targetBatchReference == null
+            ? null
+            : studentBatchService.findActiveDestinationBatch(targetClass, targetBatchReference);
+    Set<Student> students =
+        studentBatchService.findSelectedStudents(
+            sourceClass, moveStudentRequest.studentIdsOrUsns());
+    String destinationBatchId =
+        targetBatch == null ? null : Objects.requireNonNull(targetBatch.getId());
+    String destinationBatchName =
+        targetBatch == null ? null : "Batch-" + targetBatch.getDisplayName();
+    List<MoveStudentResponse.StudentDetails> movedStudents = new ArrayList<>(students.size());
+    var sourceBatches = new LinkedHashMap<@Nullable String, MoveStudentResponse.SourceBatch>();
+    for (Student student : students) {
+      StudentBatch sourceBatch = student.getBatch();
+      String sourceBatchId =
+          sourceBatch == null ? null : Objects.requireNonNull(sourceBatch.getId());
+      sourceBatches
+          .computeIfAbsent(
+              sourceBatchId,
+              id ->
+                  new MoveStudentResponse.SourceBatch(
+                      id,
+                      sourceBatch == null ? null : "Batch-" + sourceBatch.getDisplayName(),
+                      new ArrayList<>()))
+          .studentIds()
+          .add(student.getId());
+      movedStudents.add(
+          new MoveStudentResponse.StudentDetails(
+              student.getId(), student.getUsn(), student.getFirstName(), student.getLastName()));
+      student.setProgramClass(targetClass);
+      student.setBatch(targetBatch);
+    }
+    studentRepository.flush();
+    var sharedSource = sourceBatches.size() == 1 ? sourceBatches.values().iterator().next() : null;
+    return new MoveStudentResponse(
+        movedStudents,
+        sharedSource == null ? null : sharedSource.id(),
+        sharedSource == null ? null : sharedSource.name(),
+        destinationBatchId,
+        destinationBatchName,
+        sourceClass.getId(),
+        sourceClass.getName(),
+        targetClass.getId(),
+        targetClass.getName(),
+        sourceBatches.size() > 1 ? List.copyOf(sourceBatches.values()) : List.of());
   }
 
   @Transactional
@@ -205,7 +321,7 @@ public class StudentService {
 
     Student student =
         findForUpdateOrThrow(
-            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn, true);
 
     if (student.isActive()) {
       throw new BadRequestException("Student is active already");
@@ -224,7 +340,7 @@ public class StudentService {
 
     Student student =
         findForUpdateOrThrow(
-            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn);
+            institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn, true);
 
     if (!student.isActive()) {
       throw new BadRequestException("Student is not active");
@@ -293,6 +409,12 @@ public class StudentService {
         .orElseThrow(() -> new ResourceNotFoundException("Institution Id not found"));
   }
 
+  private void lockClassRoster(ProgramClass programClass) {
+    programClassRepository
+        .findForBatchUpdate(programClass.getId())
+        .orElseThrow(() -> new ResourceNotFoundException("Class not found"));
+  }
+
   public Student findOrThrow(
       String studentIdOrUsn, Institution institution, Program program, ProgramClass programClass) {
     return studentRepository
@@ -305,10 +427,24 @@ public class StudentService {
       String programIdOrAlias,
       String programClassIdOrAlias,
       String studentIdOrUsn) {
+    return findForUpdateOrThrow(
+        institutionIdOrSlug, programIdOrAlias, programClassIdOrAlias, studentIdOrUsn, false);
+  }
+
+  private Student findForUpdateOrThrow(
+      String institutionIdOrSlug,
+      String programIdOrAlias,
+      String programClassIdOrAlias,
+      String studentIdOrUsn,
+      boolean lockRoster) {
     Institution institution = findInstitution(institutionIdOrSlug);
     Program program = programService.findOrThrow(institutionIdOrSlug, programIdOrAlias);
     ProgramClass programClass =
         programClassService.findOrThrow(institution, program, programClassIdOrAlias);
+    if (lockRoster) {
+      lockClassRoster(programClass);
+    }
+
     return studentRepository
         .findByIdentifierForUpdate(institution, program, programClass, studentIdOrUsn)
         .orElseThrow(() -> new ResourceNotFoundException("Student record not found in class"));

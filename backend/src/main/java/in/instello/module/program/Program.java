@@ -1,7 +1,7 @@
 package in.instello.module.program;
 
 import in.instello.annotations.GeneratedCuid;
-import in.instello.module.admissions.entity.Intake;
+import in.instello.module.admission.entity.Intake;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.programClass.ProgramClass;
 import in.instello.module.programSubject.entity.ProgramSubject;

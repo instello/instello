@@ -43,7 +43,8 @@ public class AuthController {
 
   @PostMapping("/verify-otp")
   @Operation(
-      operationId = "verifyLoginOtp", description = "Verify a sign-in OTP and create a session")
+      operationId = "verifyLoginOtp",
+      description = "Verify a sign-in OTP and create a session")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void verifyOtp(
       @Valid @RequestBody VerifyOtpRequest body,

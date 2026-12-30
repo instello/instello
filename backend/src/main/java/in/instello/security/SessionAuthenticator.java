@@ -1,5 +1,6 @@
 package in.instello.security;
 
+import in.instello.module.auth.applicationlock.ApplicationLockService;
 import in.instello.module.user.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
 public class SessionAuthenticator {
 
   private final SecurityContextRepository securityContextRepository;
+  private final ApplicationLockService applicationLockService;
 
   /**
    * The principal is the user's email, which controllers read via {@code Authentication#getName()}.
@@ -31,8 +33,9 @@ public class SessionAuthenticator {
     UsernamePasswordAuthenticationToken authentication =
         UsernamePasswordAuthenticationToken.authenticated(user.getEmail(), null, authorities);
 
-    request.getSession(true);
+    var session = request.getSession(true);
     request.changeSessionId();
+    applicationLockService.initialize(session);
 
     SecurityContext context = SecurityContextHolder.getContextHolderStrategy().createEmptyContext();
     context.setAuthentication(authentication);

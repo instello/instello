@@ -75,6 +75,32 @@ For new owners, accept the invitation with only its token. Submit the invitation
 
 Set `OTP_HMAC_KEY` to the same random secret (at least 32 bytes) on all replicas. Without it the process generates a temporary key, so restarting invalidates outstanding codes. Never commit the secret.
 
+### Passkeys and application lock
+
+These endpoints use the current session cookie (`JSESSIONID`). Send the current `X-CSRF-TOKEN` on every `POST` and `DELETE` request. The application APIs use `/v1`; Spring Security's built-in WebAuthn endpoints are unversioned.
+
+| Method | Endpoint | OpenAPI operationId | Purpose | Success response |
+| --- | --- | --- | --- | --- |
+| `POST` | `/webauthn/register/options` | — | Start passkey registration; send the response to `navigator.credentials.create`. | `200` with WebAuthn creation options |
+| `POST` | `/webauthn/register` | — | Finish registration with the browser credential result and the user's passkey label. | Spring Security WebAuthn response |
+| `GET` | `/v1/auth/passkeys` | `listPasskeys` | List passkeys for the signed-in account. | `200` with an array of `{ credentialId, label, created, lastUsed }` |
+| `DELETE` | `/v1/auth/passkeys/{credentialId}` | `deletePasskey` | Remove one of the signed-in account's passkeys. `credentialId` is the base64url ID from the list response. | `204` |
+| `GET` | `/v1/auth/lock` | `getApplicationLockStatus` | Read the current session lock state and configured timeout. | `200` with `{ locked, webAuthnConfigured, inactivityTimeoutSeconds }` |
+| `POST` | `/v1/auth/lock` | `lockApplication` | Lock the current session immediately. | `204` |
+| `POST` | `/v1/auth/lock/activity` | `recordApplicationActivity` | Report browser activity for the current session. | `204` |
+| `POST` | `/webauthn/authenticate/options` | — | Start passkey authentication; send the response to `navigator.credentials.get`. | `200` with WebAuthn request options |
+| `POST` | `/login/webauthn` | — | Submit the browser assertion to unlock the current session. | Spring Security WebAuthn response |
+| `GET` | `/v1/auth/csrf-token` | `getCsrfToken` | Get a CSRF token for state-changing requests. | `200` with `{ token, headerName, parameterName }` |
+| `POST` | `/v1/auth/logout` | `logout` | End the current session, including while locked. | `204` |
+
+The `—` entries are Spring Security filter endpoints; springdoc does not include them as MVC operations, so they have no OpenAPI `operationId` in the generated specification. The application controller operations use the explicit IDs shown above.
+
+After OTP sign-in, register a passkey by calling the registration options endpoint, passing its result to `navigator.credentials.create`, then posting the returned credential and a user-selected label to the registration endpoint. Credentials, user handles, and labels are persisted in PostgreSQL; the challenge is held in the session between ceremony requests. Passkeys can be registered more than once. A user must keep at least one passkey registered to use application locking, so register a replacement before removing an existing one. Deleting the final passkey returns `409`; deleting an unknown or another account's passkey returns `404`.
+
+`APP_LOCK_INACTIVITY_TIMEOUT` controls the backend-wide idle interval and defaults to 10 minutes. The browser must call `/v1/auth/lock/activity` when it observes user interaction; the backend cannot see pointer or keyboard activity inside a tab. Activity reports do not unlock a locked session. Accounts without a passkey are not auto-locked, and manual lock requests for those accounts return `409`.
+
+While locked, only lock status, CSRF token retrieval, logout, and the WebAuthn assertion flow are allowed. Other authenticated API requests return `423 APPLICATION_LOCKED`. Successful unlock must authenticate as the same account that owns the locked session. The browser ceremony requires HTTPS outside localhost. Configure `WEBAUTHN_RP_ID` as the browser hostname without a scheme or port, and `WEBAUTHN_ALLOWED_ORIGINS` as the exact browser origins, comma-separated and aligned with `instello.cors.allowed-origins`. Use one hostname consistently because a passkey is bound to its relying party ID.
+
 ### Use a session in an API client
 
 1. Call `GET /v1/auth/csrf-token` before sending the login or OTP request. Keep cookies enabled and send the returned `token` as `X-CSRF-TOKEN` on each POST.

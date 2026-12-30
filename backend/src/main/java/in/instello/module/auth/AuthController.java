@@ -5,6 +5,7 @@ import in.instello.module.auth.dto.OtpRequest;
 import in.instello.module.auth.dto.VerifyOtpRequest;
 import in.instello.module.auth.otp.OtpService;
 import in.instello.security.SessionAuthenticator;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,12 +35,15 @@ public class AuthController {
   private final SessionAuthenticator sessionAuthenticator;
 
   @PostMapping("/otp")
+  @Operation(operationId = "requestLoginOtp", description = "Request a sign-in OTP")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void requestOtp(@Valid @RequestBody OtpRequest body) {
     otpService.requestLoginOtp(body.email());
   }
 
   @PostMapping("/verify-otp")
+  @Operation(
+      operationId = "verifyLoginOtp", description = "Verify a sign-in OTP and create a session")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void verifyOtp(
       @Valid @RequestBody VerifyOtpRequest body,
@@ -50,6 +54,7 @@ public class AuthController {
   }
 
   @GetMapping("/csrf-token")
+  @Operation(operationId = "getCsrfToken", description = "Get a CSRF token for this session")
   public ResponseEntity<CsrfTokenResponse> getCsrfToken(CsrfToken csrfToken) {
     return ResponseEntity.ok(
         new CsrfTokenResponse(
@@ -57,6 +62,7 @@ public class AuthController {
   }
 
   @PostMapping("/logout")
+  @Operation(operationId = "logout", description = "End the current authenticated session")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void logout(
       HttpServletRequest request, HttpServletResponse response, Authentication authentication) {

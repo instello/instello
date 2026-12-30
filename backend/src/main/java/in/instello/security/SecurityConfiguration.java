@@ -1,5 +1,6 @@
 package in.instello.security;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,6 +15,7 @@ import org.springframework.security.web.context.DelegatingSecurityContextReposit
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -24,7 +26,9 @@ public class SecurityConfiguration {
       HttpSecurity http,
       SecurityContextRepository securityContextRepository,
       ApiAuthenticationEntryPoint authenticationEntryPoint,
-      ApiAccessDeniedHandler accessDeniedHandler)
+      ApiAccessDeniedHandler accessDeniedHandler,
+      WebAuthnProperties webAuthnProperties,
+      ApplicationLockFilter applicationLockFilter)
       throws Exception {
     return http.cors(Customizer.withDefaults())
         .csrf(Customizer.withDefaults())
@@ -65,6 +69,14 @@ public class SecurityConfiguration {
                     .accessDeniedHandler(accessDeniedHandler))
         .formLogin(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
+        .webAuthn(
+            webAuthn ->
+                webAuthn
+                    .rpId(webAuthnProperties.rpId())
+                    .rpName(webAuthnProperties.rpName())
+                    .disableDefaultRegistrationPage(true)
+                    .allowedOrigins(webAuthnProperties.allowedOriginValues()))
+        .addFilterBefore(applicationLockFilter, UsernamePasswordAuthenticationFilter.class)
         .sessionManagement(
             session ->
                 session
@@ -79,5 +91,14 @@ public class SecurityConfiguration {
     return new DelegatingSecurityContextRepository(
         new RequestAttributeSecurityContextRepository(),
         new HttpSessionSecurityContextRepository());
+  }
+
+  @Bean
+  FilterRegistrationBean<ApplicationLockFilter> applicationLockFilterRegistration(
+      ApplicationLockFilter applicationLockFilter) {
+    FilterRegistrationBean<ApplicationLockFilter> registration =
+        new FilterRegistrationBean<>(applicationLockFilter);
+    registration.setEnabled(false);
+    return registration;
   }
 }

@@ -6,6 +6,11 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
 
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/webauthn-schema.sql
+
   data:
 
     web:
@@ -65,6 +70,12 @@ instello:
       - http://localhost:3001
       - http://localhost:3002
   auth:
+    application-lock:
+      inactivity-timeout: ${APP_LOCK_INACTIVITY_TIMEOUT:10m}
+    webauthn:
+      rp-id: ${WEBAUTHN_RP_ID}
+      rp-name: ${WEBAUTHN_RP_NAME:Instello}
+      allowed-origins: ${WEBAUTHN_ALLOWED_ORIGINS}
     otp:
       hmac-key: ${OTP_HMAC_KEY:}
       ttl: 5m

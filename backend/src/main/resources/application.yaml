@@ -1,3 +1,12 @@
+server:
+  servlet:
+    session:
+      cookie:
+        domain: ${SESSION_COOKIE_DOMAIN:.instello.in}
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+
 spring:
   application:
     name: backend
@@ -66,9 +75,16 @@ spring:
 instello:
   cors:
     allowed-origins:
+      - https://auth.instello.in
+      - https://admin.instello.in
+      - https://organization.instello.in
       - http://localhost:3000
       - http://localhost:3001
       - http://localhost:3002
+      - http://localhost:3003
+      - http://localhost:3004
+    allowed-origin-patterns:
+      - https://*.instello.in
   auth:
     application-lock:
       inactivity-timeout: ${APP_LOCK_INACTIVITY_TIMEOUT:10m}
@@ -88,7 +104,7 @@ instello:
     from: ${MAIL_FROM:noreply@instello.local}
   invitation:
     ttl: 7d
-    accept-url: ${APP_INVITE_URL:http://localhost:3000/signup}
+    accept-url: ${APP_INVITE_URL:http://localhost:3002/signup}
 
 springdoc:
   api-docs:

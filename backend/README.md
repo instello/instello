@@ -60,7 +60,7 @@ Replace `instello` with your `POSTGRES_USER` if you changed it.
 - **Email** — `admin@instello.in` with the example `.env`, or the value of `BOOTSTRAP_ADMIN_EMAIL`.
 - **Credential** — A fresh six-digit email code. The bootstrap runner creates or grants the admin role at startup when the email is configured, independently of the `dev` profile.
 
-1. Open the [local admin app](http://localhost:3000) if you are running the frontend. For an API client, send `POST /v1/auth/otp` with `{"email":"admin@instello.in"}`.
+1. Open the [local admin app](http://localhost:3002) if you are running the frontend. For an API client, send `POST /v1/auth/otp` with `{"email":"admin@instello.in"}`.
 2. Open the [Mailpit inbox](http://localhost:8025) and copy the latest code for that email. Codes expire after 5 minutes with the default configuration.
 3. Enter the code in the app, or send `POST /v1/auth/verify-otp` with `{"email":"admin@instello.in","code":"123456"}`, substituting the actual code. Use the session cookie from the successful response.
 
@@ -77,7 +77,7 @@ Set `OTP_HMAC_KEY` to the same random secret (at least 32 bytes) on all replicas
 
 ### Passkeys and application lock
 
-These endpoints use the current session cookie (`JSESSIONID`). Send the current `X-CSRF-TOKEN` on every `POST` and `DELETE` request. The application APIs use `/v1`; Spring Security's built-in WebAuthn endpoints are unversioned.
+These endpoints use the current session cookie (`JSESSIONID`). Send the current `X-CSRF-TOKEN` on every `POST` and `DELETE` request. The application APIs use `/v1`; Spring Security's built-in WebAuthn endpoints are unversioned. The frontend uses a shared auth app at `auth.instello.in`; configure all app subdomains to share the session cookie with `SESSION_COOKIE_DOMAIN=.instello.in` and serve it securely with `SESSION_COOKIE_SECURE=true` in production. Local development uses host-only cookies on `localhost` and sets the secure flag to false.
 
 | Method | Endpoint | OpenAPI operationId | Purpose | Success response |
 | --- | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ After OTP sign-in, register a passkey by calling the registration options endpoi
 
 `APP_LOCK_INACTIVITY_TIMEOUT` controls the backend-wide idle interval and defaults to 10 minutes. The browser must call `/v1/auth/lock/activity` when it observes user interaction; the backend cannot see pointer or keyboard activity inside a tab. Activity reports do not unlock a locked session. Accounts without a passkey are not auto-locked, and manual lock requests for those accounts return `409`.
 
-While locked, only lock status, CSRF token retrieval, logout, and the WebAuthn assertion flow are allowed. Other authenticated API requests return `423 APPLICATION_LOCKED`. Successful unlock must authenticate as the same account that owns the locked session. The browser ceremony requires HTTPS outside localhost. Configure `WEBAUTHN_RP_ID` as the browser hostname without a scheme or port, and `WEBAUTHN_ALLOWED_ORIGINS` as the exact browser origins, comma-separated and aligned with `instello.cors.allowed-origins`. Use one hostname consistently because a passkey is bound to its relying party ID.
+While locked, only lock status, CSRF token retrieval, logout, and the WebAuthn assertion flow are allowed. Other authenticated API requests return `423 APPLICATION_LOCKED`. Successful unlock must authenticate as the same account that owns the locked session. The browser ceremony requires HTTPS outside localhost. Configure `WEBAUTHN_RP_ID` as the browser hostname without a scheme or port, and `WEBAUTHN_ALLOWED_ORIGINS` as the exact browser origins, comma-separated and aligned with `instello.cors.allowed-origins`. With the shared auth app, use `auth.instello.in` as the relying party ID and `https://auth.instello.in` as its origin in production. Use `localhost` and `http://localhost:3001` locally. The RP ID and origin must match the hostname where passkey ceremonies run.
 
 ### Use a session in an API client
 

@@ -118,6 +118,10 @@ public class InstitutionService {
     }
   }
 
+  public Institution findOrThrow(String identifier) {
+    return findInstitution(identifier);
+  }
+
   private static SubjectType builtInSubjectType(Institution institution, String name) {
     return SubjectType.builder().institution(institution).name(name).builtIn(true).build();
   }

@@ -47,5 +47,19 @@ public interface ApplicationFormRepository extends JpaRepository<ApplicationForm
       @Param("group") FieldGroup group,
       @Param("statuses") Collection<Status> statuses);
 
+  @Query(
+      """
+      select formField from ApplicationForm formField
+      join fetch formField.fieldGroup fieldGroup
+      where formField.institution = :institution
+        and fieldGroup.status = :groupStatus
+        and formField.status = :fieldStatus
+      order by fieldGroup.displayOrder, formField.displayOrder, formField.id
+      """)
+  List<ApplicationForm> findActiveFieldsByInstitution(
+      @Param("institution") Institution institution,
+      @Param("groupStatus") FieldGroup.Status groupStatus,
+      @Param("fieldStatus") Status fieldStatus);
+
   boolean existsByFieldGroupAndDisplayOrder(FieldGroup fieldGroup, int displayOrder);
 }

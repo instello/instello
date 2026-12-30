@@ -140,12 +140,13 @@ class ApplicationFormFieldTest {
 
     assertThatThrownBy(() -> fields.update(COLLEGE, FAMILY_GROUP, created.id(), update))
         .isInstanceOf(ResourceNotFoundException.class);
-    assertThatThrownBy(() ->
-            fields.update(
-                COLLEGE,
-                STUDENT_GROUP,
-                created.id(),
-                new UpdateApplicationFormFieldRequest("Middle/name", null, null)))
+    assertThatThrownBy(
+            () ->
+                fields.update(
+                    COLLEGE,
+                    STUDENT_GROUP,
+                    created.id(),
+                    new UpdateApplicationFormFieldRequest("Middle/name", null, null)))
         .isInstanceOf(ConflictException.class)
         .hasMessageContaining("key");
 
@@ -209,17 +210,19 @@ class ApplicationFormFieldTest {
     var last = create(STUDENT_GROUP, "Last name", 3);
     fields.delete(COLLEGE, STUDENT_GROUP, retired.id());
 
-    assertThatThrownBy(() ->
-            fields.reorder(
-                COLLEGE,
-                STUDENT_GROUP,
-                new ReorderApplicationFormFieldsRequest(List.of(first.id()))))
+    assertThatThrownBy(
+            () ->
+                fields.reorder(
+                    COLLEGE,
+                    STUDENT_GROUP,
+                    new ReorderApplicationFormFieldsRequest(List.of(first.id()))))
         .isInstanceOf(BadRequestException.class);
-    assertThatThrownBy(() ->
-            fields.reorder(
-                COLLEGE,
-                STUDENT_GROUP,
-                new ReorderApplicationFormFieldsRequest(List.of(first.id(), first.key()))))
+    assertThatThrownBy(
+            () ->
+                fields.reorder(
+                    COLLEGE,
+                    STUDENT_GROUP,
+                    new ReorderApplicationFormFieldsRequest(List.of(first.id(), first.key()))))
         .isInstanceOf(BadRequestException.class);
     assertThat(
             fields.reorder(
@@ -277,11 +280,13 @@ class ApplicationFormFieldTest {
   }
 
   private void assertInvalidOptions(FieldType type, List<String> options) {
-    assertThatThrownBy(() ->
-            fields.create(
-                COLLEGE,
-                STUDENT_GROUP,
-                new CreateApplicationFormFieldRequest("Invalid field", type, false, 3, options)))
+    assertThatThrownBy(
+            () ->
+                fields.create(
+                    COLLEGE,
+                    STUDENT_GROUP,
+                    new CreateApplicationFormFieldRequest(
+                        "Invalid field", type, false, 3, options)))
         .isInstanceOf(BadRequestException.class);
   }
 }

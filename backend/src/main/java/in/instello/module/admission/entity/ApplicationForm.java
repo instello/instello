@@ -87,6 +87,9 @@ public class ApplicationForm {
   @JoinColumn(name = "tombstoned_by")
   private @Nullable User tombstonedBy;
 
+  @OneToMany(mappedBy = "fieldId", fetch = FetchType.LAZY)
+  private List<ApplicationAnswer> answers;
+
   public enum FieldType {
     DIGIT,
     DOUBLE,

@@ -1,6 +1,7 @@
 package in.instello.module.academicYear;
 
 import in.instello.annotations.GeneratedCuid;
+import in.instello.module.admission.entity.AdmissionApplication;
 import in.instello.module.institution.entity.Institution;
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -35,6 +36,9 @@ public class AcademicYear {
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "institution_id", nullable = false, updatable = false)
   private Institution institution;
+
+  @OneToMany(mappedBy = "academicYear", fetch = FetchType.LAZY)
+  private java.util.Collection<AdmissionApplication> admissionApplications;
 
   @Column(nullable = false, updatable = false)
   private int academicYear;

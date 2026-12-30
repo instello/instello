@@ -227,6 +227,10 @@ public class AcademicYearService {
         .orElseThrow(() -> new ResourceNotFoundException("Academic year not found"));
   }
 
+  public AcademicYear findOrThrow(Institution institution, String academicYearIdentifier) {
+    return findAcademicYear(institution, academicYearIdentifier);
+  }
+
   private Institution findInstitution(String institutionidentifier) {
     return institutionRepository
         .findByIdentifier(institutionidentifier)

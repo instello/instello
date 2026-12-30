@@ -4,6 +4,7 @@ import in.instello.annotations.GeneratedCuid;
 import in.instello.common.address.Address;
 import in.instello.module.academicPattern.entity.AcademicPattern;
 import in.instello.module.academicYear.AcademicYear;
+import in.instello.module.admission.entity.AdmissionApplication;
 import in.instello.module.admission.entity.AdmissionCategory;
 import in.instello.module.admission.entity.ApplicationForm;
 import in.instello.module.admission.entity.FieldGroup;
@@ -79,6 +80,9 @@ public class Institution {
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
   private Collection<Intake> intakes;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
+  private Collection<AdmissionApplication> admissionApplications;
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<Faculty> faculty;

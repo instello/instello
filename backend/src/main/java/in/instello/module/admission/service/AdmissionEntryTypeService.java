@@ -96,6 +96,15 @@ public class AdmissionEntryTypeService {
     entryType.setStatus(Status.TOMBSTONED);
   }
 
+  @Transactional(readOnly = true)
+  public AdmissionEntryType findActiveOrThrow(Institution institution, String id) {
+    AdmissionEntryType entryType = findEntryType(institution, id);
+    if (entryType.getStatus() != Status.ACTIVE) {
+      throw new ConflictException("The selected entry type is not active");
+    }
+    return entryType;
+  }
+
   private Institution findInstitution(String identifier) {
     return institutionRepository
         .findByIdentifier(identifier.strip())

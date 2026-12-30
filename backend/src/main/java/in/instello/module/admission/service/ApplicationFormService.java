@@ -134,15 +134,16 @@ public class ApplicationFormService {
 
     return new ApplicationFormFieldListResponse(
         fieldsByGroup.entrySet().stream()
-            .map(entry -> {
-              FieldGroup group = entry.getKey();
-              return new ApplicationFormFieldGroupResponse(
-                  group.getId(),
-                  group.getKey(),
-                  group.getName(),
-                  group.getDisplayOrder(),
-                  entry.getValue());
-            })
+            .map(
+                entry -> {
+                  FieldGroup group = entry.getKey();
+                  return new ApplicationFormFieldGroupResponse(
+                      group.getId(),
+                      group.getKey(),
+                      group.getName(),
+                      group.getDisplayOrder(),
+                      entry.getValue());
+                })
             .toList());
   }
 

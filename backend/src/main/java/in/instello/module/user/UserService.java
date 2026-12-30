@@ -1,5 +1,6 @@
 package in.instello.module.user;
 
+import in.instello.common.exceptions.ResourceNotFoundException;
 import in.instello.common.exceptions.UnauthorizedException;
 import in.instello.module.user.dto.CurrentUserResponse;
 import in.instello.module.user.entity.Authority;
@@ -37,5 +38,12 @@ public class UserService {
         profile != null
             ? new CurrentUserResponse.Profile(profile.getFirstName(), profile.getLastName())
             : null);
+  }
+
+  @Transactional(readOnly = true)
+  public User findOrThrowByEmail(String email) {
+    return userRepository
+        .findByEmailIgnoreCase(email.strip())
+        .orElseThrow(() -> new ResourceNotFoundException("Staff user not found"));
   }
 }

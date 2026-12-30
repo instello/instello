@@ -17,7 +17,7 @@ import org.hibernate.annotations.UpdateTimestamp;
     uniqueConstraints =
         @UniqueConstraint(
             name = "uk_admission_categories_institution_name",
-            columnNames = {"institution_id", "category_name"}))
+            columnNames = {"institution_id", "name"}))
 @Getter
 @Setter
 @Builder
@@ -37,7 +37,10 @@ public class AdmissionCategory {
   @OneToMany(mappedBy = "admissionCategory", fetch = FetchType.LAZY)
   private Collection<Intake> intakes;
 
-  @Column(name = "category_name", nullable = false)
+  @OneToMany(mappedBy = "admissionCategory", fetch = FetchType.LAZY)
+  private Collection<AdmissionApplication> applications;
+
+  @Column(name = "name", nullable = false)
   @ColumnTransformer(write = ColumnTransformers.TRIM)
   private String name;
 

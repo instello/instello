@@ -79,6 +79,18 @@ public class AdmissionCategoryService {
     return AdmissionCategoryResponse.from(findCategory(institutionIdentifier, categoryId));
   }
 
+  @Transactional(readOnly = true)
+  public AdmissionCategory findActiveOrThrow(Institution institution, String categoryId) {
+    AdmissionCategory category =
+        admissionCategoryRepository
+            .findByInstitutionAndId(institution, categoryId.strip())
+            .orElseThrow(() -> new ResourceNotFoundException("Admission category not found"));
+    if (category.isArchive()) {
+      throw new ConflictException("The selected admission category is archived");
+    }
+    return category;
+  }
+
   @Transactional
   public UpdateAdmissionCategoryResponse update(
       UpdateAdmissionCategoryRequest request, String institutionIdentifier, String categoryId) {

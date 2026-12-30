@@ -63,6 +63,11 @@ public class AdmissionCasteCategoryService {
     return CasteResponse.from(findActive(identifier, true));
   }
 
+  @Transactional(readOnly = true)
+  public AdmissionCasteCategory findActiveOrThrow(String identifier) {
+    return findActive(identifier, true);
+  }
+
   private AdmissionCasteCategory findActive(String identifier, boolean matchName) {
     String value = identifier.strip();
     AdmissionCasteCategory caste = repository.findById(value).orElse(null);

@@ -3,17 +3,9 @@ package in.instello.module.admission.entity;
 import in.instello.annotations.GeneratedCuid;
 import in.instello.module.academicPattern.entity.AcademicStage;
 import in.instello.module.institution.entity.Institution;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,6 +40,9 @@ public class AdmissionEntryType {
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "academic_stage_id", nullable = false)
   private AcademicStage academicStage;
+
+  @OneToMany(mappedBy = "entryType", fetch = FetchType.LAZY)
+  private Collection<AdmissionApplication> applications;
 
   @Column(nullable = false, length = 200)
   private String name;

@@ -1,6 +1,7 @@
 package in.instello.module.user.entity;
 
 import in.instello.annotations.GeneratedCuid;
+import in.instello.module.admission.entity.AdmissionApplication;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.List;
@@ -44,4 +45,22 @@ public class User {
 
   @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
   private @Nullable UserProfile userProfile;
+
+  @OneToMany(mappedBy = "reviewedBy", fetch = FetchType.LAZY)
+  private List<AdmissionApplication> reviewedApplications;
+
+  @OneToMany(mappedBy = "unapprovedBy", fetch = FetchType.LAZY)
+  private List<AdmissionApplication> unapprovedApplications;
+
+  @OneToMany(mappedBy = "approvedBy", fetch = FetchType.LAZY)
+  private List<AdmissionApplication> approvedApplications;
+
+  @OneToMany(mappedBy = "rejectedBy", fetch = FetchType.LAZY)
+  private List<AdmissionApplication> rejectedApplications;
+
+  @OneToMany(mappedBy = "withdrawnBy", fetch = FetchType.LAZY)
+  private List<AdmissionApplication> withdrawnApplications;
+
+  @OneToMany(mappedBy = "publishedBy", fetch = FetchType.LAZY)
+  private List<AdmissionApplication> publishedApplications;
 }

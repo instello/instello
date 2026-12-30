@@ -1,6 +1,7 @@
 package in.instello.module.program;
 
 import in.instello.annotations.GeneratedCuid;
+import in.instello.module.admission.entity.AdmissionApplication;
 import in.instello.module.admission.entity.Intake;
 import in.instello.module.institution.entity.Institution;
 import in.instello.module.programClass.ProgramClass;
@@ -45,6 +46,9 @@ public class Program {
 
   @OneToMany(mappedBy = "program", fetch = FetchType.LAZY)
   private Collection<Intake> intakes;
+
+  @OneToMany(mappedBy = "program", fetch = FetchType.LAZY)
+  private Collection<AdmissionApplication> admissionApplications;
 
   @OneToMany(mappedBy = "program", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<ProgramSubject> programSubjects;

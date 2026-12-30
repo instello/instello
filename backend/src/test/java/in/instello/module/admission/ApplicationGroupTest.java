@@ -179,24 +179,30 @@ class ApplicationGroupTest {
     FieldGroupResponse existing = create("Student details", 1);
     FieldGroupResponse other = create("Family information", 2);
 
-    assertThatThrownBy(() ->
-            groups.updateName(
-                new UpdateFieldGroupNameRequest("student details", null), COLLEGE, other.id()))
+    assertThatThrownBy(
+            () ->
+                groups.updateName(
+                    new UpdateFieldGroupNameRequest("student details", null), COLLEGE, other.id()))
         .isInstanceOf(ConflictException.class)
         .hasMessageContaining("name");
-    assertThatThrownBy(() ->
-            groups.updateName(
-                new UpdateFieldGroupNameRequest("Student-details", null), COLLEGE, other.id()))
+    assertThatThrownBy(
+            () ->
+                groups.updateName(
+                    new UpdateFieldGroupNameRequest("Student-details", null), COLLEGE, other.id()))
         .isInstanceOf(ConflictException.class)
         .hasMessageContaining("key");
-    assertThatThrownBy(() ->
-            groups.updateDisplayOrder(
-                new UpdateFieldGroupDisplayOrderRequest(1), COLLEGE, other.id()))
+    assertThatThrownBy(
+            () ->
+                groups.updateDisplayOrder(
+                    new UpdateFieldGroupDisplayOrderRequest(1), COLLEGE, other.id()))
         .isInstanceOf(ConflictException.class)
         .hasMessageMatching("(?i).*display order.*");
-    assertThatThrownBy(() ->
-            groups.updateName(
-                new UpdateFieldGroupNameRequest("New name", null), OTHER_COLLEGE, existing.key()))
+    assertThatThrownBy(
+            () ->
+                groups.updateName(
+                    new UpdateFieldGroupNameRequest("New name", null),
+                    OTHER_COLLEGE,
+                    existing.key()))
         .isInstanceOf(ResourceNotFoundException.class);
   }
 
@@ -244,9 +250,10 @@ class ApplicationGroupTest {
     assertThat(linkedField.getFieldGroup().getId()).isEqualTo(group.id());
     assertThat(linkedField.getStatus()).isEqualTo(ApplicationForm.Status.TOMBSTONE);
     assertThat(linkedField.getFieldGroup().getStatus()).isEqualTo(Status.TOMBSTONE);
-    assertThatThrownBy(() ->
-            groups.updateName(
-                new UpdateFieldGroupNameRequest("New name", null), COLLEGE, group.id()))
+    assertThatThrownBy(
+            () ->
+                groups.updateName(
+                    new UpdateFieldGroupNameRequest("New name", null), COLLEGE, group.id()))
         .isInstanceOf(ConflictException.class)
         .hasMessageContaining("tombstoned");
   }

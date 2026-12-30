@@ -13,6 +13,7 @@ public class EmailTemplateService {
 
   private static final String OTP_TEMPLATE = "email/otp";
   private static final String INVITATION_TEMPLATE = "email/invitation";
+  private static final String APPLICATION_FORM_LINK_TEMPLATE = "email/application-form-link";
 
   private final TemplateEngine templateEngine;
   private final EmailService emailService;
@@ -92,6 +93,64 @@ public class EmailTemplateService {
             "organizationName", organizationName,
             "inviteUrl", inviteUrl,
             "expiresInDays", expiresInDays,
+            "logoUrl", LOGO_URL));
+  }
+
+  public void sendApplicationFormLink(
+      String to,
+      String institutionName,
+      String programName,
+      String academicYear,
+      String admissionCategory,
+      String entryType,
+      String casteCategory,
+      String formUrl,
+      String expiresAt) {
+    if (to == null || to.isBlank()) {
+      throw new IllegalArgumentException("Recipient is required");
+    }
+    if (formUrl == null || formUrl.isBlank()) {
+      throw new IllegalArgumentException("Application form URL is required");
+    }
+
+    String plainText =
+        """
+        Hello,
+
+        You have been invited to submit an application to %s for %s (%s).
+        Entry type: %s
+        Admission category: %s
+        Caste category: %s
+
+        Open your application form: %s
+
+        This link expires at %s. The institution and admission selections are fixed for this link.
+        """
+            .formatted(
+                institutionName,
+                programName,
+                academicYear,
+                entryType,
+                admissionCategory,
+                casteCategory,
+                formUrl,
+                expiresAt)
+            .strip();
+
+    send(
+        to,
+        "Complete your admission application",
+        APPLICATION_FORM_LINK_TEMPLATE,
+        plainText,
+        Map.of(
+            "institutionName", institutionName,
+            "programName", programName,
+            "academicYear", academicYear,
+            "admissionCategory", admissionCategory,
+            "entryType", entryType,
+            "casteCategory", casteCategory,
+            "formUrl", formUrl,
+            "expiresAt", expiresAt,
             "logoUrl", LOGO_URL));
   }
 

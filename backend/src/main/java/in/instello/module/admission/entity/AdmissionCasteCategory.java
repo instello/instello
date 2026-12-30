@@ -1,14 +1,9 @@
 package in.instello.module.admission.entity;
 
 import in.instello.annotations.GeneratedCuid;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -44,6 +39,9 @@ public class AdmissionCasteCategory {
 
   @Column(nullable = false)
   private String name;
+
+  @OneToMany(mappedBy = "admissionCasteCategory", fetch = FetchType.LAZY)
+  private Collection<AdmissionApplication> admissionApplication;
 
   private @Nullable String subName;
 

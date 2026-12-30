@@ -79,9 +79,10 @@ class AdmissionEntryTypeTest {
     assertThat(other.institutionId()).isNotEqualTo(regular.institutionId());
     assertThatThrownBy(() -> create(COLLEGE, "  REGULAR  ", "s1"))
         .isInstanceOf(ConflictException.class);
-    assertThatThrownBy(() ->
-            service.update(
-                COLLEGE, lateral.id(), new UpdateAdmissionEntryTypeRequest("regular", null)))
+    assertThatThrownBy(
+            () ->
+                service.update(
+                    COLLEGE, lateral.id(), new UpdateAdmissionEntryTypeRequest("regular", null)))
         .isInstanceOf(ConflictException.class);
     assertThat(
             service

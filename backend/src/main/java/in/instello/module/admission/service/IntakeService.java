@@ -49,6 +49,15 @@ public class IntakeService {
     this.intakeRepository = intakeRepository;
   }
 
+  @Transactional(readOnly = true)
+  public void requireIntake(
+      Program program, AcademicYear academicYear, AdmissionCategory admissionCategory) {
+    if (!intakeRepository.existsByProgramAndAcademicYearAndAdmissionCategory(
+        program, academicYear, admissionCategory)) {
+      throw new ConflictException("The selected category has no intake for this program and year");
+    }
+  }
+
   @Transactional
   public IntakeResponse create(
       CreateIntakeRequest request,
@@ -99,9 +108,10 @@ public class IntakeService {
     List<Intake> newIntakes =
         sourceIntakes.stream()
             .filter(intake -> !intake.getAdmissionCategory().isArchive())
-            .map(intake ->
-                buildIntake(
-                    scope, intake.getAdmissionCategory(), intake.getSeats(), intake.getFee()))
+            .map(
+                intake ->
+                    buildIntake(
+                        scope, intake.getAdmissionCategory(), intake.getSeats(), intake.getFee()))
             .toList();
     if (newIntakes.isEmpty()) {
       return List.of();

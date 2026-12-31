@@ -3,9 +3,8 @@ import type { NextConfig } from "next"
 const apiOrigin = (process.env.API_BASE_URL ?? "http://localhost:8080").replace(/\/$/, "")
 
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_API_BASE_URL: "" },
   allowedDevOrigins: ["127.0.0.1"],
-  transpilePackages: ["@instello/ui", "@instello/api-client"],
+  transpilePackages: ["@instello/ui", "@instello/api-client", "@instello/auth"],
   async rewrites() {
     return [
       {

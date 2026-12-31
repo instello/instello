@@ -1,0 +1,26 @@
+{
+  "name": "@instello/auth",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@instello/api-client": "workspace:*",
+    "@instello/ui": "workspace:*",
+    "@tanstack/react-form": "^1.33.6",
+    "@tanstack/react-query": "^5.105.0",
+    "next": "16.4.2",
+    "react": "19.3.1",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@instello/typescript-config": "workspace:*",
+    "@types/react": "^19",
+    "typescript": "^5"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./login-form": "./src/login-form.tsx",
+    "./provider": "./src/provider.tsx",
+    "./guard": "./src/guard.tsx"
+  }
+}

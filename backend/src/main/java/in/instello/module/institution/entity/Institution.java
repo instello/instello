@@ -10,6 +10,8 @@ import in.instello.module.admission.entity.ApplicationForm;
 import in.instello.module.admission.entity.FieldGroup;
 import in.instello.module.admission.entity.Intake;
 import in.instello.module.faculty.Faculty;
+import in.instello.module.fee.entity.FeeCategory;
+import in.instello.module.fee.entity.FeeType;
 import in.instello.module.organization.entity.Organization;
 import in.instello.module.programClass.ProgramClass;
 import in.instello.module.programSubject.entity.ProgramSubject;
@@ -83,6 +85,12 @@ public class Institution {
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
   private Collection<AdmissionApplication> admissionApplications;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
+  private Collection<FeeCategory> feeCategories;
+
+  @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY)
+  private Collection<FeeType> feeTypes;
 
   @OneToMany(mappedBy = "institution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private Collection<Faculty> faculty;

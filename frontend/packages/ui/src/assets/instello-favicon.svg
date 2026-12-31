@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" role="img" aria-label="Instello feather">
+  <g transform="translate(16 16) rotate(12) scale(0.045) translate(-459 -456)" aria-hidden="true">
+    <defs>
+      <path id="outer" d="M127 204 C290 128 467 136 580 208 C696 282 704 467 793 711 Q803 733 779 739 C624 785 455 785 343 717 C228 647 192 459 120 220 Q116 209 127 204 Z" />
+      <path id="middle" d="M277 325 C385 275 501 281 584 330 C672 383 683 535 751 690 Q758 702 741 707 C619 742 503 742 419 689 C341 639 316 496 267 341 Q263 330 277 325 Z" />
+      <path id="inner" d="M432 442 C504 410 573 416 624 448 C675 479 690 576 711 661 Q714 669 705 672 C631 695 560 689 509 653 C469 623 450 535 426 453 Q423 446 432 442 Z" />
+      <clipPath id="outer-clip">
+        <use href="#outer" />
+      </clipPath>
+      <clipPath id="middle-clip">
+        <use href="#middle" />
+      </clipPath>
+    </defs>
+    <use href="#outer" fill="#005EC0" />
+    <g clip-path="url(#outer-clip)">
+      <use href="#middle" x="-26" y="-17" fill="#004690" />
+      <use href="#middle" fill="#FF8E00" />
+    </g>
+    <g clip-path="url(#middle-clip)">
+      <use href="#inner" x="-18" y="-14" fill="#C56A00" />
+      <use href="#inner" fill="#FDB600" />
+    </g>
+    <g fill="none" stroke-width="4">
+      <use href="#outer" stroke="#003873" />
+      <use href="#middle" stroke="#9E5500" />
+      <use href="#inner" stroke="#BD8900" />
+    </g>
+  </g>
+</svg>

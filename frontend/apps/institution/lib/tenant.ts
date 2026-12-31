@@ -1,4 +1,4 @@
-export const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3002"
+export const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3004"
 
 const RESERVED_SUBDOMAINS = new Set(["www"])
 const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
@@ -8,7 +8,7 @@ export function isValidSlug(slug: string): boolean {
 }
 
 /**
- * Extracts the institution slug from a host such as `acme.localhost:3002`.
+ * Extracts the institution slug from a host such as `acme.localhost:3004`.
  * Returns null for the bare root domain, reserved subdomains and anything that is
  * not a single valid DNS label below the root domain.
  */

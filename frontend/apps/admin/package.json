@@ -4,13 +4,14 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3000",
+    "dev": "next dev --port 3001",
     "build": "next build",
-    "start": "next start --port 3000",
+    "start": "next start --port 3001",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@instello/api-client": "workspace:*",
+    "@instello/auth": "workspace:*",
     "@instello/ui": "workspace:*",
     "@tabler/icons-react": "^3.50.0",
     "@tanstack/react-form": "^1.33.6",
@@ -28,5 +29,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5"
-  }
+  },
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
 }

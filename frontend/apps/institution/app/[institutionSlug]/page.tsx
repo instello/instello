@@ -10,7 +10,7 @@ export default async function Page({ params }: PageProps) {
   return (
     <AppSmokeCard
       app="institution"
-      port={3002}
+      port={3004}
       title={`Institution: ${institutionSlug}`}
       description="The slug was read from the subdomain by the proxy and passed as a route param."
     >

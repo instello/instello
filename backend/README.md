@@ -60,7 +60,7 @@ Replace `instello` with your `POSTGRES_USER` if you changed it.
 - **Email** — `admin@instello.in` with the example `.env`, or the value of `BOOTSTRAP_ADMIN_EMAIL`.
 - **Credential** — A fresh six-digit email code. The bootstrap runner creates or grants the admin role at startup when the email is configured, independently of the `dev` profile.
 
-1. Open the [local admin app](http://localhost:3000) if you are running the frontend. For an API client, send `POST /v1/auth/otp` with `{"email":"admin@instello.in"}`.
+1. Open the [local admin app](http://localhost:3002) if you are running the frontend. For an API client, send `POST /v1/auth/otp` with `{"email":"admin@instello.in"}`.
 2. Open the [Mailpit inbox](http://localhost:8025) and copy the latest code for that email. Codes expire after 5 minutes with the default configuration.
 3. Enter the code in the app, or send `POST /v1/auth/verify-otp` with `{"email":"admin@instello.in","code":"123456"}`, substituting the actual code. Use the session cookie from the successful response.
 
@@ -74,6 +74,32 @@ Use the same OTP endpoints as the admin with either verified fixture email. For 
 For new owners, accept the invitation with only its token. Submit the invitation code to `POST /v1/auth/email-verification/verify` to activate the membership and start a session. Login codes and invitation codes are separate.
 
 Set `OTP_HMAC_KEY` to the same random secret (at least 32 bytes) on all replicas. Without it the process generates a temporary key, so restarting invalidates outstanding codes. Never commit the secret.
+
+### Passkeys and application lock
+
+These endpoints use the current session cookie (`JSESSIONID`). Send the current `X-CSRF-TOKEN` on every `POST` and `DELETE` request. The application APIs use `/v1`; Spring Security's built-in WebAuthn endpoints are unversioned. The frontend uses a shared auth app at `auth.instello.in`; configure all app subdomains to share the session cookie with `SESSION_COOKIE_DOMAIN=.instello.in` and serve it securely with `SESSION_COOKIE_SECURE=true` in production. Local development uses host-only cookies on `localhost` and sets the secure flag to false.
+
+| Method | Endpoint | OpenAPI operationId | Purpose | Success response |
+| --- | --- | --- | --- | --- |
+| `POST` | `/webauthn/register/options` | — | Start passkey registration; send the response to `navigator.credentials.create`. | `200` with WebAuthn creation options |
+| `POST` | `/webauthn/register` | — | Finish registration with the browser credential result and the user's passkey label. | Spring Security WebAuthn response |
+| `GET` | `/v1/auth/passkeys` | `listPasskeys` | List passkeys for the signed-in account. | `200` with an array of `{ credentialId, label, created, lastUsed }` |
+| `DELETE` | `/v1/auth/passkeys/{credentialId}` | `deletePasskey` | Remove one of the signed-in account's passkeys. `credentialId` is the base64url ID from the list response. | `204` |
+| `GET` | `/v1/auth/lock` | `getApplicationLockStatus` | Read the current session lock state and configured timeout. | `200` with `{ locked, webAuthnConfigured, inactivityTimeoutSeconds }` |
+| `POST` | `/v1/auth/lock` | `lockApplication` | Lock the current session immediately. | `204` |
+| `POST` | `/v1/auth/lock/activity` | `recordApplicationActivity` | Report browser activity for the current session. | `204` |
+| `POST` | `/webauthn/authenticate/options` | — | Start passkey authentication; send the response to `navigator.credentials.get`. | `200` with WebAuthn request options |
+| `POST` | `/login/webauthn` | — | Submit the browser assertion to unlock the current session. | Spring Security WebAuthn response |
+| `GET` | `/v1/auth/csrf-token` | `getCsrfToken` | Get a CSRF token for state-changing requests. | `200` with `{ token, headerName, parameterName }` |
+| `POST` | `/v1/auth/logout` | `logout` | End the current session, including while locked. | `204` |
+
+The `—` entries are Spring Security filter endpoints; springdoc does not include them as MVC operations, so they have no OpenAPI `operationId` in the generated specification. The application controller operations use the explicit IDs shown above.
+
+After OTP sign-in, register a passkey by calling the registration options endpoint, passing its result to `navigator.credentials.create`, then posting the returned credential and a user-selected label to the registration endpoint. Credentials, user handles, and labels are persisted in PostgreSQL; the challenge is held in the session between ceremony requests. Passkeys can be registered more than once. A user must keep at least one passkey registered to use application locking, so register a replacement before removing an existing one. Deleting the final passkey returns `409`; deleting an unknown or another account's passkey returns `404`.
+
+`APP_LOCK_INACTIVITY_TIMEOUT` controls the backend-wide idle interval and defaults to 10 minutes. The browser must call `/v1/auth/lock/activity` when it observes user interaction; the backend cannot see pointer or keyboard activity inside a tab. Activity reports do not unlock a locked session. Accounts without a passkey are not auto-locked, and manual lock requests for those accounts return `409`.
+
+While locked, only lock status, CSRF token retrieval, logout, and the WebAuthn assertion flow are allowed. Other authenticated API requests return `423 APPLICATION_LOCKED`. Successful unlock must authenticate as the same account that owns the locked session. The browser ceremony requires HTTPS outside localhost. Configure `WEBAUTHN_RP_ID` as the browser hostname without a scheme or port, and `WEBAUTHN_ALLOWED_ORIGINS` as the exact browser origins, comma-separated and aligned with `instello.cors.allowed-origins`. With the shared auth app, use `auth.instello.in` as the relying party ID and `https://auth.instello.in` as its origin in production. Use `localhost` and `http://localhost:3001` locally. The RP ID and origin must match the hostname where passkey ceremonies run.
 
 ### Use a session in an API client
 

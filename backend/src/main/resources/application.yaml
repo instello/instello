@@ -1,3 +1,12 @@
+server:
+  servlet:
+    session:
+      cookie:
+        domain: ${SESSION_COOKIE_DOMAIN:.instello.in}
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+
 spring:
   application:
     name: backend
@@ -5,6 +14,11 @@ spring:
     url: ${POSTGRES_URL}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/webauthn-schema.sql
 
   data:
 
@@ -61,10 +75,23 @@ spring:
 instello:
   cors:
     allowed-origins:
+      - https://auth.instello.in
+      - https://admin.instello.in
+      - https://organization.instello.in
       - http://localhost:3000
       - http://localhost:3001
       - http://localhost:3002
+      - http://localhost:3003
+      - http://localhost:3004
+    allowed-origin-patterns:
+      - https://*.instello.in
   auth:
+    application-lock:
+      inactivity-timeout: ${APP_LOCK_INACTIVITY_TIMEOUT:10m}
+    webauthn:
+      rp-id: ${WEBAUTHN_RP_ID}
+      rp-name: ${WEBAUTHN_RP_NAME:Instello}
+      allowed-origins: ${WEBAUTHN_ALLOWED_ORIGINS}
     otp:
       hmac-key: ${OTP_HMAC_KEY:}
       ttl: 5m
@@ -77,7 +104,7 @@ instello:
     from: ${MAIL_FROM:noreply@instello.local}
   invitation:
     ttl: 7d
-    accept-url: ${APP_INVITE_URL:http://localhost:3000/signup}
+    accept-url: ${APP_INVITE_URL:http://localhost:3002/signup}
 
 springdoc:
   api-docs:

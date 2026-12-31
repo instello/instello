@@ -5,10 +5,11 @@ The backend lives in `../backend`.
 
 | Workspace                    | Name                          | Port | Purpose                                                       |
 | ---------------------------- | ----------------------------- | ---- | ------------------------------------------------------------- |
-| `apps/admin`                 | `@instello/admin`             | 3000 | Platform administration                                       |
-| `apps/organization`          | `@instello/organization`      | 3001 | Organization workspace                                        |
-| `apps/institution`           | `@instello/institution`       | 3002 | Per-institution app served on `<slug>.<root-domain>`          |
-| `apps/www`                   | `@instello/www`               | 3003 | Public marketing website                                     |
+| `apps/www`                   | `@instello/www`               | 3000 | Public marketing website                                      |
+| `apps/auth` (reserved)       | —                             | 3001 | Shared authentication app port                                |
+| `apps/admin`                 | `@instello/admin`             | 3002 | Platform administration                                       |
+| `apps/organization`          | `@instello/organization`      | 3003 | Organization workspace                                        |
+| `apps/institution`           | `@instello/institution`       | 3004 | Per-institution app served on `<slug>.<root-domain>`          |
 | `packages/ui`                | `@instello/ui`                | -    | shadcn components, theme/globals, fonts, `cn()`               |
 | `packages/api-client`        | `@instello/api-client`        | -    | Versioned fetch client generated from the backend OpenAPI doc |
 | `packages/typescript-config` | `@instello/typescript-config` | -    | Shared `tsconfig` bases                                       |
@@ -57,9 +58,9 @@ identical. Keep `style`, `iconLibrary` and `baseColor` equal in all `components.
 
 Local development needs no setup because browsers resolve `*.localhost` to loopback:
 
-- `http://localhost:3002` - landing (no institution)
-- `http://acme.localhost:3002` - institution `acme`
-- `http://acme.localhost:3002/about` - nested route
+- `http://localhost:3004` - landing (no institution)
+- `http://acme.localhost:3004` - institution `acme`
+- `http://acme.localhost:3004/about` - nested route
 
 Copy `apps/institution/.env.example` to `.env.local` to change the root domain. In production set
 `NEXT_PUBLIC_ROOT_DOMAIN` to your domain (for example `instello.com`) and add a wildcard DNS record

@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <AppSmokeCard
       app="institution"
-      port={3002}
+      port={3004}
       title="Institution"
       description="No institution detected. Open an institution on its own subdomain."
     >

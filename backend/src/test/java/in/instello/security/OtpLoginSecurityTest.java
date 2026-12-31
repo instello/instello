@@ -3,6 +3,7 @@ package in.instello.security;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import in.instello.module.auth.applicationlock.ApplicationLockService;
 import in.instello.module.auth.otp.*;
 import in.instello.module.user.entity.*;
 import in.instello.module.user.repository.UserRepository;
@@ -95,7 +96,10 @@ class OtpLoginSecurityTest {
     var request = new MockHttpServletRequest();
     var session = request.getSession();
     var oldId = session.getId();
-    new SessionAuthenticator(repository).authenticate(request, new MockHttpServletResponse(), user);
+    ApplicationLockService applicationLockService = mock(ApplicationLockService.class);
+    new SessionAuthenticator(repository, applicationLockService)
+        .authenticate(request, new MockHttpServletResponse(), user);
+    verify(applicationLockService).initialize(session);
     assertThat(session.getId()).isNotEqualTo(oldId);
     SecurityContextHolder.clearContext();
     var next = new MockHttpServletRequest();

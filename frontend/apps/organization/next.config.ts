@@ -1,7 +1,8 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@instello/ui", "@instello/api-client"],
+  env: { NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080" },
+  transpilePackages: ["@instello/ui", "@instello/api-client", "@instello/auth"],
 }
 
 export default nextConfig

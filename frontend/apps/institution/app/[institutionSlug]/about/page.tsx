@@ -11,7 +11,7 @@ export default async function Page({ params }: PageProps) {
   return (
     <AppSmokeCard
       app="institution"
-      port={3002}
+      port={3004}
       title={`About ${institutionSlug}`}
       description="Nested route under the institution slug."
     />

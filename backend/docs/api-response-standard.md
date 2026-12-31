@@ -142,6 +142,7 @@ Content-Type: application/problem+json
 | `AUTHENTICATION_REQUIRED` | 401 | Authentication is missing |
 | `FORBIDDEN` | 403 | Caller is authenticated but not allowed |
 | `RATE_LIMITED` | 429 | Request limit exceeded; include `Retry-After` when known |
+| `APPLICATION_LOCKED` | 423 | The current authenticated session must be unlocked with WebAuthn |
 | `INTERNAL_ERROR` | 500 | Unexpected server failure |
 
 Use the same Problem Details format for errors from controllers, global exception handling,

@@ -78,6 +78,9 @@ instello:
   invitation:
     ttl: 7d
     accept-url: ${APP_INVITE_URL:http://localhost:3000/signup}
+  admission:
+    application-form-link:
+      accept-url: ${APP_ADMISSION_APPLICATION_FORM_URL:http://localhost:3000/admissions/application-form}
 
 springdoc:
   api-docs:

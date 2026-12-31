@@ -11,8 +11,8 @@ import static org.mockito.Mockito.when;
 import in.instello.common.exceptions.ConflictException;
 import in.instello.module.academicPattern.service.AcademicStageService;
 import in.instello.module.academicYear.AcademicYearService;
-import in.instello.module.admission.service.AdmissionCategoryService;
 import in.instello.module.admission.service.AdmissionCasteCategoryService;
+import in.instello.module.admission.service.AdmissionCategoryService;
 import in.instello.module.admission.service.AdmissionEntryTypeService;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.CreatePlan;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.UpdatePlanNameAndDescription;
@@ -113,7 +113,16 @@ class FeePlanServiceTest {
     var response =
         service.create(
             "ksdc",
-            new CreatePlan("CSE Fee Plan", "Annual CSE fees", "college-fee", null, null, null, null, null, null),
+            new CreatePlan(
+                "CSE Fee Plan",
+                "Annual CSE fees",
+                "college-fee",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null),
             ACTOR_EMAIL);
 
     assertThat(response.plan().id()).isEqualTo("plan-id");
@@ -128,14 +137,14 @@ class FeePlanServiceTest {
   @Test
   void createRejectsDuplicatePlanNameKey() {
     givenCategoryAndActor();
-    when(feePlanRepository.existsByInstitutionAndKey(institution, "cse-fee-plan"))
-        .thenReturn(true);
+    when(feePlanRepository.existsByInstitutionAndKey(institution, "cse-fee-plan")).thenReturn(true);
 
     assertThatThrownBy(
             () ->
                 service.create(
                     "ksdc",
-                    new CreatePlan("CSE Fee Plan", null, "college-fee", null, null, null, null, null, null),
+                    new CreatePlan(
+                        "CSE Fee Plan", null, "college-fee", null, null, null, null, null, null),
                     ACTOR_EMAIL))
         .isInstanceOf(ConflictException.class)
         .hasMessageContaining("name already exists");

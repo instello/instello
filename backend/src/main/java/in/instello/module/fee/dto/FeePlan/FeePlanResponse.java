@@ -1,7 +1,7 @@
 package in.instello.module.fee.dto.FeePlan;
 
-import in.instello.module.fee.entity.FeeCategory.Type;
 import in.instello.module.fee.entity.FeeCategory;
+import in.instello.module.fee.entity.FeeCategory.Type;
 import in.instello.module.fee.entity.FeePlan;
 import in.instello.module.fee.entity.FeePlan.Status;
 import in.instello.module.fee.entity.FeePlanComponent;
@@ -16,7 +16,8 @@ public final class FeePlanResponse {
 
   public record Category(String id, String name, String key, Type type) {
     public static Category from(FeeCategory category) {
-      return new Category(category.getId(), category.getName(), category.getKey(), category.getType());
+      return new Category(
+          category.getId(), category.getName(), category.getKey(), category.getType());
     }
   }
 

@@ -25,10 +25,7 @@ public final class FeePlanRequest {
               regexp = "(?:[a-z0-9]{24}|[a-z0-9]+(?:-[a-z0-9]+)*)",
               message = "Fee category must be supplied by ID or key")
           String feeCategory,
-      @Schema(description = "Program ID or alias")
-          @Nullable
-          @Size(max = 255)
-          @IdentifierFormat
+      @Schema(description = "Program ID or alias") @Nullable @Size(max = 255) @IdentifierFormat
           String program,
       @Schema(description = "Academic year ID")
           @Nullable
@@ -58,10 +55,7 @@ public final class FeePlanRequest {
               regexp = "(?:[a-z0-9]{24}|[a-z0-9]+(?:-[a-z0-9]+)*)",
               message = "Fee category must be supplied by ID or key")
           String feeCategory,
-      @Schema(description = "Program ID or alias")
-          @Nullable
-          @Size(max = 255)
-          @IdentifierFormat
+      @Schema(description = "Program ID or alias") @Nullable @Size(max = 255) @IdentifierFormat
           String program,
       @Schema(description = "Academic year ID")
           @Nullable

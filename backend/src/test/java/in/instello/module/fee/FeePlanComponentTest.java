@@ -11,8 +11,8 @@ import in.instello.common.exceptions.BadRequestException;
 import in.instello.common.exceptions.ConflictException;
 import in.instello.module.academicPattern.service.AcademicStageService;
 import in.instello.module.academicYear.AcademicYearService;
-import in.instello.module.admission.service.AdmissionCategoryService;
 import in.instello.module.admission.service.AdmissionCasteCategoryService;
+import in.instello.module.admission.service.AdmissionCategoryService;
 import in.instello.module.admission.service.AdmissionEntryTypeService;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.AddComponent;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.UpdateComponentAmount;
@@ -143,7 +143,10 @@ class FeePlanComponentTest {
 
     var response =
         service.addComponent(
-            "ksdc", "plan-id", new AddComponent("lab-fee", new BigDecimal("2500.00"), 2), ACTOR_EMAIL);
+            "ksdc",
+            "plan-id",
+            new AddComponent("lab-fee", new BigDecimal("2500.00"), 2),
+            ACTOR_EMAIL);
 
     assertThat(response.id()).isEqualTo("component-id");
     assertThat(response.feeTypeId()).isEqualTo("lab-type-id");
@@ -174,7 +177,10 @@ class FeePlanComponentTest {
 
     var response =
         service.addComponent(
-            "ksdc", "plan-id", new AddComponent("lab-fee", new BigDecimal("3000.00"), 4), ACTOR_EMAIL);
+            "ksdc",
+            "plan-id",
+            new AddComponent("lab-fee", new BigDecimal("3000.00"), 4),
+            ACTOR_EMAIL);
 
     assertThat(response.id()).isEqualTo("component-id");
     assertThat(response.status()).isEqualTo(FeePlanComponent.Status.ACTIVE);
@@ -209,7 +215,11 @@ class FeePlanComponentTest {
     FeeType tombstonedType = feeType;
     tombstonedType.setStatus(FeeType.Status.TOMBSTONED);
     FeePlanComponent component =
-        component("component-id", plan, tombstonedType, FeePlanComponent.Status.ACTIVE,
+        component(
+            "component-id",
+            plan,
+            tombstonedType,
+            FeePlanComponent.Status.ACTIVE,
             Instant.parse("2025-03-01T00:00:00Z"));
     component.setAmount(new BigDecimal("2500.00"));
     component.setDisplayOrder(1);
@@ -229,7 +239,11 @@ class FeePlanComponentTest {
   void updateAmountCreatesRevisionEvenWhenPlanIsPublished() {
     plan.setStatus(Status.PUBLISHED);
     FeePlanComponent component =
-        component("component-id", plan, feeType, FeePlanComponent.Status.ACTIVE,
+        component(
+            "component-id",
+            plan,
+            feeType,
+            FeePlanComponent.Status.ACTIVE,
             Instant.parse("2025-01-01T00:00:00Z"));
     component.setAmount(new BigDecimal("2500.00"));
     givenPlan("plan-id", plan);
@@ -273,7 +287,11 @@ class FeePlanComponentTest {
   @Test
   void updateAmountRejectsUnchangedAmountWithoutCreatingRevision() {
     FeePlanComponent component =
-        component("component-id", plan, feeType, FeePlanComponent.Status.ACTIVE,
+        component(
+            "component-id",
+            plan,
+            feeType,
+            FeePlanComponent.Status.ACTIVE,
             Instant.parse("2025-01-01T00:00:00Z"));
     component.setAmount(new BigDecimal("2500.00"));
     givenPlan("plan-id", plan);
@@ -298,7 +316,11 @@ class FeePlanComponentTest {
     FeeType catalogType = feeType;
     catalogType.setStatus(FeeType.Status.TOMBSTONED);
     FeePlanComponent component =
-        component("component-id", plan, catalogType, FeePlanComponent.Status.ACTIVE,
+        component(
+            "component-id",
+            plan,
+            catalogType,
+            FeePlanComponent.Status.ACTIVE,
             Instant.parse("2025-01-01T00:00:00Z"));
     givenPlan("plan-id", plan);
     when(feePlanComponentRepository.findByIdAndFeePlan("LAB-FEE", plan))
@@ -332,11 +354,7 @@ class FeePlanComponentTest {
   }
 
   private FeePlanComponent component(
-      String id,
-      FeePlan feePlan,
-      FeeType type,
-      FeePlanComponent.Status status,
-      Instant createdAt) {
+      String id, FeePlan feePlan, FeeType type, FeePlanComponent.Status status, Instant createdAt) {
     return FeePlanComponent.builder()
         .id(id)
         .feePlan(feePlan)

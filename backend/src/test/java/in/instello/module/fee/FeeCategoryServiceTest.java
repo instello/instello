@@ -48,10 +48,7 @@ class FeeCategoryServiceTest {
   void setUp() {
     service =
         new FeeCategoryService(
-            institutionService,
-            feeCategoryRepository,
-            userRepository,
-            institutionMemberRepository);
+            institutionService, feeCategoryRepository, userRepository, institutionMemberRepository);
     institution = Institution.builder().id("institution-id").name("KSDC").slug("ksdc").build();
     actor = User.builder().id("staff-id").email(ACTOR_EMAIL).build();
     when(institutionService.findOrThrow("ksdc")).thenReturn(institution);
@@ -124,7 +121,9 @@ class FeeCategoryServiceTest {
 
     var response =
         service.create(
-            "ksdc", new CreateFeeCategoryRequest("College fee", Type.ACADEMICS, null, null), ACTOR_EMAIL);
+            "ksdc",
+            new CreateFeeCategoryRequest("College fee", Type.ACADEMICS, null, null),
+            ACTOR_EMAIL);
 
     assertThat(response.id()).isEqualTo("college-fee-id");
     assertThat(response.status()).isEqualTo(Status.ACTIVE);
@@ -162,7 +161,9 @@ class FeeCategoryServiceTest {
 
     var response =
         service.create(
-            "ksdc", new CreateFeeCategoryRequest("College fee", Type.OTHERS, null, null), ACTOR_EMAIL);
+            "ksdc",
+            new CreateFeeCategoryRequest("College fee", Type.OTHERS, null, null),
+            ACTOR_EMAIL);
 
     assertThat(response.id()).isNotEqualTo("college-fee-academics");
     assertThat(response.type()).isEqualTo(Type.OTHERS);
@@ -195,7 +196,8 @@ class FeeCategoryServiceTest {
 
   @Test
   void updateRejectsSystemManagedCategory() {
-    FeeCategory builtIn = category("settlement-id", "Settlement Fees", Type.ACADEMICS, Status.ACTIVE);
+    FeeCategory builtIn =
+        category("settlement-id", "Settlement Fees", Type.ACADEMICS, Status.ACTIVE);
     builtIn.setSystem(true);
     when(feeCategoryRepository.findAllByInstitutionAndIdentifier(institution, "settlement-id"))
         .thenReturn(List.of(builtIn));

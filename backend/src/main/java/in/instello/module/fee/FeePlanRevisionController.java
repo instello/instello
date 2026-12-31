@@ -31,7 +31,10 @@ public class FeePlanRevisionController {
 
   @GetMapping("/{feePlan}/revisions")
   @Operation(operationId = "listFeePlanRevisions", summary = "List fee plan revisions")
-  @ApiResponse(responseCode = "200", description = "Fee plan revision history", useReturnTypeSchema = true)
+  @ApiResponse(
+      responseCode = "200",
+      description = "Fee plan revision history",
+      useReturnTypeSchema = true)
   @ApiResponse(responseCode = "400", description = "Invalid pagination")
   @ApiResponse(responseCode = "404", description = "Institution or fee plan not found")
   public ResponseEntity<RevisionListResponse> list(

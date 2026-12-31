@@ -6,13 +6,13 @@ import in.instello.module.fee.dto.FeePlan.FeePlanRequest.CreatePlan;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.UpdateComponentAmount;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.UpdatePlan;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse;
+import in.instello.module.fee.dto.FeePlan.FeePlanResponse.ArchiveFeePlanResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.CategoryPlansResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.Component;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.FeeTypePlansResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.GetPlanResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.PlanDetail;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.PlanListResponse;
-import in.instello.module.fee.dto.FeePlan.FeePlanResponse.ArchiveFeePlanResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.PublishFeePlanResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.UnarchiveFeePlanResponse;
 import in.instello.module.fee.entity.FeePlan.Status;
@@ -23,9 +23,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.jspecify.annotations.Nullable;
-import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -190,8 +190,7 @@ public class FeePlanController {
           String component,
       Authentication authentication) {
     return ResponseEntity.ok(
-        feePlanService.removeComponent(
-            institution, feePlan, component, authentication.getName()));
+        feePlanService.removeComponent(institution, feePlan, component, authentication.getName()));
   }
 
   @PostMapping("/{feePlan}/publish")

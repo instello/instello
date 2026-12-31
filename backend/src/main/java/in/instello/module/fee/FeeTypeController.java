@@ -14,9 +14,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
-import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -53,8 +53,7 @@ public class FeeTypeController {
       @RequestParam(defaultValue = "ACTIVE") Status status,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int size) {
-    return ResponseEntity.ok(
-        feeTypeService.list(institution, search, status, page, size));
+    return ResponseEntity.ok(feeTypeService.list(institution, search, status, page, size));
   }
 
   @PostMapping
@@ -88,7 +87,10 @@ public class FeeTypeController {
 
   @DeleteMapping("/{feeType}")
   @Operation(operationId = "deleteFeeType", summary = "Retire a fee type")
-  @ApiResponse(responseCode = "200", description = "Type deleted successfully", useReturnTypeSchema = true)
+  @ApiResponse(
+      responseCode = "200",
+      description = "Type deleted successfully",
+      useReturnTypeSchema = true)
   @ApiResponse(responseCode = "404", description = "Institution or fee type not found")
   @ApiResponse(responseCode = "409", description = "Type is in use or system-maintained")
   public ResponseEntity<Map<String, String>> delete(

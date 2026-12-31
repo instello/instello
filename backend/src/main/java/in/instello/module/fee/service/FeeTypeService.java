@@ -71,8 +71,7 @@ public class FeeTypeService {
             ? null
             : "%" + search.strip().toLowerCase(Locale.ROOT) + "%";
     Page<FeeType> feeTypes =
-        feeTypeRepository.search(
-            institution, status, searchFilter, PageRequest.of(page, size));
+        feeTypeRepository.search(institution, status, searchFilter, PageRequest.of(page, size));
     return new FeeTypeListResponse(
         feeTypes.getContent().stream().map(FeeTypeResponse::from).toList(),
         page,
@@ -94,9 +93,8 @@ public class FeeTypeService {
       throw new ConflictException("An active fee type already uses this name");
     }
     var tombstonedFeeType =
-        feeTypeRepository
-            .findFirstByInstitutionAndNameIgnoreCaseAndStatusOrderByTombstonedAtDesc(
-                institution, name, Status.TOMBSTONED);
+        feeTypeRepository.findFirstByInstitutionAndNameIgnoreCaseAndStatusOrderByTombstonedAtDesc(
+            institution, name, Status.TOMBSTONED);
     if (tombstonedFeeType.isPresent()) {
       FeeType feeType = tombstonedFeeType.get();
       feeType.setStatus(Status.ACTIVE);

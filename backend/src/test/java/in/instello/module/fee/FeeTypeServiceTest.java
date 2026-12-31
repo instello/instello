@@ -65,7 +65,8 @@ class FeeTypeServiceTest {
         .thenAnswer(invocation -> invocation.getArgument(0));
 
     var response =
-        service.create("ksdc", new CreateFeeTypeRequest(" Laboratory Fee ", null, null), ACTOR_EMAIL);
+        service.create(
+            "ksdc", new CreateFeeTypeRequest(" Laboratory Fee ", null, null), ACTOR_EMAIL);
 
     assertThat(response.name()).isEqualTo("Laboratory Fee");
     assertThat(response.status()).isEqualTo(Status.ACTIVE);

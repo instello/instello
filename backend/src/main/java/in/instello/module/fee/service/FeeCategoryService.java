@@ -86,9 +86,7 @@ public class FeeCategoryService {
         feeCategoryRepository.search(
             institution, status, type, searchFilter, PageRequest.of(page, size));
     return new FeeCategoryListResponse(
-        categories.getContent().stream()
-            .map(FeeCategoryResponse::from)
-            .toList(),
+        categories.getContent().stream().map(FeeCategoryResponse::from).toList(),
         page,
         size,
         categories.getTotalElements());

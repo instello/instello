@@ -10,16 +10,17 @@ import in.instello.module.academicYear.AcademicYearService;
 import in.instello.module.admission.entity.AdmissionCasteCategory;
 import in.instello.module.admission.entity.AdmissionCategory;
 import in.instello.module.admission.entity.AdmissionEntryType;
-import in.instello.module.admission.service.AdmissionCategoryService;
 import in.instello.module.admission.service.AdmissionCasteCategoryService;
+import in.instello.module.admission.service.AdmissionCategoryService;
 import in.instello.module.admission.service.AdmissionEntryTypeService;
-import in.instello.module.fee.dto.FeePlan.FeePlanRequest.CreatePlan;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.AddComponent;
+import in.instello.module.fee.dto.FeePlan.FeePlanRequest.CreatePlan;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.UpdateComponentAmount;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.UpdatePlan;
 import in.instello.module.fee.dto.FeePlan.FeePlanRequest.UpdatePlanNameAndDescription;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.AmountUpdateResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.ArchiveFeePlanResponse;
+import in.instello.module.fee.dto.FeePlan.FeePlanResponse.CategoryPlansResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.Component;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.FeePlanComponentSummary;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.FeeTypePlansResponse;
@@ -31,7 +32,6 @@ import in.instello.module.fee.dto.FeePlan.FeePlanResponse.PlanSummary;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.PublishFeePlanResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.Revision;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.RevisionListResponse;
-import in.instello.module.fee.dto.FeePlan.FeePlanResponse.CategoryPlansResponse;
 import in.instello.module.fee.dto.FeePlan.FeePlanResponse.UnarchiveFeePlanResponse;
 import in.instello.module.fee.entity.FeeCategory;
 import in.instello.module.fee.entity.FeePlan;
@@ -181,7 +181,8 @@ public class FeePlanService {
     FeePlan plan = findPlan(institution, feePlanIdentifier);
     ensureDraft(plan);
 
-    FeeCategory feeCategory = feeCategoryService.findActiveOrThrow(institution, request.feeCategory());
+    FeeCategory feeCategory =
+        feeCategoryService.findActiveOrThrow(institution, request.feeCategory());
     @Nullable Program program =
         request.program() == null
             ? null
@@ -486,11 +487,7 @@ public class FeePlanService {
         feePlanRepository.findByInstitutionAndActiveComponentType(
             institution, feeType, FeePlanComponent.Status.ACTIVE);
     return new FeeTypePlansResponse(
-        feeType.getId(),
-        feeType.getKey(),
-        feeType.getName(),
-        planSummaries(plans),
-        plans.size());
+        feeType.getId(), feeType.getKey(), feeType.getName(), planSummaries(plans), plans.size());
   }
 
   @Transactional(readOnly = true)
@@ -657,7 +654,8 @@ public class FeePlanService {
       throw new ResourceNotFoundException("Fee plan component not found");
     }
     if (components.size() > 1) {
-      throw new ConflictException("Fee type key matches multiple plan components; use a component ID");
+      throw new ConflictException(
+          "Fee type key matches multiple plan components; use a component ID");
     }
     return components.getFirst();
   }

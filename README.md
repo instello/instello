@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="banner-dark.png">
-    <img src="banner.png" alt="Instello — One Platform. Every Possibility">
+    <source media="(prefers-color-scheme: dark)" srcset="banner-dark.svg">
+    <img src="banner.svg" alt="Instello — One Platform. Every Possibility">
   </picture>
 </p>
 

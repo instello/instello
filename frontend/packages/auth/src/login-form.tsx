@@ -7,6 +7,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@instello/ui/components/card"
@@ -21,6 +22,7 @@ import { Input } from "@instello/ui/components/input"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@instello/ui/components/input-otp"
 import { InstelloLogo } from "@instello/ui/components/instello-logo"
 import { useForm } from "@tanstack/react-form"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import z from "zod"
@@ -130,12 +132,10 @@ export function LoginForm({ redirectTo = "/", appName = "Instello" }: LoginFormP
               void loginForm.handleSubmit()
             }}
           >
-            <Card className="border-border/60 shadow-lg shadow-foreground/5">
+            <Card className="border-border/60">
               <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Welcome back</CardTitle>
-                <CardDescription>
-                  Enter your {appName} email and we will send you a code.
-                </CardDescription>
+                <CardTitle>Welcome back</CardTitle>
+                <CardDescription>Sign in to your workspace to continue</CardDescription>
               </CardHeader>
               <CardContent>
                 <FieldGroup>
@@ -149,6 +149,7 @@ export function LoginForm({ redirectTo = "/", appName = "Instello" }: LoginFormP
                             id={field.name}
                             name={field.name}
                             type="email"
+                            placeholder="you@example.com"
                             autoComplete="email"
                             required
                             disabled={requestOtp.isPending}
@@ -172,12 +173,26 @@ export function LoginForm({ redirectTo = "/", appName = "Instello" }: LoginFormP
                   <loginForm.Subscribe selector={(state) => state.isSubmitting}>
                     {(pending) => (
                       <Button type="submit" size="lg" disabled={pending}>
-                        {pending ? "Sending code..." : "Send sign-in code"}
+                        {pending ? "Please wait..." : "Continue with Email"}
                       </Button>
                     )}
                   </loginForm.Subscribe>
                 </FieldGroup>
               </CardContent>
+              <CardFooter className="justify-center">
+                <span className="text-xs text-center text-muted-foreground">
+                  By continuing, you agree to our
+                  <br />
+                  <Link className="text-primary underline" href={"#"}>
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link href={"#"} className="text-primary underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </span>
+              </CardFooter>
             </Card>
           </form>
         ) : (
@@ -191,7 +206,7 @@ export function LoginForm({ redirectTo = "/", appName = "Instello" }: LoginFormP
           >
             <Card className="border-border/60 shadow-lg shadow-foreground/5">
               <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Check your email</CardTitle>
+                <CardTitle>Check your email</CardTitle>
                 <CardDescription>
                   Enter the six-digit code sent to{" "}
                   <strong className="font-medium text-foreground">{email}</strong>.

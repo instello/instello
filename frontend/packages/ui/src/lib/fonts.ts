@@ -1,7 +1,11 @@
-import { Geist_Mono, Manrope, Plus_Jakarta_Sans } from "next/font/google"
+import { Space_Grotesk, Space_Mono, Sora } from "next/font/google"
 
-const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope" })
-const heading = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-plus-jakarta-sans" })
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
+const sans = Sora({ subsets: ["latin"], variable: "--font-sora" })
+const heading = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" })
+const mono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-space-mono",
+})
 
 export const fontVariables = [sans.variable, heading.variable, mono.variable].join(" ")
